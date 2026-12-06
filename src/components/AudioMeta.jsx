@@ -369,6 +369,14 @@ export default function AudioMeta() {
     setCompareSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   };
 
+  // Channel display helper
+  const channelLabel = (num) => {
+    if (!num) return '—';
+    if (num === 1) return t('tool-audiometa.ui.mono');
+    if (num === 2) return t('tool-audiometa.ui.stereo');
+    return t('tool-audiometa.ui.channelCount', { count: num });
+  };
+
   // Build advanced parameter table
   const buildAllParams = (file) => {
     if (!file) return [];
@@ -413,14 +421,6 @@ export default function AudioMeta() {
           v.toLowerCase().includes(searchQuery.toLowerCase()))
       : group.rows,
   })).filter(g => g.rows.length > 0);
-
-  // Channel display helper
-  const channelLabel = (num) => {
-    if (!num) return '—';
-    if (num === 1) return t('tool-audiometa.ui.mono');
-    if (num === 2) return t('tool-audiometa.ui.stereo');
-    return t('tool-audiometa.ui.channelCount', { count: num });
-  };
 
   return (
     <Card id="tool-audio-meta" variant="tool" size="wide"

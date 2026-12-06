@@ -411,8 +411,8 @@ export default function VideoMeta() {
                       <div className="bg-card border border-border rounded-xl p-4">
                         <h3 className="text-[0.88rem] font-bold text-text-main m-0 mb-3 flex items-center gap-1.5 uppercase tracking-wider"><span className="text-base">{'\ud83d\udd0a'}</span> {t('video-units.audioSection')}</h3>
                         <div className="flex flex-col gap-2">
-                          {activeFile.audioTracks.map((t, i) => {
-                            const cl = t.channels === 1 ? translate('tool-videometa.ui.mono') : t.channels === 2 ? translate('tool-videometa.ui.stereo') : t.channels === 6 ? '5.1' : t.channels === 8 ? '7.1' : translate('tool-videometa.ui.channelCount', { count: t.channels });
+                          {activeFile.audioTracks.map((track, i) => {
+                            const cl = track.channels === 1 ? translate('tool-videometa.ui.mono') : track.channels === 2 ? translate('tool-videometa.ui.stereo') : track.channels === 6 ? '5.1' : track.channels === 8 ? '7.1' : translate('tool-videometa.ui.channelCount', { count: track.channels });
                             const isExtracting = extractingTrack && extractingTrack.fileId === activeFile.id && extractingTrack.trackIndex === i;
                             const key = `${activeFile.id}-${i}`;
                             return (
@@ -421,14 +421,14 @@ export default function VideoMeta() {
                                   <span className="text-base shrink-0">{'\ud83c\udfb5'}</span>
                                   <span className="font-semibold text-text-main min-w-[50px]">{t('tool-videometa.ui.track', { number: i + 1 })}</span>
                                   <span className="text-text-muted flex-1">
-                                    {[t.codec, t.channels ? cl : null, t.sampleRate ? `${t.sampleRate.toLocaleString()} Hz` : null, t.language && t.language !== 'und' ? `(${t.language})` : null].filter(Boolean).join(' \u00b7 ')}
+                                    {[track.codec, track.channels ? cl : null, track.sampleRate ? `${track.sampleRate.toLocaleString()} Hz` : null, track.language && track.language !== 'und' ? `(${track.language})` : null].filter(Boolean).join(' \u00b7 ')}
                                   </span>
                                   <Button
                                     variant="secondary"
                                     size="sm"
                                     className="py-1 px-2.5 shrink-0"
                                     disabled={!!extractingTrack || loadingURLs[key]}
-                                    onClick={() => downloadAudioTrack(activeFile, i, t)}
+                                    onClick={() => downloadAudioTrack(activeFile, i, track)}
                                     title={t('tool-videometa.ui.downloadAudioTitle')}
                                   >
                                     {isExtracting ? (
