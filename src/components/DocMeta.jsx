@@ -458,62 +458,6 @@ const getFileIcon = (type, size = 20) => {
   }
 };
 
-// Descriptions of standard metadata fields
-const FIELD_DESCRIPTIONS = {
-  creator: 'Original author',
-  lastModifiedBy: 'Username of the last person to modify the file',
-  created: 'Creation timestamp',
-  modified: 'Last modified timestamp',
-  revision: 'Revision count (number of times saved)',
-  title: 'Document title',
-  subject: 'Subject',
-  description: 'Description / notes',
-  keywords: 'Keywords',
-  category: 'Category',
-  contentStatus: 'Status (e.g. Draft, Final)',
-  lastPrinted: 'Last printed timestamp',
-  
-  Application: 'Software used to create the file',
-  AppVersion: 'Software version number',
-  Company: 'Company name',
-  Manager: 'Manager name',
-  Template: 'Template used',
-  TotalTime: 'Total editing time',
-  Producer: 'PDF producer / converter engine',
-
-  PdfVersion: 'PDF specification version',
-  Linearized: 'Optimized for Fast Web View',
-  Encrypted: 'PDF encryption and security status',
-  PageDimensions: 'Physical page dimensions and paper size',
-  PageOrientation: 'Page orientation (Portrait / Landscape)',
-  EmbeddedFonts: 'List of embedded font names',
-  FontCount: 'Number of embedded fonts',
-  InteractiveForm: 'Interactive AcroForm fields presence',
-  TaggedPdf: 'Tagged PDF accessibility status',
-  Bookmarks: 'Document outline / bookmarks presence',
-  JavaScriptActions: 'Contains JavaScript scripts/actions',
-  PdfStandard: 'ISO Standard compliance (e.g. PDF/A, PDF/X)',
-  Trapped: 'Print trapping status',
-  
-  Pages: 'Page count',
-  Words: 'Word count',
-  Characters: 'Character count',
-  CharactersWithSpaces: 'Character count including spaces',
-  Paragraphs: 'Paragraph count',
-  Lines: 'Line count',
-  Tables: 'Table count',
-  Images: 'Image count',
-  
-  Slides: 'Total slide count',
-  HiddenSlides: 'Number of hidden slides',
-  Notes: 'Number of notes pages',
-  PresentationFormat: 'Presentation format',
-  MMClips: 'Number of multimedia objects',
-  
-  Sheets: 'All worksheet names',
-  HeadingPairs: 'Worksheet grouping information'
-};
-
 // Fields to compare side-by-side
 const COMPARE_FIELDS = [
   { labelKey: 'metadata-fields.fileType', fn: (f) => f.type.toUpperCase() },
@@ -562,6 +506,8 @@ const COMPARE_FIELDS = [
 
 export default function DocMeta() {
   const { t } = useTranslation('tools');
+  const fieldLabel = (key) => t(`tool-docmeta.fields.${key}`);
+  const fieldHelp = (key) => t(`tool-docmeta.fieldHelp.${key}`);
   const {
     createObjectUrl,
     trackObjectUrl,
@@ -938,103 +884,103 @@ export default function DocMeta() {
     };
 
     const coreFields = [
-      { key: 'Title', dbKey: 'title', rawValue: file.core.title },
-      { key: 'Creator (Author)', dbKey: 'creator', rawValue: file.core.creator },
-      { key: 'Subject', dbKey: 'subject', rawValue: file.core.subject },
-      { key: 'Description / Notes', dbKey: 'description', rawValue: file.core.description },
-      { key: 'Keywords', dbKey: 'keywords', rawValue: file.core.keywords },
-      { key: 'Category', dbKey: 'category', rawValue: file.core.category },
-      { key: 'Content Status', dbKey: 'contentStatus', rawValue: file.core.contentStatus },
-      { key: 'Revision Count', dbKey: 'revision', rawValue: file.core.revision },
-      { key: 'Created Time', dbKey: 'created', rawValue: formatDate(file.core.created) },
-      { key: 'Last Modified By', dbKey: 'lastModifiedBy', rawValue: file.core.lastModifiedBy },
-      { key: 'Modified Time', dbKey: 'modified', rawValue: formatDate(file.core.modified) },
-      { key: 'Last Printed', dbKey: 'lastPrinted', rawValue: formatDate(file.core.lastPrinted) },
+      { dbKey: 'title', rawValue: file.core.title },
+      { dbKey: 'creator', rawValue: file.core.creator },
+      { dbKey: 'subject', rawValue: file.core.subject },
+      { dbKey: 'description', rawValue: file.core.description },
+      { dbKey: 'keywords', rawValue: file.core.keywords },
+      { dbKey: 'category', rawValue: file.core.category },
+      { dbKey: 'contentStatus', rawValue: file.core.contentStatus },
+      { dbKey: 'revision', rawValue: file.core.revision },
+      { dbKey: 'created', rawValue: formatDate(file.core.created) },
+      { dbKey: 'lastModifiedBy', rawValue: file.core.lastModifiedBy },
+      { dbKey: 'modified', rawValue: formatDate(file.core.modified) },
+      { dbKey: 'lastPrinted', rawValue: formatDate(file.core.lastPrinted) },
     ];
     coreFields.forEach(f => {
       if (f.rawValue !== undefined && f.rawValue !== '') {
-        addTag('core', f.key, f.rawValue, FIELD_DESCRIPTIONS[f.dbKey] || 'Document core property');
+        addTag('core', fieldLabel(f.dbKey), f.rawValue, fieldHelp(f.dbKey));
       }
     });
 
     const appFields = [
-      { key: 'Application Software', dbKey: 'Application', rawValue: file.app.Application },
-      { key: 'Application Version', dbKey: 'AppVersion', rawValue: file.app.AppVersion },
-      { key: 'PDF Specification Version', dbKey: 'PdfVersion', rawValue: file.app.PdfVersion },
-      { key: 'PDF Producer', dbKey: 'Producer', rawValue: file.app.Producer },
-      { key: 'Encrypted / Protected', dbKey: 'Encrypted', rawValue: file.app.Encrypted },
-      { key: 'Fast Web View (Linearized)', dbKey: 'Linearized', rawValue: file.app.Linearized },
-      { key: 'PDF Conformance Standard', dbKey: 'PdfStandard', rawValue: file.app.PdfStandard },
-      { key: 'Company', dbKey: 'Company', rawValue: file.app.Company },
-      { key: 'Manager', dbKey: 'Manager', rawValue: file.app.Manager },
-      { key: 'Template Used', dbKey: 'Template', rawValue: file.app.Template },
-      { key: 'Print Trapping State', dbKey: 'Trapped', rawValue: file.app.Trapped },
+      { dbKey: 'Application', rawValue: file.app.Application },
+      { dbKey: 'AppVersion', rawValue: file.app.AppVersion },
+      { dbKey: 'PdfVersion', rawValue: file.app.PdfVersion },
+      { dbKey: 'Producer', rawValue: file.app.Producer },
+      { dbKey: 'Encrypted', rawValue: file.app.Encrypted },
+      { dbKey: 'Linearized', rawValue: file.app.Linearized },
+      { dbKey: 'PdfStandard', rawValue: file.app.PdfStandard },
+      { dbKey: 'Company', rawValue: file.app.Company },
+      { dbKey: 'Manager', rawValue: file.app.Manager },
+      { dbKey: 'Template', rawValue: file.app.Template },
+      { dbKey: 'Trapped', rawValue: file.app.Trapped },
     ];
     appFields.forEach(f => {
       if (f.rawValue !== undefined && f.rawValue !== '') {
-        addTag('app', f.key, f.rawValue, FIELD_DESCRIPTIONS[f.dbKey] || 'Application property');
+        addTag('app', fieldLabel(f.dbKey), f.rawValue, fieldHelp(f.dbKey));
       }
     });
 
     const formattedTime = formatMinutes(file.app.TotalTime);
     if (formattedTime) {
-      addTag('app', 'Total Editing Time', formattedTime, FIELD_DESCRIPTIONS.TotalTime);
+      addTag('app', fieldLabel('TotalTime'), formattedTime, fieldHelp('TotalTime'));
     } else if (file.app.TotalTime !== undefined && file.app.TotalTime !== '') {
-      addTag('app', 'Total Editing Time', file.app.TotalTime, FIELD_DESCRIPTIONS.TotalTime);
+      addTag('app', fieldLabel('TotalTime'), file.app.TotalTime, fieldHelp('TotalTime'));
     }
 
     if (['docx', 'odt', 'pdf'].includes(file.type)) {
       const docFields = [
-        { key: 'Total Pages', dbKey: 'Pages', rawValue: file.app.Pages },
-        { key: 'Page Dimensions', dbKey: 'PageDimensions', rawValue: file.app.PageDimensions },
-        { key: 'Page Orientation', dbKey: 'PageOrientation', rawValue: file.app.PageOrientation },
-        { key: 'Embedded Fonts Count', dbKey: 'FontCount', rawValue: file.app.FontCount },
-        { key: 'Embedded Fonts List', dbKey: 'EmbeddedFonts', rawValue: file.app.EmbeddedFonts },
-        { key: 'Embedded Images Count', dbKey: 'Images', rawValue: file.app.Images },
-        { key: 'Interactive Form (AcroForm)', dbKey: 'InteractiveForm', rawValue: file.app.InteractiveForm },
-        { key: 'Tagged PDF (Accessibility)', dbKey: 'TaggedPdf', rawValue: file.app.TaggedPdf },
-        { key: 'Document Bookmarks / Outlines', dbKey: 'Bookmarks', rawValue: file.app.Bookmarks },
-        { key: 'JavaScript Scripts / Actions', dbKey: 'JavaScriptActions', rawValue: file.app.JavaScriptActions },
-        { key: 'Words Count', dbKey: 'Words', rawValue: file.app.Words },
-        { key: 'Characters', dbKey: 'Characters', rawValue: file.app.Characters },
-        { key: 'Characters (with spaces)', dbKey: 'CharactersWithSpaces', rawValue: file.app.CharactersWithSpaces },
-        { key: 'Paragraphs', dbKey: 'Paragraphs', rawValue: file.app.Paragraphs },
-        { key: 'Lines', dbKey: 'Lines', rawValue: file.app.Lines },
-        { key: 'Tables', dbKey: 'Tables', rawValue: file.app.Tables },
+        { dbKey: 'Pages', rawValue: file.app.Pages },
+        { dbKey: 'PageDimensions', rawValue: file.app.PageDimensions },
+        { dbKey: 'PageOrientation', rawValue: file.app.PageOrientation },
+        { dbKey: 'FontCount', rawValue: file.app.FontCount },
+        { dbKey: 'EmbeddedFonts', rawValue: file.app.EmbeddedFonts },
+        { dbKey: 'Images', rawValue: file.app.Images },
+        { dbKey: 'InteractiveForm', rawValue: file.app.InteractiveForm },
+        { dbKey: 'TaggedPdf', rawValue: file.app.TaggedPdf },
+        { dbKey: 'Bookmarks', rawValue: file.app.Bookmarks },
+        { dbKey: 'JavaScriptActions', rawValue: file.app.JavaScriptActions },
+        { dbKey: 'Words', rawValue: file.app.Words },
+        { dbKey: 'Characters', rawValue: file.app.Characters },
+        { dbKey: 'CharactersWithSpaces', rawValue: file.app.CharactersWithSpaces },
+        { dbKey: 'Paragraphs', rawValue: file.app.Paragraphs },
+        { dbKey: 'Lines', rawValue: file.app.Lines },
+        { dbKey: 'Tables', rawValue: file.app.Tables },
       ];
       docFields.forEach(f => {
         if (f.rawValue !== undefined && f.rawValue !== '') {
-          addTag('format', f.key, f.rawValue, FIELD_DESCRIPTIONS[f.dbKey] || 'Document metric');
+          addTag('format', fieldLabel(f.dbKey), f.rawValue, fieldHelp(f.dbKey));
         }
       });
     } else if (['pptx', 'odp'].includes(file.type)) {
       const pptxFields = [
-        { key: 'Slides Count', dbKey: 'Slides', rawValue: file.app.Slides },
-        { key: 'Hidden Slides', dbKey: 'HiddenSlides', rawValue: file.app.HiddenSlides },
-        { key: 'Notes Pages', dbKey: 'Notes', rawValue: file.app.Notes },
-        { key: 'Presentation Format', dbKey: 'PresentationFormat', rawValue: file.app.PresentationFormat },
-        { key: 'Multimedia Clips (MMClips)', dbKey: 'MMClips', rawValue: file.app.MMClips },
+        { dbKey: 'Slides', rawValue: file.app.Slides },
+        { dbKey: 'HiddenSlides', rawValue: file.app.HiddenSlides },
+        { dbKey: 'Notes', rawValue: file.app.Notes },
+        { dbKey: 'PresentationFormat', rawValue: file.app.PresentationFormat },
+        { dbKey: 'MMClips', rawValue: file.app.MMClips },
       ];
       pptxFields.forEach(f => {
         if (f.rawValue !== undefined && f.rawValue !== '') {
-          addTag('format', f.key, f.rawValue, FIELD_DESCRIPTIONS[f.dbKey] || 'Presentation metric');
+          addTag('format', fieldLabel(f.dbKey), f.rawValue, fieldHelp(f.dbKey));
         }
       });
     } else if (['xlsx', 'ods'].includes(file.type)) {
       if (file.sheets && file.sheets.length > 0) {
-        addTag('format', 'Sheets Count', String(file.sheets.length), 'Total number of worksheets');
-        addTag('format', 'Worksheets List', file.sheets.map(s => `${s.name}${s.state !== 'visible' ? ` (${s.state})` : ''}`).join(', '), FIELD_DESCRIPTIONS.Sheets);
+        addTag('format', fieldLabel('SheetsCount'), String(file.sheets.length), fieldHelp('SheetsCount'));
+        addTag('format', fieldLabel('Sheets'), file.sheets.map(s => `${s.name}${s.state !== 'visible' ? ` (${s.state})` : ''}`).join(', '), fieldHelp('Sheets'));
       }
       if (file.app.headingPairs && file.app.headingPairs.length > 0) {
         file.app.headingPairs.forEach(pair => {
-          addTag('format', `Heading Pair: ${pair.label}`, pair.count, FIELD_DESCRIPTIONS.HeadingPairs);
+          addTag('format', t('tool-docmeta.fields.HeadingPair', { label: pair.label }), pair.count, fieldHelp('HeadingPairs'));
         });
       }
     }
 
     if (file.custom) {
       Object.keys(file.custom).forEach(name => {
-        addTag('custom', name, file.custom[name], 'Custom user-defined metadata property');
+        addTag('custom', name, file.custom[name], fieldHelp('custom'));
       });
     }
 
@@ -1134,26 +1080,26 @@ export default function DocMeta() {
     if (!fileToUse) return null;
 
     const coreItems = [
-      { label: 'Title', value: fileToUse.core.title, description: FIELD_DESCRIPTIONS.title },
-      { label: 'Creator (Author)', value: fileToUse.core.creator, description: FIELD_DESCRIPTIONS.creator },
-      { label: 'Created Time', value: formatDate(fileToUse.core.created), description: FIELD_DESCRIPTIONS.created },
-      { label: 'Last Modified By', value: fileToUse.core.lastModifiedBy, description: FIELD_DESCRIPTIONS.lastModifiedBy },
-      { label: 'Modified Time', value: formatDate(fileToUse.core.modified), description: FIELD_DESCRIPTIONS.modified }
+      { label: fieldLabel('title'), value: fileToUse.core.title, description: fieldHelp('title') },
+      { label: fieldLabel('creator'), value: fileToUse.core.creator, description: fieldHelp('creator') },
+      { label: fieldLabel('created'), value: formatDate(fileToUse.core.created), description: fieldHelp('created') },
+      { label: fieldLabel('lastModifiedBy'), value: fileToUse.core.lastModifiedBy, description: fieldHelp('lastModifiedBy') },
+      { label: fieldLabel('modified'), value: formatDate(fileToUse.core.modified), description: fieldHelp('modified') }
     ].filter(item => item.value !== undefined && item.value !== '');
 
     const appItems = [
-      { label: 'Application Software', value: fileToUse.app.Application, description: FIELD_DESCRIPTIONS.Application },
-      { label: 'Application Version', value: fileToUse.app.AppVersion, description: FIELD_DESCRIPTIONS.AppVersion },
-      { label: 'PDF Specification Version', value: fileToUse.app.PdfVersion, description: FIELD_DESCRIPTIONS.PdfVersion },
-      { label: 'PDF Producer', value: fileToUse.app.Producer, description: FIELD_DESCRIPTIONS.Producer },
-      { label: 'Page Dimensions', value: fileToUse.app.PageDimensions, description: FIELD_DESCRIPTIONS.PageDimensions }
+      { label: fieldLabel('Application'), value: fileToUse.app.Application, description: fieldHelp('Application') },
+      { label: fieldLabel('AppVersion'), value: fileToUse.app.AppVersion, description: fieldHelp('AppVersion') },
+      { label: fieldLabel('PdfVersion'), value: fileToUse.app.PdfVersion, description: fieldHelp('PdfVersion') },
+      { label: fieldLabel('Producer'), value: fileToUse.app.Producer, description: fieldHelp('Producer') },
+      { label: fieldLabel('PageDimensions'), value: fileToUse.app.PageDimensions, description: fieldHelp('PageDimensions') }
     ].filter(item => item.value !== undefined && item.value !== '');
 
     if (fileToUse.app.TotalTime !== undefined && fileToUse.app.TotalTime !== '') {
       appItems.push({
-        label: 'Total Editing Time',
+        label: fieldLabel('TotalTime'),
         value: fileToUse.app.TotalTime,
-        description: FIELD_DESCRIPTIONS.TotalTime
+        description: fieldHelp('TotalTime')
       });
     }
 
@@ -1198,37 +1144,37 @@ export default function DocMeta() {
       const badge = getFileBadge(fileToUse.type);
       if (['docx', 'odt', 'pdf'].includes(fileToUse.type)) {
         items = [
-          { label: 'Total Pages', value: fileToUse.app.Pages, description: FIELD_DESCRIPTIONS.Pages },
-          { label: 'Words Count', value: fileToUse.app.Words, description: FIELD_DESCRIPTIONS.Words }
+          { label: fieldLabel('Pages'), value: fileToUse.app.Pages, description: fieldHelp('Pages') },
+          { label: fieldLabel('Words'), value: fileToUse.app.Words, description: fieldHelp('Words') }
         ].filter(item => item.value !== undefined && item.value !== '');
       } else if (['pptx', 'odp'].includes(fileToUse.type)) {
         items = [
-          { label: 'Slides Count', value: fileToUse.app.Slides, description: FIELD_DESCRIPTIONS.Slides }
+          { label: fieldLabel('Slides'), value: fileToUse.app.Slides, description: fieldHelp('Slides') }
         ].filter(item => item.value !== undefined && item.value !== '');
       } else if (['xlsx', 'ods'].includes(fileToUse.type)) {
         const xlsxItems = [];
         if (fileToUse.sheets && fileToUse.sheets.length > 0) {
           xlsxItems.push({
-            label: 'Sheets Count',
+            label: fieldLabel('SheetsCount'),
             value: String(fileToUse.sheets.length),
-            description: 'Total number of worksheets'
+            description: fieldHelp('SheetsCount')
           });
           xlsxItems.push({
-            label: 'Worksheets List',
+            label: fieldLabel('Sheets'),
             value: fileToUse.sheets.map(s => `${s.name}${s.state !== 'visible' ? ` (${s.state})` : ''}`).join(', '),
-            description: FIELD_DESCRIPTIONS.Sheets
+            description: fieldHelp('Sheets')
           });
         }
-        return renderMetaTable(`${badge.label} Specific Properties`, xlsxItems);
+        return renderMetaTable(t('tool-docmeta.groups.formatSpecific', { format: badge.label }), xlsxItems);
       }
-      return renderMetaTable(`${badge.label} Specific Properties`, items);
+      return renderMetaTable(t('tool-docmeta.groups.formatSpecific', { format: badge.label }), items);
     };
 
     return (
       <div className="flex flex-col gap-4">
         {renderFormatSpecific()}
-        {renderMetaTable("Core Properties", coreItems)}
-        {renderMetaTable("Application Properties", appItems)}
+        {renderMetaTable(t('tool-docmeta.groups.core'), coreItems)}
+        {renderMetaTable(t('tool-docmeta.groups.app'), appItems)}
       </div>
     );
   };
@@ -1241,7 +1187,7 @@ export default function DocMeta() {
     const advancedGroups = [
       {
         id: 'core',
-        label: 'Core Properties',
+        label: t('tool-docmeta.groups.core'),
         icon: (
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -1251,7 +1197,7 @@ export default function DocMeta() {
       },
       {
         id: 'app',
-        label: 'Application Properties',
+        label: t('tool-docmeta.groups.app'),
         icon: (
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
             <circle cx="12" cy="12" r="3"></circle>
@@ -1261,7 +1207,7 @@ export default function DocMeta() {
       },
       {
         id: 'format',
-        label: 'Format-Specific Properties',
+        label: t('tool-docmeta.groups.format'),
         icon: (
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
             <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -1272,7 +1218,7 @@ export default function DocMeta() {
       },
       {
         id: 'custom',
-        label: 'Custom Properties',
+        label: t('tool-docmeta.groups.custom'),
         icon: (
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
             <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
@@ -1292,7 +1238,7 @@ export default function DocMeta() {
         <div className="flex justify-between items-center bg-card border border-border rounded-xl p-3 px-4">
           <span className="text-xs font-semibold text-text-muted">{t('tool-docmeta.ui.foundParameters', { count: matchCount })}</span>
           <Button variant="secondary" size="sm" onClick={toggleExpandAll}>
-            {Object.values(collapsedGroups).every(v => !v) ? 'Collapse All' : 'Expand All'}
+            {Object.values(collapsedGroups).every(v => !v) ? t('tool-docmeta.ui.collapseAll') : t('tool-docmeta.ui.expandAll')}
           </Button>
         </div>
         
