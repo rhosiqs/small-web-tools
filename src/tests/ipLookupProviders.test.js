@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  formatUtcOffset,
   getIpLookupProviders,
   lookupIpGeolocation,
   normalizeProviderResponse,
+  repairMisdecodedUtf8,
 } from '../lib/ipLookupProviders.js';
 
 describe('shared IP lookup provider domain', () => {
@@ -60,5 +62,37 @@ describe('shared IP lookup provider domain', () => {
 
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     expect(failures).toEqual(['api.ip.sb']);
+  });
+});
+
+describe('repairMisdecodedUtf8', () => {
+  it('restores UTF-8 text that was decoded as Windows-1252', () => {
+    expect(repairMisdecodedUtf8('TelefÃ³nica')).toBe('Telefónica');
+    expect(repairMisdecodedUtf8('Chunghwa Telecom, ä¸­æ–‡')).toBe('Chunghwa Telecom, 中文');
+  });
+
+  it('marks each sequence whose byte was lost as a single replacement character', () => {
+    // Windows-1252 cannot represent 0x9D, so the upstream sent a space in its place.
+    expect(repairMisdecodedUtf8('åœ°å €:ä¿¡')).toBe('地�:信');
+  });
+
+  it('leaves genuine Latin-1, CJK and ASCII text unchanged', () => {
+    for (const text of ['Télécom Italia', 'Telefónica', '中華電信', 'Google LLC', 'Ä', '']) {
+      expect(repairMisdecodedUtf8(text)).toBe(text);
+    }
+  });
+});
+
+describe('formatUtcOffset', () => {
+  it('formats the offset in effect on the given date', () => {
+    expect(formatUtcOffset('Asia/Taipei')).toBe('UTC+08:00');
+    expect(formatUtcOffset('Asia/Kolkata')).toBe('UTC+05:30');
+    expect(formatUtcOffset('Europe/London', new Date('2026-01-15T12:00:00Z'))).toBe('UTC+00:00');
+    expect(formatUtcOffset('Europe/London', new Date('2026-07-15T12:00:00Z'))).toBe('UTC+01:00');
+  });
+
+  it('returns an empty string for a missing or unknown zone', () => {
+    expect(formatUtcOffset('')).toBe('');
+    expect(formatUtcOffset('Not/AZone')).toBe('');
   });
 });

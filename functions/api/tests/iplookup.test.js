@@ -62,7 +62,8 @@ describe('iplookup API handler', () => {
       region: 'Taipei City',
       country: 'TW',
       postalCode: '100',
-      asOrganization: 'Example Network',
+      // Cloudflare can deliver UTF-8 names decoded as Windows-1252.
+      asOrganization: 'Example Network ä¸\u00adæ–‡',
       asn: 64500,
       timezone: 'Asia/Taipei',
       latitude: '25.04',
@@ -78,6 +79,8 @@ describe('iplookup API handler', () => {
         city: 'Taipei',
         country_code: 'TW',
         asn: 'AS64500',
+        org: 'Example Network 中文',
+        utc_offset: 'UTC+08:00',
         latitude: 25.04,
         longitude: null,
       },
