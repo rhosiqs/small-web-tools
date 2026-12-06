@@ -425,6 +425,12 @@ svgDomain.test.js，SVG 轉 PNG、QR Code SVG 與條碼匯出失敗的回歸位�
 imageExportFailures.test.jsx，URL 百分比編碼位於 urlDomain.test.js。文字與數值轉換器的錯誤輸出回歸位於
 textConverterAudit.test.jsx。轉換器模式、資料夾選擇器、
 Color Sync 與圖片剝離說明回歸由 converterClipboard.test.jsx 與 enhancementUi.test.jsx 覆蓋。
+跨工具 QA 檢查新增了以下聚焦回歸：Media Splitter 為 blob 載入的 FFmpeg 資源放行的 CSP 位於
+contentSecurityPolicy.test.js；Audio 與 Video Metadata 的音軌呈現位於 mediaMetadataTrackRendering.test.jsx；
+Folder Analyzer 篩選後的總計位於 folderAnalyzerVisibleTree.test.js；Color Converter 滑桿初始值位於
+colorConverterDefaultSliders.test.jsx；Random Wheel 主題重繪位於 randomWheelTheme.test.jsx；
+可辨識表情符號的字數計算位於 wordCounting.test.js；翻譯標籤與計數用語則位於
+asciiControlNames.test.jsx、docMetaFieldLabels.test.js、passwordLengthLabel.test.js 與 countLabelPlurals.test.js。
 
 ## API 與開發中介軟體
 
