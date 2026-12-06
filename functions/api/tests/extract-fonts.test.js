@@ -80,6 +80,7 @@ describe('extract-fonts API handler failures', () => {
     ['missing URL', {}, 400, 'VALIDATION_FAILED'],
     ['non-string URL', { url: 123 }, 400, 'VALIDATION_FAILED'],
     ['blocked private target', { url: 'http://127.0.0.1/fonts' }, 400, 'BLOCKED_TARGET'],
+    ['malformed URL', { url: 'https://not a url!!' }, 400, 'VALIDATION_FAILED'],
   ])('rejects %s before upstream access', async (_label, body, status, code) => {
     const response = await onRequestPost(postContext(body));
 

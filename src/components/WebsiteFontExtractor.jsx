@@ -181,6 +181,12 @@ export default function WebsiteFontExtractor() {
       return;
     }
     if (!/^https?:\/\//i.test(target)) target = `https://${target}`;
+    try {
+      new URL(target);
+    } catch {
+      setStatus(t('tool-fontextractor.ui.invalidUrl'));
+      return;
+    }
 
     setLoading(true);
     setStatus('');
