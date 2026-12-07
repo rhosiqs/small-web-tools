@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import LanguageSwitcher from './LanguageSwitcher.jsx';
 import DesktopCategoryNav from './DesktopCategoryNav.jsx';
 
@@ -42,6 +43,34 @@ export default function AppHeader({
   onSelectTool,
   onToggleTheme,
 }) {
+  // Keyboard-highlighted search result; -1 means none. Reset whenever the
+  // query changes so a stale index never points past the new results.
+  const [activeResult, setActiveResult] = useState({ query: '', index: -1 });
+  const activeIndex = activeResult.query === searchQuery ? activeResult.index : -1;
+  const resultsOpen = searchQuery.trim() !== '' && isSearchFocused;
+
+  const chooseResult = (item) => {
+    onSelectTool(item.id);
+    onSearchChange('');
+  };
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      onSearchChange('');
+      return;
+    }
+    if (!resultsOpen || searchResults.length === 0) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      const next = (activeIndex + step + searchResults.length) % searchResults.length;
+      setActiveResult({ query: searchQuery, index: activeIndex === -1 && step === -1 ? searchResults.length - 1 : next });
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      chooseResult(searchResults[Math.max(activeIndex, 0)]);
+    }
+  };
+
   return (
     <header className="z-[1000] hidden min-h-[48px] min-w-0 items-center justify-between border-b border-border bg-header px-4 py-[6px] backdrop-blur-[10px] transition-all duration-300 md:flex md:px-8 xl:px-12">
       <button
@@ -92,6 +121,11 @@ export default function AppHeader({
             </svg>
             <input
               type="text"
+              role="combobox"
+              aria-expanded={resultsOpen}
+              aria-controls="header-search-results"
+              aria-autocomplete="list"
+              aria-activedescendant={activeIndex >= 0 ? `header-search-result-${activeIndex}` : undefined}
               className="header-search-input h-8 w-full rounded border border-border bg-[var(--bg-search-sidebar)] py-0 !pl-8 !pr-8 font-sans text-[0.8rem] text-text-main outline-none transition-all duration-200 focus:border-accent focus:bg-card focus:shadow-[0_0_0_2px_var(--focus-ring)]"
               placeholder={t('navigation:search.placeholder')}
               aria-label={t('navigation:search.label')}
@@ -99,20 +133,22 @@ export default function AppHeader({
               value={searchQuery}
               onChange={(event) => onSearchChange(event.target.value)}
               onFocus={onSearchFocus}
+              onKeyDown={handleSearchKeyDown}
             />
             <kbd className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 rounded-[4px] border border-border bg-[rgba(255,255,255,0.05)] px-[5px] py-[1px] font-sans text-[0.65rem] font-semibold text-text-muted transition-opacity duration-150 [.header-search-input:focus~&]:opacity-0">/</kbd>
           </div>
-          {searchQuery.trim() !== '' && isSearchFocused && (
-            <div className="absolute right-0 top-full z-[1200] mt-2 flex max-h-[300px] w-[280px] flex-col gap-0.5 overflow-y-auto rounded-md border border-border bg-card p-[6px] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1)]">
-              {searchResults.length > 0 ? searchResults.map((item) => (
+          {resultsOpen && (
+            <div id="header-search-results" role={searchResults.length > 0 ? 'listbox' : undefined} aria-label={t('navigation:search.label')} className="absolute right-0 top-full z-[1200] mt-2 flex max-h-[300px] w-[280px] flex-col gap-0.5 overflow-y-auto rounded-md border border-border bg-card p-[6px] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1)]">
+              {searchResults.length > 0 ? searchResults.map((item, index) => (
                 <button
                   type="button"
                   key={item.id}
-                  className="flex w-full items-center gap-[10px] rounded-sm border-none bg-transparent px-3 py-2 text-left font-sans text-[0.82rem] text-text-main transition-colors duration-150 hover:bg-accent-light hover:text-accent [&_.item-icon]:inline-flex [&_.item-icon]:h-[14px] [&_.item-icon]:w-[14px] [&_.item-icon]:items-center [&_.item-icon]:justify-center [&_.item-icon]:text-text-muted [&_.item-icon_svg]:h-full [&_.item-icon_svg]:w-full"
-                  onClick={() => {
-                    onSelectTool(item.id);
-                    onSearchChange('');
-                  }}
+                  id={`header-search-result-${index}`}
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  tabIndex={-1}
+                  className={`flex w-full ${index === activeIndex ? 'bg-accent-light text-accent' : ''} items-center gap-[10px] rounded-sm border-none bg-transparent px-3 py-2 text-left font-sans text-[0.82rem] text-text-main transition-colors duration-150 hover:bg-accent-light hover:text-accent [&_.item-icon]:inline-flex [&_.item-icon]:h-[14px] [&_.item-icon]:w-[14px] [&_.item-icon]:items-center [&_.item-icon]:justify-center [&_.item-icon]:text-text-muted [&_.item-icon_svg]:h-full [&_.item-icon_svg]:w-full`}
+                  onClick={() => chooseResult(item)}
                 >
                   <span className="item-icon">{item.icon}</span>
                   <span>{item.name}</span>

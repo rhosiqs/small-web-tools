@@ -600,70 +600,66 @@ function fmtExposureMode(tags) {
 const EXIF_GROUPS = [
   {
     id: 'exposure',
-    label: 'Exposure',
     icon: '📷',
     tabs: ['exposure', 'all'],
     params: [
-      { label: 'Shutter Speed', fn: fmtShutterSpeed },
-      { label: 'Aperture',      fn: fmtAperture },
-      { label: 'ISO',           fn: fmtISO },
-      { label: 'Exp. Bias',     fn: (t) => fmtVal(exifGet(t, 'ExposureBiasValue', 'ExposureCompensation')) },
-      { label: 'Exposure Mode', fn: fmtExposureMode },
-      { label: 'Metering Mode', fn: fmtMeteringMode },
-      { label: 'Flash',         fn: fmtFlash },
+      { id: 'shutterSpeed', fn: fmtShutterSpeed },
+      { id: 'aperture', fn: fmtAperture },
+      { id: 'iso', fn: fmtISO },
+      { id: 'exposureBias', fn: (t) => fmtVal(exifGet(t, 'ExposureBiasValue', 'ExposureCompensation')) },
+      { id: 'exposureMode', fn: fmtExposureMode },
+      { id: 'meteringMode', fn: fmtMeteringMode },
+      { id: 'flash', fn: fmtFlash },
     ],
   },
   {
     id: 'colors',
-    label: 'Colors',
     icon: '🎨',
     tabs: ['colors', 'all'],
     params: [
-      { label: 'White Balance', fn: fmtWhiteBalance },
-      { label: 'Color Space',   fn: fmtColorSpace },
-      { label: 'Color Depth',   fn: fmtColorDepth },
+      { id: 'whiteBalance', fn: fmtWhiteBalance },
+      { id: 'colorSpace', fn: fmtColorSpace },
+      { id: 'colorDepth', fn: fmtColorDepth },
     ],
   },
   {
     id: 'optics',
-    label: 'Optics',
     icon: '🔭',
     tabs: ['optics', 'all'],
     params: [
-      { label: 'Focal Length',   fn: fmtFocalLength },
-      { label: 'Focal (35mm eq.)', fn: fmtFocalLength35 },
-      { label: 'Image Ratio',    fn: fmtAspectRatio },
-      { label: 'Crop Factor',    fn: fmtCropFactor },
+      { id: 'focalLength', fn: fmtFocalLength },
+      { id: 'focalLength35', fn: fmtFocalLength35 },
+      { id: 'imageRatio', fn: fmtAspectRatio },
+      { id: 'cropFactor', fn: fmtCropFactor },
     ],
   },
   {
     id: 'others',
-    label: 'Others',
     icon: '🗂️',
     tabs: ['others', 'all'],
     params: [
-      { label: 'Resolution',    fn: fmtResolution },
-      { label: 'Shooting Time', fn: fmtDateTime },
-      { label: 'Last Edit Time',fn: fmtEditTime },
-      { label: 'Manufacturer',  fn: (t) => fmtVal(exifGet(t, 'Make')) },
-      { label: 'Camera Model',  fn: (t) => fmtVal(exifGet(t, 'Model')) },
-      { label: 'Lens Model',    fn: (t) => fmtVal(exifGet(t, 'LensModel', 'LensType')) },
-      { label: 'File Type',     fn: (t) => fmtVal(exifGet(t, 'FileType')) },
-      { label: 'GPS',           fn: fmtGPS },
+      { id: 'resolution', fn: fmtResolution },
+      { id: 'shootingTime', fn: fmtDateTime },
+      { id: 'lastEditTime', fn: fmtEditTime },
+      { id: 'manufacturer', fn: (t) => fmtVal(exifGet(t, 'Make')) },
+      { id: 'cameraModel', fn: (t) => fmtVal(exifGet(t, 'Model')) },
+      { id: 'lensModel', fn: (t) => fmtVal(exifGet(t, 'LensModel', 'LensType')) },
+      { id: 'fileType', fn: (t) => fmtVal(exifGet(t, 'FileType')) },
+      { id: 'gps', fn: fmtGPS },
     ],
   },
 ];
 
 const ADVANCED_GROUPS = [
-  { id: 'exif', label: 'EXIF Metadata', icon: '📷' },
-  { id: 'gps', label: 'GPS Metadata', icon: '📍' },
-  { id: 'iptc', label: 'IPTC Metadata', icon: '📰' },
-  { id: 'xmp', label: 'XMP Metadata', icon: '📝' },
-  { id: 'icc', label: 'ICC Color Profile', icon: '🎨' },
-  { id: 'file', label: 'File & Format Info', icon: '💾' },
-  { id: 'makerNotes', label: 'Maker Notes (Camera Specific)', icon: '⚙️' },
-  { id: 'composite', label: 'Composite / Calculated', icon: '🧮' },
-  { id: 'other', label: 'Other Metadata', icon: '🗂️' },
+  { id: 'exif', icon: '📷' },
+  { id: 'gps', icon: '📍' },
+  { id: 'iptc', icon: '📰' },
+  { id: 'xmp', icon: '📝' },
+  { id: 'icc', icon: '🎨' },
+  { id: 'file', icon: '💾' },
+  { id: 'makerNotes', icon: '⚙️' },
+  { id: 'composite', icon: '🧮' },
+  { id: 'other', icon: '🗂️' },
 ];
 
 function getTagGroup(tagName, expandedTags) {
@@ -1170,14 +1166,15 @@ export default function ImgMeta() {
       if (!group.tabs.includes(activeTab)) continue;
 
       const params = group.params.map(p => ({
-        label: p.label,
+        id: p.id,
+        label: t(`imgmeta-extra.params.${p.id}`),
         value: p.fn(displayedTags),
       })).filter(p => {
         // If there is an isolated GPS block, do not show GPS in the Other/All tables
-        if (p.label === 'GPS' && gpsCoord) return false;
+        if (p.id === 'gps' && gpsCoord) return false;
         
         // Hide Camera Model and Lens Model under Others if they are empty
-        if ((p.label === 'Camera Model' || p.label === 'Lens Model') && !p.value) return false;
+        if ((p.id === 'cameraModel' || p.id === 'lensModel') && !p.value) return false;
         
         if (!query) return true;
         return p.label.toLowerCase().includes(query) || (p.value || '').toLowerCase().includes(query);
@@ -1190,7 +1187,7 @@ export default function ImgMeta() {
         <div key={group.id} className="border border-border bg-card rounded-xl p-4 flex flex-col gap-3 shadow-sm">
           <div className="flex items-center gap-2 text-sm font-semibold text-text-main border-b border-border pb-2">
             <span className="text-accent">{group.icon}</span>
-            <span>{group.label}</span>
+            <span>{t(`imgmeta-extra.groups.${group.id}`)}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {(() => {
@@ -1198,7 +1195,7 @@ export default function ImgMeta() {
               let i = 0;
               while (i < params.length) {
                 const p = params[i];
-                if (p.label === 'Camera Model' && i + 1 < params.length && params[i+1].label === 'Lens Model') {
+                if (p.id === 'cameraModel' && i + 1 < params.length && params[i+1].id === 'lensModel') {
                   const pNext = params[i+1];
                   cells.push(
                     <div key={`group-${i}`} className="col-span-1 sm:col-span-2 md:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1321,7 +1318,7 @@ export default function ImgMeta() {
         <div className="flex justify-between items-center gap-4 bg-card border border-border rounded-xl p-3 shadow-sm">
           <span className="text-xs font-semibold text-text-main">{t('imgmeta-extra.foundTags', { count: matchCount })}</span>
           <Button variant="secondary" size="sm" onClick={toggleExpandAll}>
-            {Object.values(collapsedGroups).every(v => !v) ? 'Collapse All' : 'Expand All'}
+            {Object.values(collapsedGroups).every(v => !v) ? t('imgmeta-extra.collapseAll') : t('imgmeta-extra.expandAll')}
           </Button>
         </div>
         
@@ -1340,7 +1337,7 @@ export default function ImgMeta() {
                 >
                   <div className="flex items-center gap-2 font-semibold text-sm text-text-main">
                     <span className="text-accent">{g.icon}</span>
-                    <span>{g.label}</span>
+                    <span>{t(`imgmeta-extra.advancedGroups.${g.id}`)}</span>
                     <span className="text-text-muted font-normal text-xs">({list.length})</span>
                   </div>
                   <span className="text-xs text-text-muted">{isCollapsed ? '▼' : '▲'}</span>
@@ -1766,7 +1763,7 @@ export default function ImgMeta() {
                       }`}
                       onClick={() => setActiveTab(tab)}
                     >
-                      {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                      {t(`imgmeta-extra.tabs.${tab}`)}
                     </button>
                   ))}
                 </div>

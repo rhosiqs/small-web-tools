@@ -513,6 +513,16 @@ percent-encoding coverage is in `urlDomain.test.js`. Wrong-output regressions
 across the text and value converters are in `textConverterAudit.test.jsx`. The converter-mode, folder-picker,
 Color Sync, and image-stripping guidance regressions are covered by
 `converterClipboard.test.jsx` and `enhancementUi.test.jsx`.
+The cross-tool QA sweep added focused regressions: the Media Splitter CSP
+allowance for blob-loaded FFmpeg assets is in `contentSecurityPolicy.test.js`;
+Audio and Video Metadata track rendering in `mediaMetadataTrackRendering.test.jsx`;
+Folder Analyzer filter totals in `folderAnalyzerVisibleTree.test.js`; Color
+Converter slider start-up in `colorConverterDefaultSliders.test.jsx`; Random
+Wheel theme redraws in `randomWheelTheme.test.jsx`; emoji-aware word counts in
+`wordCounting.test.js`; and translated labels and count wording in
+`asciiControlNames.test.jsx`, `docMetaFieldLabels.test.js`,
+`passwordLengthLabel.test.js`, `countLabelPlurals.test.js`, and
+`mediaTagLabels.test.js`.
 
 ## APIs and development middleware
 

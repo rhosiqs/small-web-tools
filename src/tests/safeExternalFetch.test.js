@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   isPrivateHost,
+  resolveHostname,
   safeExternalFetch,
   validateTargetUrl,
 } from '../../functions/_shared/safeExternalFetch.js';
@@ -258,5 +259,36 @@ describe('validateTargetUrl', () => {
   it('allows standard port 80 explicitly', () => {
     const parsed = validateTargetUrl('http://example.com:80/path');
     expect(parsed.hostname).toBe('example.com');
+  });
+});
+
+describe('resolveHostname', () => {
+  // The Workers runtime only accepts redirect 'follow' or 'manual' and throws
+  // for 'error', which made every DNS lookup fail in production.
+  function workersFetch(responder) {
+    return vi.fn(async (url, init = {}) => {
+      if (init.redirect && !['follow', 'manual'].includes(init.redirect)) {
+        throw new TypeError('Invalid redirect value, must be one of "follow" or "manual"');
+      }
+      return responder(new URL(url));
+    });
+  }
+
+  it('resolves through DNS-over-HTTPS with options the Workers runtime accepts', async () => {
+    const fetchImpl = workersFetch((url) => Response.json({
+      Status: 0,
+      Answer: url.searchParams.get('type') === 'A' ? [{ type: 1, data: '93.184.215.14' }] : [],
+    }));
+    await expect(resolveHostname('example.com', { fetchImpl })).resolves.toEqual(['93.184.215.14']);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('refuses a redirected DNS answer instead of following it', async () => {
+    const fetchImpl = workersFetch(() => new Response(null, {
+      status: 302,
+      headers: { Location: 'https://attacker.example/dns-query' },
+    }));
+    await expect(resolveHostname('example.com', { fetchImpl })).rejects.toThrow('DNS lookup failed with status 302');
+    expect(fetchImpl.mock.calls.every(([, init]) => init.redirect === 'manual')).toBe(true);
   });
 });

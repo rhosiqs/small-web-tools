@@ -4,7 +4,7 @@ import {
   parseID3v1,
   parseID3v2,
 } from '../components/AudioMeta/lib/id3.js';
-import { parseFlac, parseWav } from '../components/AudioMeta/lib/audioFormats.js';
+import { parseFlac, parseM4a, parseOgg, parseWav } from '../components/AudioMeta/lib/audioFormats.js';
 import { parseAudioFile } from '../components/AudioMeta/lib/parseAudioFile.js';
 import { stripMp3Metadata } from '../components/AudioMeta/lib/stripMetadata.js';
 import { getTagLabel } from '../components/AudioMeta/lib/tagLabels.js';
@@ -278,5 +278,85 @@ describe('audio metadata domain', () => {
       ['blob:preview'],
       ['blob:replacement'],
     ]);
+  });
+});
+
+const ascii = (text) => Array.from(text, (character) => character.charCodeAt(0));
+const u16be = (value) => [(value >> 8) & 0xff, value & 0xff];
+const u32be = (value) => [(value >>> 24) & 0xff, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff];
+const u32le = (value) => [value & 0xff, (value >>> 8) & 0xff, (value >>> 16) & 0xff, (value >>> 24) & 0xff];
+const atom = (type, ...payload) => {
+  const body = payload.flat();
+  return [...u32be(body.length + 8), ...ascii(type), ...body];
+};
+
+function vorbisComments(comments) {
+  const encoder = new TextEncoder();
+  const vendor = encoder.encode('test vendor');
+  return [
+    ...u32le(vendor.length), ...vendor, ...u32le(comments.length),
+    ...comments.flatMap((comment) => {
+      const bytes = encoder.encode(comment);
+      return [...u32le(bytes.length), ...bytes];
+    }),
+  ];
+}
+
+function oggPage(packet, granule, sequence) {
+  const lacing = [];
+  for (let left = packet.length; ; left -= 255) {
+    lacing.push(Math.min(left, 255));
+    if (left < 255) break;
+  }
+  return [
+    ...ascii('OggS'), 0, sequence === 0 ? 2 : 0,
+    ...u32le(granule), ...u32le(0), ...u32le(7), ...u32le(sequence), ...u32le(0),
+    lacing.length, ...lacing, ...packet,
+  ];
+}
+
+describe('M4A and Ogg technical metadata', () => {
+  it('reads channels and sample rate from the M4A sample description', () => {
+    const mp4a = atom('mp4a',
+      new Array(6).fill(0), u16be(1), new Array(8).fill(0),
+      u16be(2), u16be(16), new Array(4).fill(0), u32be(44100 * 65536));
+    const stsd = atom('stsd', new Array(4).fill(0), u32be(1), mp4a);
+    const file = new Uint8Array(atom('moov',
+      atom('trak', atom('mdia', atom('minf', atom('stbl', stsd))))));
+
+    expect(parseM4a(file).technical).toMatchObject({ numChannels: 2, sampleRate: 44100, bitsPerSample: 16 });
+  });
+
+  it('reads Vorbis identification, comments that span pages, and duration', () => {
+    const identification = [1, ...ascii('vorbis'), ...u32le(0), 2, ...u32le(44100), ...u32le(0), ...u32le(112000), ...u32le(0), 0xb8, 1];
+    // A long comment forces the packet across lacing values of 255.
+    const comments = [3, ...ascii('vorbis'), ...vorbisComments(['TITLE=Ogg Title', 'ARTIST=Ogg Artist', `COMMENT=${'x'.repeat(600)}`]), 1];
+    const file = new Uint8Array([
+      ...oggPage(identification, 0, 0),
+      ...oggPage(comments, 0, 1),
+      ...oggPage([0, 0, 0], 132300, 2),
+    ]);
+
+    const parsed = parseOgg(file);
+    expect(parsed.technical).toMatchObject({ numChannels: 2, sampleRate: 44100, durationSec: 3, bitrate: '112 kbps' });
+    expect(parsed.tags).toMatchObject({ TIT2: 'Ogg Title', TPE1: 'Ogg Artist' });
+  });
+
+  it('reads Opus channels, tags and pre-skip-adjusted duration', () => {
+    const head = [...ascii('OpusHead'), 1, 1, 0x38, 0x01, ...u32le(48000), 0, 0, 0];
+    const tags = [...ascii('OpusTags'), ...vorbisComments(['TITLE=Opus Title'])];
+    const file = new Uint8Array([
+      ...oggPage(head, 0, 0),
+      ...oggPage(tags, 0, 1),
+      ...oggPage([0], 144000 + 312, 2),
+    ]);
+
+    const parsed = parseOgg(file);
+    expect(parsed.technical).toMatchObject({ numChannels: 1, sampleRate: 48000, durationSec: 3, audioFormat: 'Opus' });
+    expect(parsed.tags).toMatchObject({ TIT2: 'Opus Title' });
+  });
+
+  it('returns empty metadata for data that is not Ogg', () => {
+    expect(parseOgg(new Uint8Array([1, 2, 3]))).toEqual({ technical: {}, tags: {}, coverArt: null });
   });
 });

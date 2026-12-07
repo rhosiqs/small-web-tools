@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next';
 import Card from './ui/Card';
 import ToolHeader from './ui/ToolHeader';
 
-function countWords(text) {
+export function countWords(text) {
   if (!text) return 0;
   const regex = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\s\p{P}\p{S}]+(?:[-'’][^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\s\p{P}\p{S}]+)*/gu;
-  const matches = text.match(regex);
+  // Emoji ZWJ sequences carry joiners and variation selectors that are not
+  // symbols, so drop whole emoji clusters before matching words.
+  const withoutEmoji = text.replace(/\p{Extended_Pictographic}(?:[\u200d\ufe0f\p{Emoji_Modifier}]+\p{Extended_Pictographic}?)*/gu, ' ');
+  const matches = withoutEmoji.match(regex);
   return matches ? matches.length : 0;
 }
 

@@ -27,3 +27,18 @@ export function parseIpInput(value, { allowEmpty = true } = {}) {
     return { value: null, kind: null, error: 'Invalid IPv4 or IPv6 address', errorCode: 'invalidAddress' };
   }
 }
+
+/**
+ * Whether a parsed address is publicly routable. Private, loopback,
+ * link-local and other reserved ranges have no geolocation to look up.
+ * @param {string} value
+ * @returns {boolean}
+ */
+export function isPublicIpAddress(value) {
+  try {
+    // process() unwraps IPv4-mapped IPv6 so ::ffff:10.0.0.1 is judged as 10.0.0.1.
+    return ipaddr.process(value).range() === 'unicast';
+  } catch {
+    return false;
+  }
+}
