@@ -836,23 +836,23 @@ export default function DocMeta() {
   const getFileBadge = (type) => {
     switch (type) {
       case 'docx':
-        return { label: 'Word (DOCX)', colorClass: 'badge-docx', icon: getFileIcon('docx', 20) };
+        return { label: t('tool-docmeta.badges.docx'), colorClass: 'badge-docx', icon: getFileIcon('docx', 20) };
       case 'xlsx':
-        return { label: 'Excel (XLSX)', colorClass: 'badge-xlsx', icon: getFileIcon('xlsx', 20) };
+        return { label: t('tool-docmeta.badges.xlsx'), colorClass: 'badge-xlsx', icon: getFileIcon('xlsx', 20) };
       case 'pptx':
-        return { label: 'PowerPoint (PPTX)', colorClass: 'badge-pptx', icon: getFileIcon('pptx', 20) };
+        return { label: t('tool-docmeta.badges.pptx'), colorClass: 'badge-pptx', icon: getFileIcon('pptx', 20) };
       case 'odt':
-        return { label: 'OpenOffice Text (ODT)', colorClass: 'badge-docx', icon: getFileIcon('odt', 20) };
+        return { label: t('tool-docmeta.badges.odt'), colorClass: 'badge-docx', icon: getFileIcon('odt', 20) };
       case 'ods':
-        return { label: 'OpenOffice Spreadsheet (ODS)', colorClass: 'badge-xlsx', icon: getFileIcon('ods', 20) };
+        return { label: t('tool-docmeta.badges.ods'), colorClass: 'badge-xlsx', icon: getFileIcon('ods', 20) };
       case 'odp':
-        return { label: 'OpenOffice Presentation (ODP)', colorClass: 'badge-pptx', icon: getFileIcon('odp', 20) };
+        return { label: t('tool-docmeta.badges.odp'), colorClass: 'badge-pptx', icon: getFileIcon('odp', 20) };
       case 'odg':
-        return { label: 'OpenOffice Drawing (ODG)', colorClass: 'badge-unknown', icon: getFileIcon('odg', 20) };
+        return { label: t('tool-docmeta.badges.odg'), colorClass: 'badge-unknown', icon: getFileIcon('odg', 20) };
       case 'pdf':
-        return { label: 'PDF Document', colorClass: 'badge-pdf text-red-500', icon: getFileIcon('pdf', 20) };
+        return { label: t('tool-docmeta.badges.pdf'), colorClass: 'badge-pdf text-red-500', icon: getFileIcon('pdf', 20) };
       default:
-        return { label: 'Document', colorClass: 'badge-unknown', icon: getFileIcon('default', 20) };
+        return { label: t('tool-docmeta.badges.default'), colorClass: 'badge-unknown', icon: getFileIcon('default', 20) };
     }
   };
 

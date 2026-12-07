@@ -16,6 +16,10 @@ import {
 } from './VideoMeta/lib/videoMetadata';
 import { createVideoAudioExtractionService } from './VideoMeta/lib/videoAudioExtraction';
 
+/** MP4 `ilst` tag names the parser emits; any other name is shown as stored. */
+const KNOWN_TAG_NAMES = new Set(['Title', 'Artist', 'Album', 'Year', 'Genre', 'Comment', 'Encoder', 'Copyright', 'Description', 'Composer', 'Lyrics']);
+const translatedTagName = (t, name) => (KNOWN_TAG_NAMES.has(name) ? t(`videometa-extra.tagLabels.${name}`) : name);
+
 function DefaultThumbnail({ format, width = 120, height = 80 }) {
   const colors = { MP4: ['#6366f1', '#4338ca'], MOV: ['#a855f7', '#7c3aed'], M4V: ['#8b5cf6', '#6d28d9'], AVI: ['#0ea5e9', '#0369a1'], MKV: ['#ec4899', '#be185d'], WEBM: ['#eab308', '#a16207'], WMV: ['#14b8a6', '#0d9488'], FLV: ['#f97316', '#c2410c'], LOG: ['#94a3b8', '#475569'], TXT: ['#94a3b8', '#475569'], DEFAULT: ['#64748b', '#334155'] };
   const [c1, c2] = colors[format] || colors.DEFAULT;
@@ -298,7 +302,7 @@ export default function VideoMeta() {
     });
 
     if (Object.keys(file.metadata).length > 0) {
-      groups.push({ key: 'metadata', label: `\ud83c\udff7\ufe0f ${t('metadata-fields.metadataTags')}`, icon: '', rows: Object.entries(file.metadata).map(([k, v]) => [k, String(v)]) });
+      groups.push({ key: 'metadata', label: `\ud83c\udff7\ufe0f ${t('metadata-fields.metadataTags')}`, icon: '', rows: Object.entries(file.metadata).map(([k, v]) => [translatedTagName(t, k), String(v)]) });
     }
     return groups;
   };
@@ -484,7 +488,7 @@ export default function VideoMeta() {
                     {Object.keys(activeFile.metadata).length > 0 && (
                       <div className="bg-card border border-border rounded-xl p-4">
                         <h3 className="text-[0.88rem] font-bold text-text-main m-0 mb-3 flex items-center gap-1.5 uppercase tracking-wider"><span className="text-base">{'\ud83c\udff7\ufe0f'}</span> {t('videometa-extra.metadata')}</h3>
-                        <dl className="flex flex-col m-0">{Object.entries(activeFile.metadata).map(([k, v]) => <div className="flex gap-2 py-1.5 border-b border-border last:border-b-0 text-[0.84rem]" key={k}><dt className="w-[100px] sm:w-[130px] shrink-0 text-text-muted font-medium">{k}</dt><dd className="text-text-main m-0 break-all flex-1">{String(v)}</dd></div>)}</dl>
+                        <dl className="flex flex-col m-0">{Object.entries(activeFile.metadata).map(([k, v]) => <div className="flex gap-2 py-1.5 border-b border-border last:border-b-0 text-[0.84rem]" key={k}><dt className="w-[100px] sm:w-[130px] shrink-0 text-text-muted font-medium">{translatedTagName(t, k)}</dt><dd className="text-text-main m-0 break-all flex-1">{String(v)}</dd></div>)}</dl>
                       </div>
                     )}
 

@@ -8,12 +8,15 @@ import useObjectUrlRegistry from '../hooks/useObjectUrlRegistry';
 import { formatBytes, formatDuration } from '../lib/mediaMetadataFormatters.js';
 import { parseAudioFile } from './AudioMeta/lib/parseAudioFile.js';
 import { stripMp3Metadata } from './AudioMeta/lib/stripMetadata.js';
-import { getTagLabel } from './AudioMeta/lib/tagLabels.js';
+import { TAG_LABELS, getTagLabel } from './AudioMeta/lib/tagLabels.js';
 import {
   attachAudioPreviewUrl,
   createReplacementAudioUrl,
   revokeAudioFileUrls,
 } from './AudioMeta/lib/audioObjectUrls.js';
+
+/** Known tag frames get a translated label; unknown frames keep their raw name. */
+const translatedTagLabel = (t, key) => (Object.hasOwn(TAG_LABELS, key) ? t(`tool-audiometa.tagLabels.${key}`) : getTagLabel(key));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mini Audio Player Component
@@ -403,7 +406,7 @@ export default function AudioMeta() {
         icon: '🏷️',
         rows: Object.entries(file.tags)
           .filter(([, v]) => v && String(v).trim())
-          .map(([k, v]) => [getTagLabel(k), String(v)]),
+          .map(([k, v]) => [translatedTagLabel(t, k), String(v)]),
       },
     ];
     return groups;
@@ -642,7 +645,7 @@ export default function AudioMeta() {
                         !['TIT2','TPE1','TPE2','TALB','TDRC','TCON','TRCK','TPOS','TCOM','COMM'].includes(k)
                       ).slice(0, 8).map(k => (
                         <div className="flex justify-between py-1.5 border-b border-border last:border-0" key={k}>
-                          <dt className="text-xs text-text-muted font-medium">{getTagLabel(k)}</dt>
+                          <dt className="text-xs text-text-muted font-medium">{translatedTagLabel(t, k)}</dt>
                           <dd className="text-sm text-text-main font-semibold max-w-[70%] text-right truncate" title={String(activeFile.tags[k])}>{String(activeFile.tags[k])}</dd>
                         </div>
                       ))}

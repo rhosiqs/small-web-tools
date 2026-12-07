@@ -1318,7 +1318,7 @@ export default function ImgMeta() {
         <div className="flex justify-between items-center gap-4 bg-card border border-border rounded-xl p-3 shadow-sm">
           <span className="text-xs font-semibold text-text-main">{t('imgmeta-extra.foundTags', { count: matchCount })}</span>
           <Button variant="secondary" size="sm" onClick={toggleExpandAll}>
-            {Object.values(collapsedGroups).every(v => !v) ? 'Collapse All' : 'Expand All'}
+            {Object.values(collapsedGroups).every(v => !v) ? t('imgmeta-extra.collapseAll') : t('imgmeta-extra.expandAll')}
           </Button>
         </div>
         
