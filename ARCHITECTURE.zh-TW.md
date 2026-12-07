@@ -430,7 +430,7 @@ contentSecurityPolicy.test.js；Audio 與 Video Metadata 的音軌呈現位於 m
 Folder Analyzer 篩選後的總計位於 folderAnalyzerVisibleTree.test.js；Color Converter 滑桿初始值位於
 colorConverterDefaultSliders.test.jsx；Random Wheel 主題重繪位於 randomWheelTheme.test.jsx；
 可辨識表情符號的字數計算位於 wordCounting.test.js；翻譯標籤與計數用語則位於
-asciiControlNames.test.jsx、docMetaFieldLabels.test.js、passwordLengthLabel.test.js 與 countLabelPlurals.test.js。
+asciiControlNames.test.jsx、docMetaFieldLabels.test.js、passwordLengthLabel.test.js、countLabelPlurals.test.js 與 mediaTagLabels.test.js。
 
 ## API 與開發中介軟體
 

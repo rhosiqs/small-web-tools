@@ -521,7 +521,8 @@ Converter slider start-up in `colorConverterDefaultSliders.test.jsx`; Random
 Wheel theme redraws in `randomWheelTheme.test.jsx`; emoji-aware word counts in
 `wordCounting.test.js`; and translated labels and count wording in
 `asciiControlNames.test.jsx`, `docMetaFieldLabels.test.js`,
-`passwordLengthLabel.test.js`, and `countLabelPlurals.test.js`.
+`passwordLengthLabel.test.js`, `countLabelPlurals.test.js`, and
+`mediaTagLabels.test.js`.
 
 ## APIs and development middleware
 
