@@ -96,3 +96,32 @@ describe('speed-test cancellation', () => {
       .rejects.toThrow(/server returned error status/i);
   });
 });
+
+describe('speed-test progress on fast links', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('reports download progress even when the transfer ends inside the warm-up window', async () => {
+    // Three 1 MB chunks at 0.1 s intervals: the whole download finishes in 0.3 s,
+    // before the 0.5 s warm-up that the average excludes.
+    let clock = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    const chunks = [1, 2, 3].map(() => new Uint8Array(1_000_000));
+    const body = new ReadableStream({
+      pull(controller) {
+        const chunk = chunks.shift();
+        clock += 100;
+        if (chunk) controller.enqueue(chunk);
+        else controller.close();
+      },
+    });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status: 200 })));
+
+    const progress = [];
+    const result = await runDownloadTest(10_000, 3_000_000, (sample) => progress.push(sample), new AbortController().signal);
+
+    expect(progress.length).toBeGreaterThanOrEqual(2);
+    expect(progress.at(-1).speedMbps).toBeGreaterThan(0);
+    expect(progress.at(-1).pct).toBe(100);
+    expect(result.avgMbps).toBeGreaterThan(0);
+  });
+});

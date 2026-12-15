@@ -409,7 +409,9 @@ export async function onRequestPost(context) {
   try {
     targetUrl = validateTargetUrl(rawUrl);
   } catch (error) {
-    return errorResponse('BLOCKED_TARGET', 400, {
+    // A string that is not a URL at all is a malformed request, not a refused target.
+    const code = error.code === 'INVALID_TARGET' ? 'VALIDATION_FAILED' : 'BLOCKED_TARGET';
+    return errorResponse(code, 400, {
       headers: corsHeaders,
       error,
       diagnostic: error.code || 'blocked-target',

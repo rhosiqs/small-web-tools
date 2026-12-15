@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Card from './ui/Card';
 import Button from './ui/Button';
 import ToolHeader from './ui/ToolHeader';
-import { createGitignoreMatcher, escapeXml } from '../lib/folderAnalyzerUtils';
+import { createGitignoreMatcher, escapeXml, filterVisibleTree } from '../lib/folderAnalyzerUtils';
 import { FILE_RESOURCE_POLICIES, validateResourceAddition } from '../lib/resourceLimits';
 
 
@@ -39,7 +39,7 @@ export default function FolderAnalyzer() {
   const [copySuccess, setCopySuccess] = useState(false);
 
   const activeProject = scannedProjects[activeProjectIndex] || null;
-  const treeData = activeProject ? activeProject.treeData : null;
+  const scannedTree = activeProject ? activeProject.treeData : null;
   const gitignoreText = activeProject ? activeProject.gitignoreText : '';
 
   // Filters & Sorting States
@@ -47,6 +47,11 @@ export default function FolderAnalyzer() {
   const [showGitignored, setShowGitignored] = useState(true);
   const [sortBy, setSortBy] = useState('name'); // name, type, lines, size
   const [sortOrder, setSortOrder] = useState('asc'); // asc, desc
+  // What the table, totals and exports show: hidden nodes removed and folder totals recounted.
+  const treeData = React.useMemo(
+    () => (scannedTree ? filterVisibleTree(scannedTree, { showSystemExclude, showGitignored }) : null),
+    [scannedTree, showSystemExclude, showGitignored],
+  );
 
   // Dynamic Metrics Calculation
   const projectStats = React.useMemo(() => {

@@ -5,8 +5,10 @@ import { parseIpInput } from '../../src/lib/ipValidation';
 import {
   countryNameFromCode,
   finiteCoordinate,
+  formatUtcOffset,
   lookupIpGeolocation,
   normalizeProviderResponse,
+  repairMisdecodedUtf8,
 } from '../../src/lib/ipLookupProviders.js';
 
 export { normalizeProviderResponse };
@@ -41,10 +43,10 @@ export async function onRequestGet(context) {
         country_name: countryNameFromCode(cf.country),
         country_code: cf.country || '',
         postal: cf.postalCode || '',
-        org: cf.asOrganization || '',
+        org: repairMisdecodedUtf8(cf.asOrganization || ''),
         asn: cf.asn ? `AS${cf.asn}` : '',
         timezone: cf.timezone || '',
-        utc_offset: '',
+        utc_offset: formatUtcOffset(cf.timezone || ''),
         latitude: finiteCoordinate(cf.latitude),
         longitude: finiteCoordinate(cf.longitude),
       },

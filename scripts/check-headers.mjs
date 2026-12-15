@@ -19,7 +19,7 @@ const expectedExceptionKeys = new Set([
   'font-src data:', 'img-src data:', 'img-src blob:',
   'img-src https://img.shields.io', 'img-src https://badgen.net', 'img-src https://github.com',
   'img-src https://raw.githubusercontent.com', 'img-src https://user-images.githubusercontent.com',
-  'connect-src https://speed.cloudflare.com', 'connect-src https://unpkg.com',
+  'connect-src blob:', 'connect-src https://speed.cloudflare.com', 'connect-src https://unpkg.com',
   'media-src blob:', 'worker-src blob:', 'frame-src https://www.openstreetmap.org',
 ]);
 if (exceptionKeys.size !== expectedExceptionKeys.size || [...expectedExceptionKeys].some((key) => !exceptionKeys.has(key))) {
@@ -37,7 +37,7 @@ for (const exception of exceptions) {
 
 for (const directive of [
   "default-src 'self'",
-  "connect-src 'self' https://speed.cloudflare.com https://unpkg.com",
+  "connect-src 'self' blob: https://speed.cloudflare.com https://unpkg.com",
   'frame-src https://www.openstreetmap.org',
   "frame-ancestors 'none'",
   "object-src 'none'",

@@ -9,22 +9,11 @@ const CONTROL_LABELS = [
   'CAN', 'EM', 'SUB', 'ESC', 'FS', 'GS', 'RS', 'US',
 ];
 
-const CONTROL_NAMES = [
-  'Null', 'Start of Heading', 'Start of Text', 'End of Text',
-  'End of Transmission', 'Enquiry', 'Acknowledge', 'Bell',
-  'Backspace', 'Horizontal Tab', 'Line Feed', 'Vertical Tab',
-  'Form Feed', 'Carriage Return', 'Shift Out', 'Shift In',
-  'Data Link Escape', 'Device Control 1', 'Device Control 2', 'Device Control 3',
-  'Device Control 4', 'Negative Acknowledge', 'Synchronous Idle', 'End of Transmission Block',
-  'Cancel', 'End of Medium', 'Substitute', 'Escape',
-  'File Separator', 'Group Separator', 'Record Separator', 'Unit Separator',
-];
-
 const ASCII_ENTRIES = Array.from({ length: 128 }, (_, code) => {
-  if (code < 32) return { code, symbol: CONTROL_LABELS[code], name: CONTROL_NAMES[code], control: true };
-  if (code === 32) return { code, symbol: 'SP', name: 'Space', control: true };
-  if (code === 127) return { code, symbol: 'DEL', name: 'Delete', control: true };
-  return { code, symbol: String.fromCharCode(code), name: `Character ${String.fromCharCode(code)}`, control: false };
+  if (code < 32) return { code, symbol: CONTROL_LABELS[code], control: true };
+  if (code === 32) return { code, symbol: 'SP', control: true };
+  if (code === 127) return { code, symbol: 'DEL', control: true };
+  return { code, symbol: String.fromCharCode(code), control: false };
 });
 
 /**
@@ -48,12 +37,12 @@ function rangeOf(code) {
   return ASCII_RANGES.find((band) => code >= band.from && code <= band.to) ?? ASCII_RANGES[0];
 }
 
-function AsciiCell({ entry, selected, dimmed, wide, onPick, label }) {
+function AsciiCell({ entry, name, selected, dimmed, wide, onPick, label }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
-      title={`${entry.code} (0x${entry.code.toString(16).toUpperCase().padStart(2, '0')}) · ${entry.name}`}
+      title={`${entry.code} (0x${entry.code.toString(16).toUpperCase().padStart(2, '0')}) · ${name}`}
       onClick={() => onPick(String(entry.code))}
       className={`rounded px-1.5 py-2 text-center transition-colors ${wide ? 'min-w-[54px]' : 'min-w-[42px]'} ${
         selected
@@ -77,7 +66,10 @@ function AsciiReferenceTable({ input, setInput }) {
   const [activeRangeId, setActiveRangeId] = useState('digits');
   const activeId = selectedCode === null ? activeRangeId : rangeOf(selectedCode).id;
 
-  const cellLabel = (entry) => t('tool-ascii.ui.cellLabel', { code: entry.code, name: entry.name });
+  const entryName = (entry) => (entry.control
+    ? t(`tool-ascii.ui.controlNames.${entry.symbol}`)
+    : t('tool-ascii.ui.characterName', { character: entry.symbol }));
+  const cellLabel = (entry) => t('tool-ascii.ui.cellLabel', { code: entry.code, name: entryName(entry) });
 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="ascii-reference-title">
@@ -142,6 +134,7 @@ function AsciiReferenceTable({ input, setInput }) {
                     selected={selectedCode === entry.code}
                     dimmed={!active}
                     onPick={setInput}
+                    name={entryName(entry)}
                     label={cellLabel(entry)}
                   />
                 ))}

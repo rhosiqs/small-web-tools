@@ -4,7 +4,8 @@ import Card from './ui/Card';
 import Button from './ui/Button';
 import ToolHeader from './ui/ToolHeader';
 import { hasConsent, grantConsent } from '../lib/thirdPartyServices';
-import { parseIpInput } from '../lib/ipValidation';
+import { isPublicIpAddress, parseIpInput } from '../lib/ipValidation';
+import { formatUtcOffset } from '../lib/ipLookupProviders';
 import ExternalMapPreview from './ExternalMapPreview';
 
 async function ipLookup(ip, t) {
@@ -81,6 +82,11 @@ export default function IpLookup() {
       setResult(null);
       return;
     }
+    if (parsed.value && !isPublicIpAddress(parsed.value)) {
+      setStatus(t('tool-iplookup.ui.reservedAddress'));
+      setResult(null);
+      return;
+    }
 
     setLoading(true);
     setResult(null);
@@ -112,9 +118,11 @@ export default function IpLookup() {
     const flag = getFlagEmoji(countryCode);
     const region = result.region || '';
     const country = result.country_name || '';
-    regionCountryVal = `${region}${region && country ? ", " : ""}${country} ${flag}`.trim() || t('tool-iplookup.ui.unknown');
+    const regionPart = region && region !== country ? region : '';
+    regionCountryVal = `${regionPart}${regionPart && country ? ", " : ""}${country} ${flag}`.trim() || t('tool-iplookup.ui.unknown');
 
-    timezoneVal = result.timezone ? `${result.timezone} (UTC ${result.utc_offset || ""})` : t('tool-iplookup.ui.unknown');
+    const utcOffset = formatUtcOffset(result.timezone) || result.utc_offset || '';
+    timezoneVal = result.timezone ? `${result.timezone}${utcOffset ? ` (${utcOffset})` : ''}` : t('tool-iplookup.ui.unknown');
 
     if (result.latitude !== undefined && result.latitude !== null && result.longitude !== undefined && result.longitude !== null) {
       coordsVal = `${result.latitude}, ${result.longitude}`;

@@ -497,13 +497,32 @@ rules live in their corresponding `src/components/<Tool>/lib/` directories.
 Focused coverage is in `documentMetadataDomain.test.js`,
 `documentMetadataStrip.test.js`, `qrBarcodeDomain.test.js`, and
 `codonDomain.test.js`, with the downloaded-package journey in
-`e2e/docmeta-strip.spec.js`; DNA/RNA copy formatting coverage is in `dnaCopy.test.js`,
+`e2e/docmeta-strip.spec.js`; byte-exact PDF stripping (PDF metadata is
+overwritten in place so offsets and streams stay intact) is covered by
+`documentMetadataPdfStrip.test.js`, rewritten-package compression and MIME type
+by `documentMetadataPackageOutput.test.js`, lossless JPEG stripping by
+`imageMetadataJpegStrip.test.js`, and Media Splitter container choice and queue
+behavior by `mediaSeparatorEngine.test.js` and `mediaSeparatorQueue.test.jsx`;
+DNA/RNA copy formatting coverage is in `dnaCopy.test.js`,
 time-difference coverage is in `timeDomain.test.js`, Roman numeral coverage is
 in `romanDomain.test.js`, Phred conversion coverage is in `phredDomain.test.js`,
-sanitized SVG parsing/export-size coverage is in `svgDomain.test.js`, and URL
-percent-encoding coverage is in `urlDomain.test.js`. The converter-mode, folder-picker,
+sanitized SVG parsing/export-size coverage is in `svgDomain.test.js`, the
+SVG-to-PNG, QR Code SVG, and barcode export failure regressions are in
+`imageExportFailures.test.jsx`, and URL
+percent-encoding coverage is in `urlDomain.test.js`. Wrong-output regressions
+across the text and value converters are in `textConverterAudit.test.jsx`. The converter-mode, folder-picker,
 Color Sync, and image-stripping guidance regressions are covered by
 `converterClipboard.test.jsx` and `enhancementUi.test.jsx`.
+The cross-tool QA sweep added focused regressions: the Media Splitter CSP
+allowance for blob-loaded FFmpeg assets is in `contentSecurityPolicy.test.js`;
+Audio and Video Metadata track rendering in `mediaMetadataTrackRendering.test.jsx`;
+Folder Analyzer filter totals in `folderAnalyzerVisibleTree.test.js`; Color
+Converter slider start-up in `colorConverterDefaultSliders.test.jsx`; Random
+Wheel theme redraws in `randomWheelTheme.test.jsx`; emoji-aware word counts in
+`wordCounting.test.js`; and translated labels and count wording in
+`asciiControlNames.test.jsx`, `docMetaFieldLabels.test.js`,
+`passwordLengthLabel.test.js`, `countLabelPlurals.test.js`, and
+`mediaTagLabels.test.js`.
 
 ## APIs and development middleware
 

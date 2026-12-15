@@ -488,7 +488,8 @@ const DEFAULT_PRESETS = [
 export default function ColorConverter() {
   const { t } = useTranslation('tools');
   const [input, setInput] = useState('#4F46E5');
-  const [hslState, setHslState] = useState({ h: 244, s: 76, l: 59 }); // HSL Spectrum Selector coordinates
+  // HSL Spectrum Selector coordinates, derived from the default input so the sliders match it.
+  const [hslState, setHslState] = useState(() => rgbToHsl(parseHexColor('#4F46E5')));
   const [swatchSelectedHex, setSwatchSelectedHex] = useState('#4F46E5'); // HSL Swatches Grid highlight state
   const [isSynced, setIsSynced] = useState(true); // Sync selection state toggle
   const [sliderModel, setSliderModel] = useState('HSB'); // Interactive Slider model
@@ -529,6 +530,7 @@ export default function ColorConverter() {
   let labVal = "";
     let statusText = t('tool-color.ui.enterColor');
   let swatchBg = "transparent";
+  let inputRgb = null;
 
   // Parse current text input to update the outputs
   if (trimmed) {
@@ -546,6 +548,7 @@ export default function ColorConverter() {
       (parsedLab ? labToRgb(parsedLab) : null);
 
     if (rgb) {
+      inputRgb = rgb;
       const hex = rgbToHex(rgb);
       const computedHsl = rgbToHsl(rgb);
       const computedHsb = rgbToHsb(rgb);
@@ -566,8 +569,13 @@ export default function ColorConverter() {
     }
   }
 
-  // Derive slider states from the always-valid hslState
-  const activeRgb = hslToRgb(hslState);
+  // Derive slider states from the always-valid hslState. Whole-number HSL
+  // cannot round-trip every colour, so while the coordinates still describe
+  // the typed colour, use its exact RGB instead of the rounded approximation.
+  const inputHsl = inputRgb ? rgbToHsl(inputRgb) : null;
+  const activeRgb = inputHsl && inputHsl.h === hslState.h && inputHsl.s === hslState.s && inputHsl.l === hslState.l
+    ? inputRgb
+    : hslToRgb(hslState);
   const activeHsb = rgbToHsb(activeRgb);
   const activeCmyk = rgbToCmyk(activeRgb);
   const activeLab = rgbToLab(activeRgb);

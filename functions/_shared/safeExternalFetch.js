@@ -126,7 +126,7 @@ export async function resolveHostname(hostname, { fetchImpl = fetch, signal } = 
     url.searchParams.set('type', type);
     const response = await fetchImpl(url, {
       headers: { Accept: 'application/dns-json' },
-      redirect: 'error',
+      redirect: 'manual',
       signal,
     });
     if (!response.ok) throw new Error('DNS lookup failed with status ' + response.status);

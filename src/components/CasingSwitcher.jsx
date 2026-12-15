@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next';
 import Card from './ui/Card';
 import ToolHeader from './ui/ToolHeader';
 
-function countWords(text) {
+export function countWords(text) {
   if (!text) return 0;
   const regex = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\s\p{P}\p{S}]+(?:[-'’][^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\s\p{P}\p{S}]+)*/gu;
-  const matches = text.match(regex);
+  // Emoji ZWJ sequences carry joiners and variation selectors that are not
+  // symbols, so drop whole emoji clusters before matching words.
+  const withoutEmoji = text.replace(/\p{Extended_Pictographic}(?:[\u200d\ufe0f\p{Emoji_Modifier}]+\p{Extended_Pictographic}?)*/gu, ' ');
+  const matches = withoutEmoji.match(regex);
   return matches ? matches.length : 0;
 }
 
@@ -21,8 +24,12 @@ function swapCase(str) {
     .join('');
 }
 
-function toTitleCase(str) {
-  return str.replace(/\b\p{L}/gu, (char) => char.toUpperCase());
+// A word starts at a letter that does not follow another letter, mark, digit or
+// an intra-word apostrophe. `\b` is ASCII-only, so it split "don't" and "café".
+const WORD_START = /(?<![\p{L}\p{M}\p{N}_]|[\p{L}\p{N}]['’])\p{L}/gu;
+
+export function toTitleCase(str) {
+  return str.replace(WORD_START, (char) => char.toUpperCase());
 }
 
 function toSentenceCase(str, preserveCapitals) {
@@ -39,7 +46,7 @@ function escapeRegExp(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function capitalizeSpecificTerms(str, specificTerms, specificTermsMode) {
+export function capitalizeSpecificTerms(str, specificTerms, specificTermsMode) {
   const terms = specificTerms
     .split(/,|\n/)
     .map((t) => t.trim())
@@ -58,7 +65,7 @@ function capitalizeSpecificTerms(str, specificTerms, specificTermsMode) {
       if (specificTermsMode === 'first') {
         return lowerMatch.replace(/\p{L}/u, (c) => c.toUpperCase());
       } else {
-        return lowerMatch.replace(/\b\p{L}/gu, (char) => char.toUpperCase());
+        return lowerMatch.replace(WORD_START, (char) => char.toUpperCase());
       }
     });
   }

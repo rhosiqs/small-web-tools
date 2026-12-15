@@ -1,7 +1,7 @@
 import { createEphemeralId } from '../../../lib/ephemeralId.js';
 import { formatBytes } from '../../../lib/mediaMetadataFormatters.js';
 import { estimateMp3Duration, latin1ToString, parseID3v1, parseID3v2, readUint16BE, readUint32BE } from './id3.js';
-import { parseFlac, parseM4a, parseWav } from './audioFormats.js';
+import { parseFlac, parseM4a, parseOgg, parseWav } from './audioFormats.js';
 
 async function parseAudioFile(file) {
   const ext = file.name.split('.').pop().toLowerCase();
@@ -63,9 +63,10 @@ async function parseAudioFile(file) {
     }
     format = ext.toUpperCase();
   } else if (ext === 'ogg' || ext === 'oga' || ext === 'opus') {
-    // OGG: Try to find Vorbis comment block via simple scan
-    format = ext === 'opus' ? 'Opus' : 'OGG Vorbis';
-    // OGG is complex to parse fully; use HTML5 for duration
+    const oggResult = parseOgg(uint8);
+    technical = oggResult.technical;
+    tags = { ...tags, ...oggResult.tags };
+    format = ext === 'opus' || technical.audioFormat === 'Opus' ? 'Opus' : 'OGG Vorbis';
   } else if (ext === 'aiff' || ext === 'aif') {
     format = 'AIFF';
     // AIFF is similar to RIFF, parse COMM and NAME/AUTH chunks

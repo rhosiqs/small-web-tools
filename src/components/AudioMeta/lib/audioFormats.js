@@ -86,6 +86,43 @@ function parseWav(uint8) {
 // FLAC Parser
 // ─────────────────────────────────────────────────────────────────────────────
 
+const VORBIS_TAG_MAP = {
+  'TITLE': 'TIT2', 'ARTIST': 'TPE1', 'ALBUMARTIST': 'TPE2', 'ALBUM': 'TALB',
+  'DATE': 'TDRC', 'GENRE': 'TCON', 'TRACKNUMBER': 'TRCK', 'COMMENT': 'COMM',
+  'COMPOSER': 'TCOM', 'DISCNUMBER': 'TPOS', 'ENCODER': 'TSSE',
+};
+
+/**
+ * Parse a Vorbis comment structure (vendor string, then KEY=value pairs), as
+ * used by FLAC, Ogg Vorbis and Opus.
+ * @param {Uint8Array} block
+ * @returns {Record<string, string>}
+ */
+function parseVorbisComments(block) {
+  /** @type {Record<string, string>} */
+  const tags = {};
+  if (block.length < 8) return tags;
+  let vPos = 0;
+  const vendorLen = readUint32LE(block, vPos); vPos += 4;
+  vPos += vendorLen;
+  if (vPos + 4 > block.length) return tags;
+  const commentCount = readUint32LE(block, vPos); vPos += 4;
+  const td = new TextDecoder('utf-8');
+  for (let i = 0; i < commentCount && vPos + 4 <= block.length; i++) {
+    const len = readUint32LE(block, vPos); vPos += 4;
+    if (vPos + len > block.length) break;
+    const comment = td.decode(block.slice(vPos, vPos + len)); vPos += len;
+    const eqIdx = comment.indexOf('=');
+    if (eqIdx >= 0) {
+      const key = comment.slice(0, eqIdx).toUpperCase();
+      const val = comment.slice(eqIdx + 1).trim();
+      const mapped = VORBIS_TAG_MAP[key] || ('VC_' + key);
+      if (val) tags[mapped] = val;
+    }
+  }
+  return tags;
+}
+
 function parseFlac(uint8) {
   /** @type {AudioFormatMetadata} */
   const result = { technical: {}, tags: {}, coverArt: null };
@@ -124,27 +161,7 @@ function parseFlac(uint8) {
       };
     } else if (blockType === 4) {
       // VORBIS_COMMENT
-      let vPos = 0;
-      const vendorLen = readUint32LE(block, vPos); vPos += 4;
-      vPos += vendorLen;
-      const commentCount = readUint32LE(block, vPos); vPos += 4;
-      const td = new TextDecoder('utf-8');
-      const vorbisMap = {
-        'TITLE': 'TIT2', 'ARTIST': 'TPE1', 'ALBUMARTIST': 'TPE2', 'ALBUM': 'TALB',
-        'DATE': 'TDRC', 'GENRE': 'TCON', 'TRACKNUMBER': 'TRCK', 'COMMENT': 'COMM',
-        'COMPOSER': 'TCOM', 'DISCNUMBER': 'TPOS', 'ENCODER': 'TSSE',
-      };
-      for (let i = 0; i < commentCount && vPos + 4 <= block.length; i++) {
-        const len = readUint32LE(block, vPos); vPos += 4;
-        const comment = td.decode(block.slice(vPos, vPos + len)); vPos += len;
-        const eqIdx = comment.indexOf('=');
-        if (eqIdx >= 0) {
-          const key = comment.slice(0, eqIdx).toUpperCase();
-          const val = comment.slice(eqIdx + 1).trim();
-          const mapped = vorbisMap[key] || ('VC_' + key);
-          if (val) result.tags[mapped] = val;
-        }
-      }
+      Object.assign(result.tags, parseVorbisComments(block));
     } else if (blockType === 6) {
       // PICTURE
       if (!result.coverArt) {
@@ -205,6 +222,9 @@ function parseM4a(uint8) {
         let childStart = atomStart;
         if (atomType4 === 'meta') childStart += 4; // version+flags
         parseAtoms(childStart, atomEnd, depth + 1);
+      } else if (atomType4 === 'stsd') {
+        // Sample description: version+flags and entry count precede the entries.
+        parseAtoms(atomStart + 8, atomEnd, depth + 1);
       } else if (atomType4 === 'mvhd') {
         // Movie header - duration and timescale
         const version = uint8[atomStart];
@@ -221,10 +241,12 @@ function parseM4a(uint8) {
           result.technical.durationSec = timescale > 0 ? duration / timescale : null;
         }
       } else if (atomType4 === 'mp4a' || atomType4 === 'alac') {
-        // Audio sample entry: channels and sample rate
-        const channels = readUint16BE(uint8, atomStart + 8);
-        const sampleSize = readUint16BE(uint8, atomStart + 10);
-        const sampleRate = readUint32BE(uint8, atomStart + 16) >> 16;
+        // Audio sample entry: 6 reserved bytes, data reference index, 8 more
+        // reserved bytes, then channel count, sample size, 4 bytes, and the
+        // sample rate as 16.16 fixed point.
+        const channels = readUint16BE(uint8, atomStart + 16);
+        const sampleSize = readUint16BE(uint8, atomStart + 18);
+        const sampleRate = readUint32BE(uint8, atomStart + 24) >>> 16;
         result.technical.numChannels = channels;
         result.technical.bitsPerSample = sampleSize;
         result.technical.sampleRate = sampleRate;
@@ -300,4 +322,90 @@ function parseM4a(uint8) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 
-export { parseFlac, parseM4a, parseWav };
+// ─────────────────────────────────────────────────────────────────────────────
+// Ogg (Vorbis / Opus) Parser
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Reassemble the first packets of the first logical Ogg stream and the last
+ * granule position, enough for the identification and comment headers.
+ * @param {Uint8Array} uint8
+ * @param {number} maxPackets
+ */
+function readOggPackets(uint8, maxPackets) {
+  /** @type {Uint8Array[]} */
+  const packets = [];
+  /** @type {number[]} */
+  let pending = [];
+  let serial = null;
+  let lastGranule = 0;
+  let pos = 0;
+  while (pos + 27 <= uint8.length && latin1ToString(uint8.slice(pos, pos + 4)) === 'OggS') {
+    const granule = readUint32LE(uint8, pos + 6) + readUint32LE(uint8, pos + 10) * 4294967296;
+    const pageSerial = readUint32LE(uint8, pos + 14);
+    const segmentCount = uint8[pos + 26];
+    const lacing = uint8.slice(pos + 27, pos + 27 + segmentCount);
+    let dataPos = pos + 27 + segmentCount;
+    if (serial === null) serial = pageSerial;
+    if (pageSerial === serial) {
+      // A granule of all ones (no packet ends on this page) is far above 2^53.
+      if (granule < 2 ** 53) lastGranule = granule;
+      for (const size of lacing) {
+        if (packets.length < maxPackets) {
+          for (let i = 0; i < size && dataPos + i < uint8.length; i++) pending.push(uint8[dataPos + i]);
+          if (size < 255) {
+            packets.push(Uint8Array.from(pending));
+            pending = [];
+          }
+        }
+        dataPos += size;
+      }
+    } else {
+      for (const size of lacing) dataPos += size;
+    }
+    pos = dataPos;
+  }
+  return { packets, lastGranule };
+}
+
+/**
+ * @param {Uint8Array} uint8
+ * @returns {AudioFormatMetadata}
+ */
+function parseOgg(uint8) {
+  /** @type {AudioFormatMetadata} */
+  const result = { technical: {}, tags: {}, coverArt: null };
+  const { packets, lastGranule } = readOggPackets(uint8, 2);
+  const [identification, comments] = packets;
+  if (!identification) return result;
+
+  if (latin1ToString(identification.slice(0, 8)) === 'OpusHead' && identification.length >= 16) {
+    const preSkip = readUint16LE(identification, 10);
+    result.technical = {
+      numChannels: identification[9],
+      sampleRate: readUint32LE(identification, 12) || 48000,
+      // Opus granule positions always count 48 kHz samples.
+      durationSec: lastGranule > preSkip ? (lastGranule - preSkip) / 48000 : null,
+      audioFormat: 'Opus',
+    };
+    if (comments && latin1ToString(comments.slice(0, 8)) === 'OpusTags') {
+      result.tags = parseVorbisComments(comments.slice(8));
+    }
+  } else if (identification[0] === 1 && latin1ToString(identification.slice(1, 7)) === 'vorbis' && identification.length >= 28) {
+    const sampleRate = readUint32LE(identification, 12);
+    const nominalBitrate = readUint32LE(identification, 20);
+    result.technical = {
+      numChannels: identification[11],
+      sampleRate,
+      durationSec: sampleRate > 0 && lastGranule > 0 ? lastGranule / sampleRate : null,
+      bitrate: nominalBitrate > 0 && nominalBitrate < 0x80000000 ? `${Math.round(nominalBitrate / 1000)} kbps` : null,
+      audioFormat: 'Vorbis',
+    };
+    if (comments && comments[0] === 3 && latin1ToString(comments.slice(1, 7)) === 'vorbis') {
+      result.tags = parseVorbisComments(comments.slice(7));
+    }
+  }
+  return result;
+}
+
+export { parseFlac, parseM4a, parseOgg, parseWav };

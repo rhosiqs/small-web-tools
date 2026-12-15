@@ -83,6 +83,41 @@ describe('application shell components', () => {
     expect(callbacks.onToggleTheme).toHaveBeenCalled();
   });
 
+  it('opens a search result from the keyboard', async () => {
+    const second = { ...item, id: 'tool-docmeta', name: 'Documents Metadata' };
+    const callbacks = {
+      onGoHome: vi.fn(), onModeChange: vi.fn(), onOpenCategory: vi.fn(),
+      onSearchChange: vi.fn(), onSearchFocus: vi.fn(), onSelectCategory: vi.fn(),
+      onSelectTool: vi.fn(), onToggleTheme: vi.fn(),
+    };
+    await act(async () => root.render(
+      <AppHeader
+        activeTool="tool-home"
+        categories={[category]}
+        isSearchFocused
+        modeProfile={{ id: 'all', simplified: false }}
+        navItems={[item, second]}
+        openCategory={null}
+        searchQuery="meta"
+        searchRef={createRef()}
+        searchResults={[item, second]}
+        t={t}
+        theme="dark"
+        {...callbacks}
+      />,
+    ));
+
+    const search = container.querySelector('input[role="combobox"]');
+    const press = (key) => act(async () => search.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
+    await press('ArrowDown');
+    await press('ArrowDown');
+    expect(search.getAttribute('aria-activedescendant')).toBe('header-search-result-1');
+    expect(container.querySelector('#header-search-result-1')).toHaveAttribute('aria-selected', 'true');
+    await press('Enter');
+    expect(callbacks.onSelectTool).toHaveBeenCalledWith('tool-docmeta');
+    expect(callbacks.onSearchChange).toHaveBeenCalledWith('');
+  });
+
   it('renders registry-derived footer navigation and delegates project actions', async () => {
     const callbacks = {
       onEmailClick: vi.fn(), onSelectCategory: vi.fn(),

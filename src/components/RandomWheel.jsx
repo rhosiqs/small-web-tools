@@ -213,10 +213,11 @@ export default function RandomWheel() {
       setTimeout(() => actionsRef.current.drawWheel?.(rotationAngleRef.current), 50);
     };
 
-    const toggleBtn = document.getElementById("theme-toggle");
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", handleThemeChange);
-    }
+    // Every theme control (sidebar, header, mobile menu, system preference)
+    // ends by setting data-theme on <html>, so watch the attribute instead of
+    // one particular button.
+    const themeObserver = new MutationObserver(handleThemeChange);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     // Keyboard Shortcuts
     const handleKeyDown = (e) => {
@@ -245,9 +246,7 @@ export default function RandomWheel() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      if (toggleBtn) {
-        toggleBtn.removeEventListener("click", handleThemeChange);
-      }
+      themeObserver.disconnect();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [items, isSpinning, allowDuplicate]);

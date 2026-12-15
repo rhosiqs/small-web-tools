@@ -103,6 +103,16 @@ export const runDownloadTest = (durationMs, downloadBytes, onProgress, outerSign
               warmUpBytes = bytes;
               warmUpTime = elapsed;
               isWarmedUp = true;
+            } else if (elapsed > 0) {
+              // Keep the gauge and chart moving during warm-up: a fast link can
+              // finish the whole transfer before warm-up ends. These readings
+              // are shown but left out of the average.
+              onProgress({
+                bytes,
+                elapsed,
+                speedMbps: (bytes * 8) / elapsed / 1_000_000,
+                pct: Math.min((bytes / downloadBytes) * 100, 100),
+              });
             }
             continue;
           }
