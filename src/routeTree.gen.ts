@@ -27,10 +27,12 @@ import { Route as MermaidRouteImport } from './routes/mermaid'
 import { Route as NumberRouteImport } from './routes/number'
 import { Route as PasswordRouteImport } from './routes/password'
 import { Route as PhredRouteImport } from './routes/phred'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QrRouteImport } from './routes/qr'
 import { Route as RandomRouteImport } from './routes/random'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as SvgPngRouteImport } from './routes/svg-png'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TextRouteImport } from './routes/text'
 import { Route as WordsRouteImport } from './routes/words'
 
@@ -124,6 +126,11 @@ const PhredRoute = PhredRouteImport.update({
   path: '/phred',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QrRoute = QrRouteImport.update({
   id: '/qr',
   path: '/qr',
@@ -142,6 +149,11 @@ const ScanRoute = ScanRouteImport.update({
 const SvgPngRoute = SvgPngRouteImport.update({
   id: '/svg-png',
   path: '/svg-png',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TextRoute = TextRouteImport.update({
@@ -174,10 +186,12 @@ export interface FileRoutesByFullPath {
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
+  '/privacy': typeof PrivacyRoute
   '/qr': typeof QrRoute
   '/random': typeof RandomRoute
   '/scan': typeof ScanRoute
   '/svg-png': typeof SvgPngRoute
+  '/terms': typeof TermsRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
@@ -200,10 +214,12 @@ export interface FileRoutesByTo {
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
+  '/privacy': typeof PrivacyRoute
   '/qr': typeof QrRoute
   '/random': typeof RandomRoute
   '/scan': typeof ScanRoute
   '/svg-png': typeof SvgPngRoute
+  '/terms': typeof TermsRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
@@ -227,10 +243,12 @@ export interface FileRoutesById {
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
+  '/privacy': typeof PrivacyRoute
   '/qr': typeof QrRoute
   '/random': typeof RandomRoute
   '/scan': typeof ScanRoute
   '/svg-png': typeof SvgPngRoute
+  '/terms': typeof TermsRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
@@ -255,10 +273,12 @@ export interface FileRouteTypes {
     | '/number'
     | '/password'
     | '/phred'
+    | '/privacy'
     | '/qr'
     | '/random'
     | '/scan'
     | '/svg-png'
+    | '/terms'
     | '/text'
     | '/words'
   fileRoutesByTo: FileRoutesByTo
@@ -281,10 +301,12 @@ export interface FileRouteTypes {
     | '/number'
     | '/password'
     | '/phred'
+    | '/privacy'
     | '/qr'
     | '/random'
     | '/scan'
     | '/svg-png'
+    | '/terms'
     | '/text'
     | '/words'
   id:
@@ -307,10 +329,12 @@ export interface FileRouteTypes {
     | '/number'
     | '/password'
     | '/phred'
+    | '/privacy'
     | '/qr'
     | '/random'
     | '/scan'
     | '/svg-png'
+    | '/terms'
     | '/text'
     | '/words'
   fileRoutesById: FileRoutesById
@@ -334,10 +358,12 @@ export interface RootRouteChildren {
   NumberRoute: typeof NumberRoute
   PasswordRoute: typeof PasswordRoute
   PhredRoute: typeof PhredRoute
+  PrivacyRoute: typeof PrivacyRoute
   QrRoute: typeof QrRoute
   RandomRoute: typeof RandomRoute
   ScanRoute: typeof ScanRoute
   SvgPngRoute: typeof SvgPngRoute
+  TermsRoute: typeof TermsRoute
   TextRoute: typeof TextRoute
   WordsRoute: typeof WordsRoute
 }
@@ -470,6 +496,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PhredRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/qr': {
       id: '/qr'
       path: '/qr'
@@ -496,6 +529,13 @@ declare module '@tanstack/react-router' {
       path: '/svg-png'
       fullPath: '/svg-png'
       preLoaderRoute: typeof SvgPngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/text': {
@@ -534,10 +574,12 @@ const rootRouteChildren: RootRouteChildren = {
   NumberRoute: NumberRoute,
   PasswordRoute: PasswordRoute,
   PhredRoute: PhredRoute,
+  PrivacyRoute: PrivacyRoute,
   QrRoute: QrRoute,
   RandomRoute: RandomRoute,
   ScanRoute: ScanRoute,
   SvgPngRoute: SvgPngRoute,
+  TermsRoute: TermsRoute,
   TextRoute: TextRoute,
   WordsRoute: WordsRoute,
 }

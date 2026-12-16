@@ -15,5 +15,5 @@
     { "name": "LIMIT_FONTS", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
     { "name": "LIMIT_RATES", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": false }
 }

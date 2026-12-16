@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-
-export const REPO_URL = 'https://github.com/rhosiqs/small-web-tools';
+import { REPO_URL } from '@/lib/site';
 
 export function Footer() {
   const { t } = useTranslation();

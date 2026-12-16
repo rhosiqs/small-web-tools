@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { readStored, writeStored } from './storage';
+import { readStored, removeStored, storedKeys, writeStored } from './storage';
 
 const EVENT = 'swt-storage';
 
@@ -35,4 +35,12 @@ export function useStored<T>(key: string, fallback: T, validate?: (value: unknow
   );
 
   return [value, update] as const;
+}
+
+/** Removes everything this site saved and tells every useStored hook to fall back to its default. */
+export function clearAllStored(): number {
+  const keys = storedKeys();
+  for (const key of keys) removeStored(key);
+  for (const key of keys) window.dispatchEvent(new CustomEvent(EVENT, { detail: key }));
+  return keys.length;
 }
