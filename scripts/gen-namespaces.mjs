@@ -16,7 +16,7 @@ const lines = [
   ...ids.map((id) => `import type ${ident(id)} from '@/tools/${id}/i18n/en';`),
   '',
   'export type ToolNamespaces = {',
-  ...ids.map((id) => `  '${id}': typeof ${ident(id)};`),
+  ...ids.map((id) => `  ${/^[a-z_$][\w$]*$/i.test(id) ? id : `'${id}'`}: typeof ${ident(id)};`),
   '};',
   '',
 ];
