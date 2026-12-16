@@ -34,8 +34,11 @@ import {
   DEFAULT_CONTENT,
   EMPTY_CONTENT,
   forStorage,
-  isContent,
+  isStoredContent,
   payload,
+  type StoredContent,
+  textPayload,
+  upgradeContent,
   type WifiSecurity,
   withoutStoredSamples,
   withSample,
@@ -64,8 +67,7 @@ registerStrings('qr', en, zh);
 
 export const QR_MODES = ['qr', 'barcode'] as const;
 const TYPE_ICONS: Record<ContentType, IconName> = {
-  link: 'link',
-  text: 'text',
+  text: 'link',
   wifi: 'wifi',
   email: 'mail',
   phone: 'phone',
@@ -88,16 +90,17 @@ export function QrTool() {
   const { t } = useTranslation(['qr', 'common']);
   const toast = useToast();
   const [mode, setMode] = useMode(QR_MODES, 'qr');
-  const [stored, setStored] = useStored<Content>('qr.content', EMPTY_CONTENT, isContent);
+  const [raw, setStored] = useStored<StoredContent>('qr.content', EMPTY_CONTENT, isStoredContent);
+  const stored = useMemo(() => upgradeContent(raw), [raw]);
   const [password, setPassword] = useState('');
   // biome-ignore lint/correctness/useExhaustiveDependencies: a one-time clean-up when the page opens
-  useEffect(() => setStored((current) => withoutStoredSamples(current)), []);
+  useEffect(() => setStored((current) => withoutStoredSamples(upgradeContent(current))), []);
   // What the fields show (possibly empty) and what the code encodes (the greyed example when empty).
   const typed = useMemo(() => withSample({ ...stored, password }), [stored, password]);
   const content = typed.content;
   const setContent = (patch: Partial<Content>) => {
     if ('password' in patch) setPassword(patch.password ?? '');
-    setStored((current) => forStorage({ ...current, ...patch }));
+    setStored((current) => forStorage({ ...upgradeContent(current), ...patch }));
   };
   const [style, setStyle] = useStored<QrStyle>('qr.style', DEFAULT_STYLE, isStyle);
   const updateStyle = (patch: Partial<QrStyle>) => setStyle((current) => ({ ...current, ...patch }));
@@ -371,7 +374,11 @@ export function QrTool() {
             <div className="flex min-w-0 flex-col gap-4">
               <Card className="flex flex-col gap-3.5">
                 <h2 className="m-0 font-head text-[18px] font-bold">{t('contentHeading')}</h2>
-                <div role="radiogroup" aria-label={t('contentType')} className="flex flex-wrap gap-2">
+                <div
+                  role="radiogroup"
+                  aria-label={t('contentType')}
+                  className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+                >
                   {CONTENT_TYPES.map((type) => {
                     const on = content.type === type;
                     return (
@@ -383,7 +390,7 @@ export function QrTool() {
                         aria-checked={on}
                         onClick={() => setContent({ type })}
                         className={cn(
-                          'flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-medium',
+                          'flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-[14px] font-medium',
                           on ? 'border-pr bg-pr text-prf' : 'border-bd2 bg-sf text-tx hover:bg-sf2',
                         )}
                       >
@@ -699,26 +706,14 @@ function ContentFields({
   const { t } = useTranslation('qr');
   const error = problem ? t(`problems.${problem}` as 'problems.empty') : undefined;
   switch (content.type) {
-    case 'link':
+    case 'text': {
+      const encoded = textPayload(content.text);
+      const hint =
+        encoded.startsWith('https://') && !content.text.trim().startsWith('https://')
+          ? t('fields.opens', { url: encoded })
+          : t('fields.textHint');
       return (
-        <Field label={t('fields.link')} error={error} hint={t('fields.linkHint')}>
-          {(id, describedBy) => (
-            <Input
-              id={id}
-              type="url"
-              inputMode="url"
-              aria-describedby={describedBy}
-              aria-invalid={error ? true : undefined}
-              value={content.link}
-              placeholder={DEFAULT_CONTENT.link}
-              onChange={(event) => setContent({ link: event.target.value })}
-            />
-          )}
-        </Field>
-      );
-    case 'text':
-      return (
-        <Field label={t('fields.text')} error={error}>
+        <Field label={t('fields.text')} error={error} hint={hint}>
           {(id, describedBy) => (
             <Textarea
               id={id}
@@ -727,11 +722,12 @@ function ContentFields({
               value={content.text}
               placeholder={DEFAULT_CONTENT.text}
               onChange={(event) => setContent({ text: event.target.value })}
-              className="min-h-24"
+              className="min-h-20"
             />
           )}
         </Field>
       );
+    }
     case 'wifi':
       return (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -840,7 +836,6 @@ function ContentFields({
 
 /** The fields of a type blanked again for display, so the example shows only as placeholders. */
 function sampleBlanks(type: Content['type']): Partial<Content> {
-  if (type === 'link') return { link: '' };
   if (type === 'text') return { text: '' };
   if (type === 'wifi') return { ssid: '', password: '' };
   if (type === 'email') return { email: '', subject: '' };

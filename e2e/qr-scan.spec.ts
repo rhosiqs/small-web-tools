@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 test('every QR style scans, with and without a logo', async ({ page }) => {
   await page.goto('/qr');
   const link = 'https://example.com/menu';
-  await page.getByLabel('Web address').fill(link);
+  await page.getByLabel('Link or text').fill(link);
   for (const style of ['Classic', 'Soft', 'Dots', 'Branded']) {
     await page.getByRole('button', { name: style, exact: true }).first().click();
     expect(await decode(page), style).toEqual([link]);
@@ -83,7 +83,7 @@ test('every barcode format scans', async ({ page }) => {
 test('the scanner reads a downloaded code', async ({ page }) => {
   await page.goto('/qr');
   const link = 'https://example.com/menu';
-  await page.getByLabel('Web address').fill(link);
+  await page.getByLabel('Link or text').fill(link);
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download PNG' }).click(),
@@ -99,4 +99,37 @@ test('the scanner reads a downloaded code', async ({ page }) => {
       buffer: readFileSync(file),
     });
   await expect(page.getByText(link)).toBeVisible();
+});
+
+test('one field takes links and text; bare domains open as https', async ({ page }) => {
+  await page.goto('/qr');
+  const field = page.getByLabel('Link or text');
+  await field.fill('example.com/menu');
+  await expect(page.getByText('Scanning opens https://example.com/menu')).toBeVisible();
+  expect(await decode(page)).toEqual(['https://example.com/menu']);
+  await field.fill('Table 12, ask for the daily special');
+  expect(await decode(page)).toEqual(['Table 12, ask for the daily special']);
+});
+
+test('a Link saved by an older build moves into the merged field', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'swt.qr.content',
+      JSON.stringify({
+        type: 'link',
+        link: 'https://shop.example/menu',
+        text: '',
+        ssid: '',
+        password: '',
+        security: 'WPA',
+        hidden: false,
+        email: '',
+        subject: '',
+        phone: '',
+      }),
+    );
+  });
+  await page.goto('/qr');
+  await expect(page.getByLabel('Link or text')).toHaveValue('https://shop.example/menu');
+  expect(await decode(page)).toEqual(['https://shop.example/menu']);
 });

@@ -3,11 +3,11 @@ const en = {
   modeLabel: 'Code type',
   contentHeading: '1 · What should it open?',
   contentType: 'Content type',
-  types: { link: 'Link', text: 'Text', wifi: 'Wi-Fi', email: 'Email', phone: 'Phone' },
+  types: { text: 'Link or text', wifi: 'Wi-Fi', email: 'Email', phone: 'Phone' },
   fields: {
-    link: 'Web address',
-    linkHint: 'Tip: shorter links make simpler, easier-to-scan codes.',
-    text: 'Text',
+    text: 'Link or text',
+    textHint: 'Paste a link or type any text. Shorter content makes an easier-to-scan code.',
+    opens: 'Scanning opens {{url}}',
     ssid: 'Network name',
     password: 'Password',
     passwordHint: 'Not saved on this device.',
@@ -21,7 +21,6 @@ const en = {
   },
   problems: {
     empty: 'Fill this in to make a code.',
-    link: 'This doesn’t look like a web address.',
     email: 'This doesn’t look like an email address.',
     phone: 'Use digits, spaces and an optional + at the start.',
     ssid: 'Enter the network name.',

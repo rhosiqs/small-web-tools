@@ -113,7 +113,7 @@ test('a static copy without the server says so instead of a generic error', asyn
 test('examples are placeholders, not prefilled values', async ({ page }) => {
   await fresh(page);
   await page.goto('/qr');
-  const link = page.getByLabel('Web address');
+  const link = page.getByLabel('Link or text');
   await expect(link).toHaveValue('');
   await expect(link).toHaveAttribute('placeholder', /^https:/);
   await expect(page.getByRole('button', { name: 'Download PNG' })).toBeDisabled();

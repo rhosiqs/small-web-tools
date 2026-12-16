@@ -6,11 +6,11 @@ const zh: Mirror<typeof en> = {
   modeLabel: '條碼類型',
   contentHeading: '1 · 要開啟什麼？',
   contentType: '內容類型',
-  types: { link: '連結', text: '文字', wifi: 'Wi-Fi', email: '電子郵件', phone: '電話' },
+  types: { text: '連結或文字', wifi: 'Wi-Fi', email: '電子郵件', phone: '電話' },
   fields: {
-    link: '網址',
-    linkHint: '小提示：網址越短，條碼越簡單、越好掃。',
-    text: '文字',
+    text: '連結或文字',
+    textHint: '貼上網址或輸入任何文字。內容越短，條碼越好掃。',
+    opens: '掃描後會開啟 {{url}}',
     ssid: '網路名稱',
     password: '密碼',
     passwordHint: '不會儲存在這台裝置上。',
@@ -24,7 +24,6 @@ const zh: Mirror<typeof en> = {
   },
   problems: {
     empty: '填寫後就會產生條碼。',
-    link: '這看起來不像網址。',
     email: '這看起來不像電子郵件地址。',
     phone: '請只用數字、空格，開頭可加 +。',
     ssid: '請輸入網路名稱。',
