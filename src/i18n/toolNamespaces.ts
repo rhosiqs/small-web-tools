@@ -5,6 +5,7 @@ import type color from '@/tools/color/i18n/en';
 import type currency from '@/tools/currency/i18n/en';
 import type date from '@/tools/date/i18n/en';
 import type dna from '@/tools/dna/i18n/en';
+import type docMeta from '@/tools/doc-meta/i18n/en';
 import type encode from '@/tools/encode/i18n/en';
 import type fonts from '@/tools/fonts/i18n/en';
 import type imageMeta from '@/tools/image-meta/i18n/en';
@@ -27,6 +28,7 @@ export type ToolNamespaces = {
   currency: typeof currency;
   date: typeof date;
   dna: typeof dna;
+  'doc-meta': typeof docMeta;
   encode: typeof encode;
   fonts: typeof fonts;
   'image-meta': typeof imageMeta;

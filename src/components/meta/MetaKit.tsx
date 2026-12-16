@@ -79,11 +79,11 @@ export function FileStrip({
             />
             <span className="pointer-events-none shrink-0">{file.thumb}</span>
             <div className="pointer-events-none min-w-0 flex-1">
-              <p className="m-0 truncate text-[14px] font-semibold">{file.name}</p>
+              <p className="m-0 truncate pr-6 text-[14px] font-semibold">{file.name}</p>
               <p className="m-0 truncate text-[12.5px] text-mu">{file.sub}</p>
               <span
                 className={cn(
-                  'mt-0.5 inline-block rounded-full px-2 py-px text-[12px] font-semibold',
+                  'mt-0.5 inline-block max-w-full truncate rounded-full px-2 py-px align-top text-[12px] font-semibold whitespace-nowrap',
                   file.pill.tone === 'warn' ? 'bg-warn-bg text-warn' : 'bg-ok-bg text-ok',
                 )}
               >
@@ -96,7 +96,7 @@ export function FileStrip({
               iconSize={14}
               label={t('meta.removeFile', { name: file.name })}
               onClick={() => onRemove(file.id)}
-              className="relative self-start sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="absolute top-1.5 right-1.5 size-7 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             />
           </li>
         );

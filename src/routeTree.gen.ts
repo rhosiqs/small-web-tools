@@ -15,6 +15,7 @@ import { Route as ColorRouteImport } from './routes/color'
 import { Route as CurrencyRouteImport } from './routes/currency'
 import { Route as DateRouteImport } from './routes/date'
 import { Route as DnaRouteImport } from './routes/dna'
+import { Route as DocMetaRouteImport } from './routes/doc-meta'
 import { Route as EncodeRouteImport } from './routes/encode'
 import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as ImageMetaRouteImport } from './routes/image-meta'
@@ -59,6 +60,11 @@ const DateRoute = DateRouteImport.update({
 const DnaRoute = DnaRouteImport.update({
   id: '/dna',
   path: '/dna',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocMetaRoute = DocMetaRouteImport.update({
+  id: '/doc-meta',
+  path: '/doc-meta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncodeRoute = EncodeRouteImport.update({
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/currency': typeof CurrencyRoute
   '/date': typeof DateRoute
   '/dna': typeof DnaRoute
+  '/doc-meta': typeof DocMetaRoute
   '/encode': typeof EncodeRoute
   '/fonts': typeof FontsRoute
   '/image-meta': typeof ImageMetaRoute
@@ -167,6 +174,7 @@ export interface FileRoutesByTo {
   '/currency': typeof CurrencyRoute
   '/date': typeof DateRoute
   '/dna': typeof DnaRoute
+  '/doc-meta': typeof DocMetaRoute
   '/encode': typeof EncodeRoute
   '/fonts': typeof FontsRoute
   '/image-meta': typeof ImageMetaRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/currency': typeof CurrencyRoute
   '/date': typeof DateRoute
   '/dna': typeof DnaRoute
+  '/doc-meta': typeof DocMetaRoute
   '/encode': typeof EncodeRoute
   '/fonts': typeof FontsRoute
   '/image-meta': typeof ImageMetaRoute
@@ -216,6 +225,7 @@ export interface FileRouteTypes {
     | '/currency'
     | '/date'
     | '/dna'
+    | '/doc-meta'
     | '/encode'
     | '/fonts'
     | '/image-meta'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/currency'
     | '/date'
     | '/dna'
+    | '/doc-meta'
     | '/encode'
     | '/fonts'
     | '/image-meta'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/currency'
     | '/date'
     | '/dna'
+    | '/doc-meta'
     | '/encode'
     | '/fonts'
     | '/image-meta'
@@ -286,6 +298,7 @@ export interface RootRouteChildren {
   CurrencyRoute: typeof CurrencyRoute
   DateRoute: typeof DateRoute
   DnaRoute: typeof DnaRoute
+  DocMetaRoute: typeof DocMetaRoute
   EncodeRoute: typeof EncodeRoute
   FontsRoute: typeof FontsRoute
   ImageMetaRoute: typeof ImageMetaRoute
@@ -345,6 +358,13 @@ declare module '@tanstack/react-router' {
       path: '/dna'
       fullPath: '/dna'
       preLoaderRoute: typeof DnaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doc-meta': {
+      id: '/doc-meta'
+      path: '/doc-meta'
+      fullPath: '/doc-meta'
+      preLoaderRoute: typeof DocMetaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encode': {
@@ -462,6 +482,7 @@ const rootRouteChildren: RootRouteChildren = {
   CurrencyRoute: CurrencyRoute,
   DateRoute: DateRoute,
   DnaRoute: DnaRoute,
+  DocMetaRoute: DocMetaRoute,
   EncodeRoute: EncodeRoute,
   FontsRoute: FontsRoute,
   ImageMetaRoute: ImageMetaRoute,

@@ -114,8 +114,10 @@ const en = {
     removeAll: 'Remove everything',
     removedPrivate: 'Private info removed',
     removedAll: 'All metadata removed',
-    removedBody_one: '{{count}} tag removed. The content itself is unchanged; download the clean copy to keep it.',
-    removedBody_other: '{{count}} tags removed. The content itself is unchanged; download the clean copy to keep it.',
+    removedBody_one:
+      '{{count}} tag removed. The content itself is unchanged; download the clean copy to keep it.',
+    removedBody_other:
+      '{{count}} tags removed. The content itself is unchanged; download the clean copy to keep it.',
     downloadClean: 'Download clean copy',
     categories: 'Tag categories',
     all: 'All',
