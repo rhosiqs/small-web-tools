@@ -1,8 +1,0 @@
-{
-  "$schema": "../../../node_modules/wrangler/config-schema.json",
-  "name": "small-web-tools-ssrf-controlled-target",
-  "main": "src/index.js",
-  "compatibility_date": "2026-07-23",
-  "workers_dev": true,
-  "preview_urls": true
-}
