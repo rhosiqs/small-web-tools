@@ -38,6 +38,8 @@
     "bwip-js": "4.11.4",
     "clsx": "2.1.1",
     "culori": "4.0.2",
+    "exifreader": "4.58.0",
+    "fflate": "0.8.4",
     "hast-util-to-html": "9.0.7",
     "hast-util-to-jsx-runtime": "2.3.7",
     "hast-util-to-string": "3.0.1",

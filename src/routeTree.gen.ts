@@ -17,6 +17,7 @@ import { Route as DateRouteImport } from './routes/date'
 import { Route as DnaRouteImport } from './routes/dna'
 import { Route as EncodeRouteImport } from './routes/encode'
 import { Route as FontsRouteImport } from './routes/fonts'
+import { Route as ImageMetaRouteImport } from './routes/image-meta'
 import { Route as IpRouteImport } from './routes/ip'
 import { Route as MarkdownRouteImport } from './routes/markdown'
 import { Route as MermaidRouteImport } from './routes/mermaid'
@@ -68,6 +69,11 @@ const EncodeRoute = EncodeRouteImport.update({
 const FontsRoute = FontsRouteImport.update({
   id: '/fonts',
   path: '/fonts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImageMetaRoute = ImageMetaRouteImport.update({
+  id: '/image-meta',
+  path: '/image-meta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IpRoute = IpRouteImport.update({
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/fonts': typeof FontsRoute
+  '/image-meta': typeof ImageMetaRoute
   '/ip': typeof IpRoute
   '/markdown': typeof MarkdownRoute
   '/mermaid': typeof MermaidRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/fonts': typeof FontsRoute
+  '/image-meta': typeof ImageMetaRoute
   '/ip': typeof IpRoute
   '/markdown': typeof MarkdownRoute
   '/mermaid': typeof MermaidRoute
@@ -185,6 +193,7 @@ export interface FileRoutesById {
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/fonts': typeof FontsRoute
+  '/image-meta': typeof ImageMetaRoute
   '/ip': typeof IpRoute
   '/markdown': typeof MarkdownRoute
   '/mermaid': typeof MermaidRoute
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/dna'
     | '/encode'
     | '/fonts'
+    | '/image-meta'
     | '/ip'
     | '/markdown'
     | '/mermaid'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/dna'
     | '/encode'
     | '/fonts'
+    | '/image-meta'
     | '/ip'
     | '/markdown'
     | '/mermaid'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/dna'
     | '/encode'
     | '/fonts'
+    | '/image-meta'
     | '/ip'
     | '/markdown'
     | '/mermaid'
@@ -276,6 +288,7 @@ export interface RootRouteChildren {
   DnaRoute: typeof DnaRoute
   EncodeRoute: typeof EncodeRoute
   FontsRoute: typeof FontsRoute
+  ImageMetaRoute: typeof ImageMetaRoute
   IpRoute: typeof IpRoute
   MarkdownRoute: typeof MarkdownRoute
   MermaidRoute: typeof MermaidRoute
@@ -346,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/fonts'
       fullPath: '/fonts'
       preLoaderRoute: typeof FontsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/image-meta': {
+      id: '/image-meta'
+      path: '/image-meta'
+      fullPath: '/image-meta'
+      preLoaderRoute: typeof ImageMetaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ip': {
@@ -444,6 +464,7 @@ const rootRouteChildren: RootRouteChildren = {
   DnaRoute: DnaRoute,
   EncodeRoute: EncodeRoute,
   FontsRoute: FontsRoute,
+  ImageMetaRoute: ImageMetaRoute,
   IpRoute: IpRoute,
   MarkdownRoute: MarkdownRoute,
   MermaidRoute: MermaidRoute,

@@ -11,6 +11,10 @@ interface DropZoneProps {
   /** One line naming the accepted types, e.g. "JPG, PNG, HEIC, WebP". */
   types: ReactNode;
   compact?: boolean;
+  /** Compact bar only: replaces the generic "Drop more, or" line. */
+  line?: ReactNode;
+  /** Compact bar only: replaces the generic "Choose files" button label. */
+  pickLabel?: ReactNode;
   className?: string;
   children?: ReactNode;
 }
@@ -26,6 +30,8 @@ export function DropZone({
   multiple = true,
   types,
   compact = false,
+  line,
+  pickLabel,
   className,
   children,
 }: DropZoneProps) {
@@ -104,10 +110,10 @@ export function DropZone({
         )}
       >
         <Icon name="upload" size={18} className="text-mu" />
-        <span className="min-w-0 flex-1 truncate">{t('states.dropMore')}</span>
+        <span className="min-w-0 flex-1 truncate">{line ?? t('states.dropMore')}</span>
         {children}
         <Button size="sm" onClick={pick}>
-          {multiple ? t('actions.choose') : t('actions.chooseFile')}
+          {pickLabel ?? (multiple ? t('actions.choose') : t('actions.chooseFile'))}
         </Button>
         {hidden}
       </div>

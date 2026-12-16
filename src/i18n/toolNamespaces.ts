@@ -7,6 +7,7 @@ import type date from '@/tools/date/i18n/en';
 import type dna from '@/tools/dna/i18n/en';
 import type encode from '@/tools/encode/i18n/en';
 import type fonts from '@/tools/fonts/i18n/en';
+import type imageMeta from '@/tools/image-meta/i18n/en';
 import type ip from '@/tools/ip/i18n/en';
 import type markdown from '@/tools/markdown/i18n/en';
 import type mermaid from '@/tools/mermaid/i18n/en';
@@ -28,6 +29,7 @@ export type ToolNamespaces = {
   'dna': typeof dna;
   'encode': typeof encode;
   'fonts': typeof fonts;
+  'image-meta': typeof imageMeta;
   'ip': typeof ip;
   'markdown': typeof markdown;
   'mermaid': typeof mermaid;
