@@ -53,7 +53,13 @@ export default {
         feature: 'Font Extractor: previews',
         sent: 'Requests for the fonts found, with your IP address.',
         to: 'The hosts that serve those fonts. Your browser loads them directly to draw the previews.',
-        without: 'Previews use a fallback font when a host refuses.',
+        without: 'No previews; the font list and CSS still work.',
+      },
+      fontFile: {
+        feature: 'Font Extractor: refused previews',
+        sent: 'The address of a font file whose host refused your browser.',
+        to: 'Our server, which fetches that one file from its host and passes it back. The host sees our server, not you.',
+        without: 'That font is shown without a preview.',
       },
       images: {
         feature: 'Markdown & HTML: outside images',

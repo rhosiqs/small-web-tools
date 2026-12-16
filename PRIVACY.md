@@ -23,7 +23,8 @@ Updated December 16, 2026. The page on the site, `/privacy`, shows the same text
 | IP Lookup: your own address | Nothing beyond the request itself. | Our server, which reads the approximate location Cloudflare attaches to every request. No other provider is asked. | Nothing is looked up. |
 | IP Lookup: map | The coordinates shown, and your IP address as with any web request. | OpenStreetMap, only after you press Show map here. | Coordinates stay as text. |
 | Font Extractor | The web address you entered. | Our server, which fetches the public HTML and CSS from that third-party site. The site sees our server, not you. Our server never downloads font files. | Nothing is read. |
-| Font Extractor: previews | Requests for the fonts found, with your IP address. | The hosts that serve those fonts. Your browser loads them directly to draw the previews. | Previews use a fallback font when a host refuses. |
+| Font Extractor: previews | Requests for the fonts found, with your IP address. | The hosts that serve those fonts. Your browser loads them directly to draw the previews. | No previews; the font list and CSS still work. |
+| Font Extractor: refused previews | The address of a font file whose host refused your browser. | Our server, which fetches that one file from its host and passes it back. The host sees our server, not you. | That font is shown without a preview. |
 | Markdown & HTML: outside images | Requests for each image, with your IP address. | The hosts of those images, only after you tick Load outside images. | Images stay as placeholders. |
 | Every visit | Standard request data: IP address, browser and the page address. | Cloudflare, which hosts the site and briefly counts requests per IP address to limit server tool use. We turn on no logs or analytics. | — |
 

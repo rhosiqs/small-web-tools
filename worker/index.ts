@@ -1,4 +1,5 @@
 import { legacyPathTarget } from '../src/shared/legacy';
+import { handleFontFile } from './fontFile';
 import { handleFonts } from './fonts';
 import { fail, limited, type RateLimiter } from './http';
 import { handleIp } from './ip';
@@ -8,6 +9,7 @@ export interface Env {
   ASSETS: Fetcher;
   LIMIT_IP?: RateLimiter;
   LIMIT_FONTS?: RateLimiter;
+  LIMIT_FONT_FILES?: RateLimiter;
   LIMIT_RATES?: RateLimiter;
 }
 
@@ -23,6 +25,8 @@ export async function route(request: Request, env: Env): Promise<Response> {
         return (await limited(env.LIMIT_IP, request)) ?? handleIp(request);
       case '/api/fonts':
         return (await limited(env.LIMIT_FONTS, request)) ?? handleFonts(request);
+      case '/api/font-file':
+        return (await limited(env.LIMIT_FONT_FILES, request)) ?? handleFontFile(request);
       default:
         return fail('not-found', 404);
     }

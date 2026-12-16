@@ -8,7 +8,7 @@ index.html → src/main.tsx → TanStack Router (src/routes/*, file based)
                              ├─ /             HomePage (search, categories, favourites)
                              ├─ /<tool>       src/tools/<tool>/ (code-split per route)
                              └─ /privacy, /terms  src/pages/*
-worker/index.ts → /api/rates, /api/ip, /api/fonts; 301s for old /home/... and /simple/... URLs;
+worker/index.ts → /api/rates, /api/ip, /api/fonts, /api/font-file; 301s for old /home/... and /simple/... URLs;
                   everything else is a static asset (SPA fallback)
 ```
 
@@ -35,11 +35,12 @@ cookies. Files, passwords and metadata are never stored.
 
 ## Worker
 
-| Endpoint              | Provider                                                        | Notes                                                                             |
-| --------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `GET /api/rates`      | open.er-api.com                                                 | USD base, cached one hour at the edge.                                            |
-| `GET /api/ip?ip=`     | Cloudflare request data (own IP), else ip.sb, fallback ipwho.is | Private and reserved ranges answered locally.                                     |
-| `GET /api/fonts?url=` | the site asked for                                              | HTML and CSS only, SSRF guard, 2 MB and 20 stylesheets, never fetches font files. |
+| Endpoint                  | Provider                                                        | Notes                                                                                                       |
+| ------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GET /api/rates`          | open.er-api.com                                                 | USD base, cached one hour at the edge.                                                                      |
+| `GET /api/ip?ip=`         | Cloudflare request data (own IP), else ip.sb, fallback ipwho.is | Private and reserved ranges answered locally.                                                               |
+| `GET /api/fonts?url=`     | the site asked for                                              | HTML and CSS only, SSRF guard, 4 MB and 30 stylesheets (theme/print sheets last), never fetches font files. |
+| `GET /api/font-file?url=` | the font host, only after it refused the browser (no CORS)      | One font file, 3 MB cap, must start with a font signature (woff2/woff/ttf/otf), 120/min.                    |
 
 Each endpoint has a Workers Rate Limiting binding (`wrangler.jsonc`). Observability (request logs)
 is off on purpose: looked-up addresses and URLs must not be stored.

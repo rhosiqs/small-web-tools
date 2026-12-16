@@ -66,7 +66,7 @@ for (const site of SITES) {
       [...document.fonts].filter((face) => face.family.includes('swt-preview')).map((face) => face.status),
     );
     report.loaded = fonts.filter((status) => status === 'loaded').length;
-    report.blocked = await page.getByText('Preview blocked', { exact: false }).count();
+    report.blocked = await page.getByText('couldn’t be loaded for a preview', { exact: false }).count();
     report.hosts = (await rows.locator('div.truncate.text-mu').allInnerTexts()).slice(0, 6);
     if (report.families.length) {
       await page.getByRole('button', { name: 'Copy CSS' }).click();
@@ -78,8 +78,8 @@ for (const site of SITES) {
     expect(report.families.length, 'families found').toBeGreaterThan(0);
     expect(report.css, 'Copy CSS gives @font-face rules').toBe(true);
     expect(cspErrors, 'no CSP violations').toEqual([]);
-    // Every family either previews or says its host blocked it; none is left hanging.
-    expect(report.loaded > 0 || report.blocked === report.families.length).toBe(true);
+    // Previews work even where the font host refuses the browser (through our server).
+    expect(report.loaded, 'previews loaded').toBeGreaterThan(0);
   });
 }
 

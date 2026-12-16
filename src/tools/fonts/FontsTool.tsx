@@ -43,7 +43,11 @@ export function looksLikeSite(text: string) {
   }
 }
 
-/** Load a face in the browser for the preview; resolves to the CSS family to use, or null when the host refuses. */
+/**
+ * Load a family for its preview. Each face loads straight from its host first; when the host
+ * refuses cross-origin use (no CORS), the face is fetched once more through our server.
+ * Resolves to the CSS family to use, or null when neither works.
+ */
 function usePreviewFamily(family: FontFamilyInfo): string | null | undefined {
   const [state, setState] = useState<string | null | undefined>(undefined);
   useEffect(() => {
@@ -54,13 +58,19 @@ function usePreviewFamily(family: FontFamilyInfo): string | null | undefined {
       setState(null);
       return;
     }
-    const loaded = faces.map((face) => {
+    const loadFrom = (face: FontFamilyInfo['faces'][number], url: string) => {
       const descriptor: FontFaceDescriptors = { weight: face.weight, style: face.style };
       if (face.unicodeRange) descriptor.unicodeRange = face.unicodeRange;
-      const font = new FontFace(alias, `url(${JSON.stringify(face.url)})`, descriptor);
+      const font = new FontFace(alias, `url(${JSON.stringify(url)})`, descriptor);
       return font.load().then((done) => document.fonts.add(done));
-    });
-    void Promise.any(loaded)
+    };
+    const direct = faces.map((face) => loadFrom(face, face.url));
+    void Promise.any(direct)
+      .catch(() =>
+        Promise.any(
+          faces.map((face) => loadFrom(face, `/api/font-file?url=${encodeURIComponent(face.url)}`)),
+        ),
+      )
       .then(() => live && setState(alias))
       .catch(() => live && setState(null));
     return () => {

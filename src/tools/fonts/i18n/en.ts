@@ -6,10 +6,10 @@ const en = {
   needAddress: 'Type a website address first, like example.com.',
   invalid: 'Enter a public website address, like example.com.',
   limits:
-    'Our server fetches the public HTML and CSS of the site you enter, a third party (up to 2 MB, 20 stylesheets). Previews load the fonts from their hosts in your browser.',
+    'Our server fetches the public HTML and CSS of the site you enter, a third party (up to 4 MB, 30 stylesheets). Previews load the fonts from their hosts in your browser, or through our server when a host refuses.',
   try: 'Try:',
   consentText:
-    'The address you type goes to our server, which fetches that third-party site’s public HTML and CSS; the site sees our server, not you. Previews then load each font straight from its host, which sees your IP address. Nothing is stored.',
+    'The address you type goes to our server, which fetches that third-party site’s public HTML and CSS; the site sees our server, not you. Previews then load each font straight from its host, which sees your IP address; if a host refuses, our server fetches that font file instead and the host sees our server. Nothing is stored.',
   allow: 'Allow and scan',
   summary: '{{families}}, {{files}} on {{host}}',
   familyCount_one: '{{count}} family',
@@ -25,11 +25,11 @@ const en = {
   formatLine: '{{format}} · {{files}}',
   variableRange: 'variable weight {{range}}',
   similar: 'Similar free fonts',
-  previewBlocked: 'Preview blocked by the font’s host',
+  previewBlocked: 'This font couldn’t be loaded for a preview',
   none: 'No web fonts found. The page may use system fonts, or load fonts with scripts after it opens.',
   truncated: 'Stopped at the size limit, so some fonts may be missing.',
   footnote:
-    'Found in the site’s CSS. A declared font isn’t proof it’s used on every page, and fonts loaded by scripts after the page opens can be missed. Previews load the font from the site’s own host in your browser.',
+    'Found in the site’s CSS. A declared font isn’t proof it’s used on every page, and fonts loaded by scripts after the page opens can be missed. Previews load the font from its host in your browser, or through our server when the host refuses.',
   errors: {
     blocked: 'That address isn’t allowed (private networks and unusual ports are blocked).',
     'not-found': 'The page could not be read.',

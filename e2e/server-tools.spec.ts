@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { fresh, watch } from './helpers';
 
@@ -98,4 +99,53 @@ test('Font Extractor explains an empty address instead of a dead button', async 
   await allow.click();
   await expect.poll(() => asked).toEqual(['stripe.com']);
   expectClean();
+});
+
+test('Font Extractor previews a font through our server when its host refuses', async ({ page }) => {
+  const { problems } = watch(page);
+  await fresh(page);
+  // Any real font: one of the site's own self-hosted files from the build.
+  const file = readdirSync('dist/assets').find((name) => name.endsWith('.woff2'));
+  const font = readFileSync(`dist/assets/${file}`);
+  await page.route('**/api/fonts**', (route) =>
+    route.fulfill({
+      json: {
+        page: 'https://brand.test/',
+        families: [
+          {
+            family: 'Brand Sans',
+            faces: [
+              { weight: '400', style: 'normal', format: 'woff2', url: 'https://cdn.brand.test/brand.woff2' },
+            ],
+            roles: ['body'],
+            hosts: ['cdn.brand.test'],
+          },
+        ],
+        stylesheets: 1,
+        truncated: false,
+      },
+    }),
+  );
+  // The font host refuses the browser (in real life: no CORS header), so the direct load fails.
+  await page.route('https://cdn.brand.test/**', (route) => route.abort('accessdenied'));
+  const proxied: string[] = [];
+  await page.route('**/api/font-file**', (route) => {
+    proxied.push(new URL(route.request().url()).searchParams.get('url') ?? '');
+    return route.fulfill({ body: font, contentType: 'font/woff2' });
+  });
+  await page.goto('/fonts');
+  await page.getByRole('textbox', { name: 'Website address' }).fill('brand.test');
+  await page.getByRole('button', { name: 'Allow and scan' }).click();
+  await expect(page.getByRole('heading', { name: 'Brand Sans' })).toBeVisible();
+  await expect.poll(() => proxied).toEqual(['https://cdn.brand.test/brand.woff2']);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.fonts].some((f) => f.family.includes('swt-preview') && f.status === 'loaded'),
+      ),
+    )
+    .toBe(true);
+  await expect(page.getByText('couldn’t be loaded for a preview')).toHaveCount(0);
+  // The refused direct load is the only console error, as with a real CORS refusal.
+  expect(problems.filter((problem) => !problem.includes('ERR_ACCESS_DENIED'))).toEqual([]);
 });

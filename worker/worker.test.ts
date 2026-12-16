@@ -1,6 +1,7 @@
 // @vitest-environment node
 /* biome-ignore-all lint/suspicious/noExplicitAny: test assertions read loose JSON */
 import { describe, expect, it } from 'vitest';
+import { fontType, handleFontFile } from './fontFile';
 import { collectFamilies, familyFromFile, parseCss, parseHtml } from './fontParse';
 import { handleFonts } from './fonts';
 import { type Env, route } from './index';
@@ -276,5 +277,26 @@ describe('font scanning', () => {
     );
     expect(response.status).toBe(502);
     expect(((await response.json()) as any).error).toBe('blocked');
+  });
+});
+
+describe('font file fallback', () => {
+  const ask = (url: string, body: BodyInit, status = 200) =>
+    handleFontFile(
+      new Request(`https://x.test/api/font-file?url=${encodeURIComponent(url)}`),
+      async () => new Response(body, { status }),
+    );
+  it('passes a real font file through', async () => {
+    const response = await ask('https://cdn.test/a.woff2', new Uint8Array([0x77, 0x4f, 0x46, 0x32, 1, 2]));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('font/woff2');
+  });
+  it('refuses anything that is not a font', async () => {
+    expect((await ask('https://cdn.test/a.woff2', '<html>')).status).toBe(415);
+    expect(fontType(new Uint8Array([0, 1, 0, 0]))).toBe('font/ttf');
+  });
+  it('refuses private addresses and oversized files', async () => {
+    expect((await ask('http://127.0.0.1/a.woff2', 'wOF2')).status).toBe(400);
+    expect((await ask('https://cdn.test/a.woff2', new Uint8Array(3 * 1024 * 1024 + 1))).status).toBe(502);
   });
 });

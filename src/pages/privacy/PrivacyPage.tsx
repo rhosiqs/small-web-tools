@@ -22,7 +22,17 @@ const SUMMARY: { key: 'local' | 'none' | 'server'; icon: IconName; tone: string 
   { key: 'server', icon: 'cloud', tone: 'bg-warn-bg text-warn' },
 ];
 
-const FLOWS = ['rates', 'ip', 'ipOwn', 'map', 'fonts', 'fontPreview', 'images', 'hosting'] as const;
+const FLOWS = [
+  'rates',
+  'ip',
+  'ipOwn',
+  'map',
+  'fonts',
+  'fontPreview',
+  'fontFile',
+  'images',
+  'hosting',
+] as const;
 const COLUMNS = ['sent', 'to', 'without'] as const;
 
 /** Server permission keys, as used by each tool's useServerConsent call. */
