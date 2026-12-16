@@ -8,7 +8,9 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Check, Textarea } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
+import { TruncatedNote } from '@/components/ui/TruncatedNote';
 import { registerStrings } from '@/i18n';
+import { bulkClass, previewOf } from '@/lib/bulk';
 import { cn } from '@/lib/cn';
 import { clearHandoff, handOff, peekHandoff } from '@/lib/handoff';
 import { encodeInputLooksLikeNumber } from '@/lib/hexHints';
@@ -223,15 +225,17 @@ export function EncodeTool() {
               className={cn(
                 'block min-h-64 flex-1 overflow-auto rounded-[12px] bg-sf2 px-3.5 py-3 font-mono text-[15px] leading-relaxed break-all whitespace-pre-wrap',
                 isSample && 'text-mu',
+                bulkClass(result.text),
               )}
             >
-              {result.text}
+              {previewOf(result.text)}
             </output>
           ) : (
             <Banner tone="warn" icon="alert" className="min-h-64 flex-1">
               <b>{t('invalidTitle', { name })}</b> {t(`errors.${reasonKey}`)}
             </Banner>
           )}
+          {result.ok && <TruncatedNote text={result.text} />}
           <p className="m-0 mt-2 min-h-5 text-[13px] text-mu">{outCount ? t('count', outCount) : ''}</p>
         </Card>
       </div>

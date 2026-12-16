@@ -62,8 +62,17 @@ export function SvgPngTool() {
   }, [intrinsic]);
 
   const fill = background === 'white' ? '#FFFFFF' : background === 'custom' ? colour : null;
-  const outW = Math.min(MAX_SIDE, Math.max(1, width || 1));
-  const outH = Math.min(MAX_SIDE, Math.max(1, height || 1));
+  // Over the size limit, a locked ratio shrinks both sides together so the image never stretches.
+  const rawW = Math.max(1, width || 1);
+  const rawH = Math.max(1, height || 1);
+  const shrink = locked ? Math.min(1, MAX_SIDE / rawW, MAX_SIDE / rawH) : 1;
+  const outW = Math.max(1, Math.min(MAX_SIDE, Math.round(rawW * shrink)));
+  const outH = Math.max(1, Math.min(MAX_SIDE, Math.round(rawH * shrink)));
+  // Leaving a size field writes back the size that will really be exported.
+  const settleSize = () => {
+    setWidth(outW);
+    setHeight(outH);
+  };
 
   const setW = (value: number) => {
     setWidth(value);
@@ -234,6 +243,7 @@ export function SvgPngTool() {
                 max={MAX_SIDE}
                 value={width}
                 onChange={(e) => setW(Number(e.target.value))}
+                onBlur={settleSize}
               />
             </label>
             <IconButton
@@ -252,6 +262,7 @@ export function SvgPngTool() {
                 max={MAX_SIDE}
                 value={height}
                 onChange={(e) => setH(Number(e.target.value))}
+                onBlur={settleSize}
               />
             </label>
           </div>

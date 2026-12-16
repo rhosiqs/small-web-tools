@@ -159,7 +159,9 @@ test('Date Calculator uses the site calendar, by mouse, keyboard or typing', asy
   await start.fill('2026-02-30');
   await expect(start).toHaveAttribute('aria-invalid', 'true');
   await start.blur();
-  await expect(start).toHaveValue('2026-02-02');
+  // An impossible date stays as typed, with a message, so it can be fixed rather than lost.
+  await expect(start).toHaveValue('2026-02-30');
+  await expect(page.getByRole('alert')).toHaveText('Enter two valid dates.');
   expectClean();
 });
 

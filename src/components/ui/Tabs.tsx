@@ -66,7 +66,7 @@ export function Tabs<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKey(event, index)}
             className={cn(
-              '-mb-px flex h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 text-[15px] font-semibold whitespace-nowrap',
+              '-mb-px flex h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 text-[15px] font-semibold whitespace-nowrap max-sm:min-w-0 max-sm:flex-1 max-sm:shrink max-sm:justify-center max-sm:px-1.5 max-sm:text-center max-sm:text-[14px] max-sm:leading-tight max-sm:whitespace-normal',
               on ? 'border-ac text-tx' : 'border-transparent text-mu hover:text-tx',
             )}
           >

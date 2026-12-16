@@ -33,6 +33,7 @@ const zh: Mirror<typeof en> = {
     noneBody: '這個檔案裡沒有位置、序號、姓名或日期。',
     unreadable: '無法讀取這個檔案的資訊',
     unreadableBody: '這裡不支援這個格式，檔案裡可能仍有位置、序號、姓名或日期。請當作含有隱私資料。',
+    damagedBody: '這看起來不是能正常開啟的 {{format}} 圖片，可能已損壞或根本不是圖片。請當作含有隱私資料。',
     body: '這個檔案含有{{list}}等資料。分享前請先移除。',
     kinds: {
       gps: '拍攝地點（GPS）',

@@ -60,7 +60,7 @@ const en = {
   logoSize: 'Logo size · {{value}}%',
   logoHint: 'Adding a logo switches error correction to High automatically, so the code still scans.',
   logoTooBig: 'That file is too big. Use an image under 2 MB.',
-  logoNotImage: 'That file isn’t an image.',
+  logoNotImage: 'That file isn’t an image this browser can open.',
   caption: 'Caption',
   captionText: 'Text',
   captionPosition: 'Position',

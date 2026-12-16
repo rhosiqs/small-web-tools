@@ -28,10 +28,28 @@ export interface ParsedSequence {
   mixedTU: boolean;
   hasN: boolean;
   gcPercent: number;
+  /** FASTA input: how many records were found. Only the first record is read. */
+  records: number;
+}
+
+/** FASTA: drop header (>) and comment (;) lines and keep only the first record's sequence. */
+function firstFastaRecord(input: string): { body: string; records: number } {
+  const lines = input.split(/\r?\n/);
+  const isHeader = (line: string) => line.trimStart().startsWith('>');
+  const records = lines.filter(isHeader).length;
+  if (!records) return { body: input, records: 0 };
+  const start = lines.findIndex(isHeader);
+  const next = lines.findIndex((line, index) => index > start && isHeader(line));
+  const body = lines
+    .slice(start + 1, next === -1 ? undefined : next)
+    .filter((line) => !line.trimStart().startsWith(';'))
+    .join('\n');
+  return { body, records };
 }
 
 export function parseSequence(input: string): ParsedSequence {
-  const text = input
+  const { body, records } = firstFastaRecord(input);
+  const text = body
     .toUpperCase()
     .replace(/^\s*[35]\s*['′’]?\s*-?/, '')
     .replace(/-?\s*[35]\s*['′’]?\s*$/, '');
@@ -52,6 +70,7 @@ export function parseSequence(input: string): ParsedSequence {
     mixedTU: hasU && hasT,
     hasN: bases.includes('N'),
     gcPercent: bases ? Math.round((gc / bases.length) * 100) : 0,
+    records,
   };
 }
 

@@ -7,6 +7,7 @@ import { CopyButton } from '@/components/ui/CopyButton';
 import { Check, Input, Select } from '@/components/ui/Field';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/Segmented';
+import { useToast } from '@/components/ui/Toast';
 import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { useMode } from '@/lib/useMode';
@@ -84,6 +85,7 @@ export function PasswordTool() {
 
 function Generator() {
   const { t } = useTranslation(['password', 'common']);
+  const toast = useToast();
   const [settings, setSettings] = useStored<Settings>('password.settings', DEFAULT_SETTINGS, isSettings);
   const [words, setWords] = useState<readonly string[] | null>(null);
   const [batch, setBatch] = useState<string[]>([]);
@@ -174,6 +176,7 @@ function Generator() {
                 onChange={(on) => {
                   const sets = { ...settings.sets, [set]: on };
                   if (CHAR_SET_IDS.some((id) => sets[id])) update({ sets });
+                  else toast(t('keepOneSet'));
                 }}
               />
             ))}

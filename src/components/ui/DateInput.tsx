@@ -11,7 +11,9 @@ export function parseIsoDate(text: string): string | null {
   const match = /^\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\s*$/.exec(text);
   if (!match) return null;
   const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const date = new Date(Date.UTC(y, m - 1, d));
+  const date = new Date(Date.UTC(2000, m - 1, d));
+  // Date.UTC maps years 0–99 to 1900–1999, so set the year separately.
+  date.setUTCFullYear(y, m - 1, d);
   if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;
   return iso(date);
 }
@@ -44,6 +46,7 @@ function localToday(): string {
 
 interface DateInputProps {
   value: string;
+  /** Called with the ISO date, or with '' while the typed text is not a real date. */
   onChange: (value: string) => void;
   className?: string;
   id?: string;
@@ -64,8 +67,12 @@ export function DateInput({ value, onChange, className, id }: DateInputProps) {
   const toggle = useRef<HTMLButtonElement>(null);
   const titleId = useId();
 
-  // Follow outside changes (Today, swap) without rewriting what is being typed.
-  useEffect(() => setDraft((current) => (parseIsoDate(current) === value ? current : value)), [value]);
+  // Follow outside changes (Today, swap) without rewriting what is being typed. An empty value
+  // means the typed text is not a date yet, so the text stays for the person to fix.
+  useEffect(
+    () => setDraft((current) => ((parseIsoDate(current) ?? '') === value ? current : value)),
+    [value],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -137,12 +144,11 @@ export function DateInput({ value, onChange, className, id }: DateInputProps) {
         spellCheck={false}
         onChange={(event) => {
           setDraft(event.target.value);
-          const parsed = parseIsoDate(event.target.value);
-          if (parsed) onChange(parsed);
+          onChange(parseIsoDate(event.target.value) ?? '');
         }}
         onBlur={() => {
           const parsed = parseIsoDate(draft);
-          setDraft(parsed ?? value);
+          if (parsed) setDraft(parsed);
         }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' && event.altKey) {
@@ -264,7 +270,10 @@ export function normaliseTime(text: string): string | null {
   return [h, m, s].map((part) => String(part).padStart(2, '0')).join(':');
 }
 
-/** A typed time field (HH:MM:SS, seconds optional) in place of the browser's time picker. */
+/**
+ * A typed time field (HH:MM:SS, seconds optional) in place of the browser's time picker.
+ * `onChange` gets '' while the typed text is not a real time.
+ */
 export function TimeInput({
   value,
   onChange,
@@ -277,7 +286,11 @@ export function TimeInput({
   id?: string;
 }) {
   const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft((current) => (normaliseTime(current) === value ? current : value)), [value]);
+  // As in DateInput: an empty value means the typed text is not a time yet, so it stays to be fixed.
+  useEffect(
+    () => setDraft((current) => ((normaliseTime(current) ?? '') === value ? current : value)),
+    [value],
+  );
   const normalise = normaliseTime;
   return (
     <input
@@ -289,10 +302,12 @@ export function TimeInput({
       aria-invalid={normalise(draft) ? undefined : true}
       onChange={(event) => {
         setDraft(event.target.value);
-        const parsed = normalise(event.target.value);
-        if (parsed) onChange(parsed);
+        onChange(normalise(event.target.value) ?? '');
       }}
-      onBlur={() => setDraft(normalise(draft) ?? value)}
+      onBlur={() => {
+        const parsed = normalise(draft);
+        if (parsed) setDraft(parsed);
+      }}
       className={cn(controlClass, 'h-12 text-[16px] tabular-nums', className)}
     />
   );

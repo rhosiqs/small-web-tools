@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode, type SelectHTMLAttributes, useId } from 'react';
+import { bulkClass } from '@/lib/bulk';
 import { cn } from '@/lib/cn';
 import { Icon } from './Icon';
 
@@ -12,7 +13,12 @@ export function Input({ className, ...rest }: ComponentProps<'input'>) {
 export function Textarea({ className, ...rest }: ComponentProps<'textarea'>) {
   return (
     <textarea
-      className={cn(controlClass, 'block min-h-40 resize-y px-3.5 py-3 leading-relaxed', className)}
+      className={cn(
+        controlClass,
+        'block min-h-40 resize-y px-3.5 py-3 leading-relaxed',
+        className,
+        typeof rest.value === 'string' && bulkClass(rest.value),
+      )}
       {...rest}
     />
   );
@@ -47,7 +53,7 @@ export function Field({ label, children, hint, error, aside, className }: FieldP
   const note = error ?? hint;
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <div className="flex min-h-5 items-center justify-between gap-2">
+      <div className="flex min-h-5 flex-wrap items-center justify-between gap-2">
         <label htmlFor={id} className="text-[13px] font-medium text-tx2">
           {label}
         </label>

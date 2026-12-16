@@ -83,6 +83,9 @@ export type Unit = 'days' | 'weeks' | 'months' | 'years' | 'workdays';
 export const UNITS: readonly Unit[] = ['days', 'weeks', 'months', 'years', 'workdays'];
 
 /** Add or subtract an amount. Months and years clamp to the month's last day (31 Jan + 1 month = 28/29 Feb). */
+/** Largest amount Add or subtract accepts; work-day counting steps one day at a time. */
+export const MAX_AMOUNT = 100_000;
+
 export function addToDate(
   T: TemporalApi,
   start: string,
@@ -95,7 +98,7 @@ export function addToDate(
   } catch {
     return null;
   }
-  if (!Number.isInteger(amount) || Math.abs(amount) > 100_000) return null;
+  if (!Number.isInteger(amount) || Math.abs(amount) > MAX_AMOUNT) return null;
   try {
     if (unit !== 'workdays') return date.add({ [unit]: amount }, { overflow: 'constrain' });
     const step = amount < 0 ? -1 : 1;

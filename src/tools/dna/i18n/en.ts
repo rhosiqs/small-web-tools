@@ -9,6 +9,7 @@ const en = {
     accepted: 'Standard bases and IUPAC codes (R Y S W K M B D H V N) are accepted.',
     ignored: 'Ignored characters that aren’t bases: {{chars}}',
     mixed: 'Both T and U found. Treated as DNA.',
+    fastaMany: '{{count}} FASTA sequences found. Only the first one is used.',
     n: 'N means any base; it stays N in every result.',
   },
   rows: {

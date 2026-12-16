@@ -59,6 +59,9 @@ const en = {
     removeFav: 'Remove from favourites',
     modes: 'Modes',
   },
+  bulk: {
+    truncated: 'Showing the first {{shown}} of {{total}} characters. Copy to get all of it.',
+  },
   blocked: {
     scanFirst: 'Scan a code first.',
     typeFirst: 'Type something first.',

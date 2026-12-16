@@ -47,6 +47,9 @@ const zh: Mirror<typeof en> = {
   daysAgo_one: '{{count, number}} 天前',
   daysAgo_other: '{{count, number}} 天前',
   invalidAmount: '請輸入整數。',
+  amountTooBig: '數量請在 {{max}} 以內。',
+  invalidStart: '請輸入有效的開始日期。',
+  outOfRange: '結果超出這個工具能顯示的日期範圍。',
   monthEnd: '加減月或年時，若該月較短會停在月底（1/31 加 1 個月 = 2/28）。',
 };
 

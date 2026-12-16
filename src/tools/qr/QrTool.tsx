@@ -216,7 +216,16 @@ export function QrTool() {
     if (!file.type.startsWith('image/')) return setLogoError(t('logoNotImage'));
     if (file.size > MAX_LOGO_BYTES) return setLogoError(t('logoTooBig'));
     const reader = new FileReader();
-    reader.onload = () => setLogo(String(reader.result));
+    reader.onload = () => {
+      const url = String(reader.result);
+      // A damaged file named .png still says image/png; only keep logos the browser can draw.
+      const probe = new Image();
+      probe.src = url;
+      probe.decode().then(
+        () => setLogo(url),
+        () => setLogoError(t('logoNotImage')),
+      );
+    };
     reader.readAsDataURL(file);
   };
 

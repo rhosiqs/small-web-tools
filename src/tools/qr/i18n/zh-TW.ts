@@ -63,7 +63,7 @@ const zh: Mirror<typeof en> = {
   logoSize: 'Logo 大小 · {{value}}%',
   logoHint: '加入 Logo 後會自動把容錯等級調成「高」，確保仍然掃得到。',
   logoTooBig: '檔案太大，請用 2 MB 以下的圖片。',
-  logoNotImage: '這不是圖片檔。',
+  logoNotImage: '這個檔案不是瀏覽器能開啟的圖片。',
   caption: '說明文字',
   captionText: '文字',
   captionPosition: '位置',

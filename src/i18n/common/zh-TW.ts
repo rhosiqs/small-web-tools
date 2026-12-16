@@ -62,6 +62,9 @@ const zh: Mirror<typeof en> = {
     removeFav: '從最愛移除',
     modes: '模式',
   },
+  bulk: {
+    truncated: '只顯示前 {{shown}} 個字元（共 {{total}} 個），複製可取得完整內容。',
+  },
   blocked: {
     scanFirst: '請先掃描條碼。',
     typeFirst: '請先輸入內容。',

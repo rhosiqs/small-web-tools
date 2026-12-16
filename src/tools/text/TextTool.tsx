@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Input, Textarea } from '@/components/ui/Field';
+import { TruncatedNote } from '@/components/ui/TruncatedNote';
 import { registerStrings } from '@/i18n';
+import { bulkClass, previewOf } from '@/lib/bulk';
 import { cn } from '@/lib/cn';
 import { useMode } from '@/lib/useMode';
 import en from './i18n/en';
@@ -126,10 +128,12 @@ export function TextTool() {
               'block min-h-60 flex-1 overflow-auto rounded-[12px] bg-sf2 px-3.5 py-3 text-[15px] leading-relaxed break-words whitespace-pre-wrap',
               !keepApplies && 'font-mono text-[14px]',
               isSample && 'text-mu',
+              bulkClass(output),
             )}
           >
-            {output}
+            {previewOf(output)}
           </output>
+          <TruncatedNote text={output} />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="text-keep"

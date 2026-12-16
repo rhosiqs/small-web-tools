@@ -12,6 +12,7 @@ const zh: Mirror<typeof en> = {
     accepted: '接受標準鹼基與 IUPAC 代碼（R Y S W K M B D H V N）。',
     ignored: '已忽略非鹼基字元：{{chars}}',
     mixed: '同時出現 T 與 U，視為 DNA。',
+    fastaMany: '找到 {{count}} 段 FASTA 序列，只使用第一段。',
     n: 'N 代表任意鹼基，在所有結果中保持為 N。',
   },
   rows: {

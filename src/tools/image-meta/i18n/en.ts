@@ -31,6 +31,8 @@ const en = {
     unreadable: 'Couldn’t read this file’s details',
     unreadableBody:
       'This format isn’t supported here, so it may still hold location, serial numbers, names or dates. Treat it as private.',
+    damagedBody:
+      'This doesn’t look like a working {{format}} image. It may be damaged or not an image at all. Treat it as private.',
     body: 'This file holds details such as {{list}}. Remove them before sharing.',
     kinds: {
       gps: 'where it was taken (GPS)',

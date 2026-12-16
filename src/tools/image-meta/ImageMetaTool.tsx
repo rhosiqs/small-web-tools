@@ -26,6 +26,8 @@ import zh from './i18n/zh-TW';
 import { GROUPS, type ImageInfo, type Row, readImage } from './read';
 import { type StripMode, stripMetadata } from './strip';
 
+const CLEANABLE = /^(JPE?G|PNG|WEBP)$/;
+
 registerStrings('image-meta', en, zh);
 
 type PrivateKind = keyof typeof en.privacy.kinds;
@@ -424,6 +426,9 @@ function ImagePrivacy({
   const privateRows = item.info.rows.filter((row) => row.private);
   const kinds = KIND_ORDER.filter((kind) => privateRows.some((row) => kindOf(row) === kind)).slice(0, 3);
   const list = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
+  // A JPG, PNG or WebP name whose bytes could not be read is damaged, not an unsupported format.
+  const extension = extensionOf(item.file.name);
+  const damaged = !item.info.format && CLEANABLE.test(extension);
   return (
     <PrivacyCard
       privateCount={privateRows.length}
@@ -438,16 +443,18 @@ function ImagePrivacy({
       body={
         privateRows.length
           ? t('privacy.body', { list: list.format(kinds.map((kind) => t(`privacy.kinds.${kind}`))) })
-          : unreadable(item.info)
-            ? t('privacy.unreadableBody')
-            : t('privacy.noneBody')
+          : damaged
+            ? t('privacy.damagedBody', { format: extension })
+            : unreadable(item.info)
+              ? t('privacy.unreadableBody')
+              : t('privacy.noneBody')
       }
       cleaned={item.cleaned ? { mode: item.cleaned.mode, removed: item.cleaned.removed.size } : null}
       viewOnly={
-        item.info.format
+        item.info.format || damaged
           ? null
           : {
-              title: t('privacy.viewOnly', { format: extensionOf(item.file.name) || item.file.type }),
+              title: t('privacy.viewOnly', { format: extension || item.file.type }),
               body: t('privacy.viewOnlyBody'),
             }
       }

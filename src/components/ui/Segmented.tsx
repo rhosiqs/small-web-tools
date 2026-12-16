@@ -48,7 +48,7 @@ export function Segmented<T extends string>({
             aria-pressed={on}
             onClick={() => onChange(option.value)}
             className={cn(
-              'flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-3.5 text-[14px] whitespace-nowrap transition-colors',
+              'flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-3.5 text-[14px] whitespace-nowrap transition-colors max-sm:px-2 max-sm:text-[13px]',
               size === 'sm' ? 'h-8' : 'h-9',
               stretch && 'flex-1',
               on

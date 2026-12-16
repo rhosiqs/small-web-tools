@@ -6,6 +6,7 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { Textarea } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { registerStrings } from '@/i18n';
+import { useSettled } from '@/lib/useSettled';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 import { durationSeconds, textStats } from './stats';
@@ -22,7 +23,9 @@ export function WordsTool() {
   const [input, setInput] = useState('');
   const isSample = input === '';
   const [speed, setSpeed] = useState<keyof typeof SPEEDS>('average');
-  const stats = useMemo(() => textStats(isSample ? SAMPLE : input), [input, isSample]);
+  // Counting 1 MB of text takes about a second, so long texts count once typing pauses.
+  const counted = useSettled(input, input.length > 100_000 ? 300 : 0);
+  const stats = useMemo(() => textStats(isSample ? SAMPLE : counted), [counted, isSample]);
   const number = new Intl.NumberFormat(i18n.language);
   const duration = (seconds: number) =>
     seconds < 60 ? t('seconds', { count: seconds }) : t('minutes', { count: Math.round(seconds / 60) });

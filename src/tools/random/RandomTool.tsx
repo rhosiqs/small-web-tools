@@ -31,6 +31,9 @@ function useDark() {
   return dark;
 }
 
+/** Most slices the wheel draws; see the Wheel component. */
+const MAX_SLICES = 240;
+
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const SAMPLE = 'Amy\nBen\nChloe\nDiego\nElla\nFarah\nGeorge\nGrace';
@@ -151,14 +154,18 @@ function Wheel({
     );
   };
 
-  const segments = entries.map((label, i) => {
-    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2;
-    const a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
+  // Past MAX_SLICES the slices are thinner than a pixel, and thousands of animated paths freeze
+  // the page, so the wheel draws equal colour bands. The winner is still picked from all entries.
+  const slices = n > MAX_SLICES ? Array.from({ length: MAX_SLICES }, () => '') : entries;
+  const drawn = slices.length;
+  const segments = slices.map((label, i) => {
+    const a0 = (i / drawn) * 2 * Math.PI - Math.PI / 2;
+    const a1 = ((i + 1) / drawn) * 2 * Math.PI - Math.PI / 2;
     const mid = (a0 + a1) / 2;
     const r = 104;
     const big = a1 - a0 > Math.PI ? 1 : 0;
     const d =
-      n === 1
+      drawn === 1
         ? 'M0,-104A104,104 0 1 1 -0.01,-104Z'
         : `M0,0L${(r * Math.cos(a0)).toFixed(2)},${(r * Math.sin(a0)).toFixed(2)}A${r},${r} 0 ${big} 1 ${(r * Math.cos(a1)).toFixed(2)},${(r * Math.sin(a1)).toFixed(2)}Z`;
     const deg = ((mid * 180) / Math.PI + 360) % 360;

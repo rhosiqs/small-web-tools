@@ -86,6 +86,7 @@ const zh: Mirror<typeof en> = {
     noNeed: '強密碼不一定需要符號、數字或大寫字母。',
     pwned: '如果你在其他地方用過這個密碼，請更換。',
   },
+  keepOneSet: '至少要保留一種字元。',
 };
 
 export default zh;

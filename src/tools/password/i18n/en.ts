@@ -83,6 +83,7 @@ const en = {
     noNeed: 'Strong passwords do not need symbols, numbers or capitals.',
     pwned: 'If you use this password anywhere, change it.',
   },
+  keepOneSet: 'Keep at least one kind of character.',
 };
 
 export default en;

@@ -41,6 +41,9 @@ export function DnaTool() {
   if (parsed.ignored.length) {
     note = t('notes.ignored', { chars: parsed.ignored.join(' ') });
     noteClass = 'text-bad';
+  } else if (parsed.records > 1) {
+    note = t('notes.fastaMany', { count: parsed.records });
+    noteClass = 'text-warn';
   } else if (parsed.mixedTU) {
     note = t('notes.mixed');
     noteClass = 'text-warn';

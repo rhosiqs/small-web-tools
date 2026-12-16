@@ -12,7 +12,7 @@ import { Stats } from '@/components/ui/Stats';
 import { registerStrings } from '@/i18n';
 import { type TemporalApi, useTemporal } from '@/lib/temporal';
 import { useMode } from '@/lib/useMode';
-import { addToDate, clock, diffDates, diffTimes, UNITS, type Unit } from './dates';
+import { addToDate, clock, diffDates, diffTimes, MAX_AMOUNT, UNITS, type Unit } from './dates';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 
@@ -179,7 +179,7 @@ function BetweenTimes({ T }: { T: TemporalApi }) {
 
 function AddSubtract({ T }: { T: TemporalApi }) {
   const id = useId();
-  const { t } = useTranslation('date');
+  const { t, i18n } = useTranslation('date');
   const longDate = useLongDate();
   const today = T.Now.plainDateISO();
   const [start, setStart] = useState(() => today.toString());
@@ -253,7 +253,13 @@ function AddSubtract({ T }: { T: TemporalApi }) {
         />
       ) : (
         <p role="alert" className="m-0 text-[14px] text-bad">
-          {Number.isNaN(parsed) ? t('invalidAmount') : t('invalidDate')}
+          {Number.isNaN(parsed)
+            ? t('invalidAmount')
+            : Math.abs(parsed) > MAX_AMOUNT
+              ? t('amountTooBig', { max: MAX_AMOUNT.toLocaleString(i18n.language) })
+              : !start
+                ? t('invalidStart')
+                : t('outOfRange')}
         </p>
       )}
       {(unit === 'months' || unit === 'years') && <p className="m-0 text-[13px] text-mu">{t('monthEnd')}</p>}

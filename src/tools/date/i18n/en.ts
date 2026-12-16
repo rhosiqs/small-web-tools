@@ -44,6 +44,9 @@ const en = {
   daysAgo_one: '{{count, number}} day ago',
   daysAgo_other: '{{count, number}} days ago',
   invalidAmount: 'Enter a whole number.',
+  amountTooBig: 'Use an amount up to {{max}}.',
+  invalidStart: 'Enter a valid start date.',
+  outOfRange: 'The result falls outside the dates this tool can show.',
   monthEnd: 'Months and years stop at the last day of a shorter month (31 Jan + 1 month = 28 Feb).',
 };
 

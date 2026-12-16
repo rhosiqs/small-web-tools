@@ -7,6 +7,10 @@ describe('parseIsoDate', () => {
     expect(parseIsoDate(' 2026/1/5 ')).toBe('2026-01-05');
     expect(parseIsoDate('2024.02.29')).toBe('2024-02-29');
   });
+  it('keeps years before 100 instead of moving them to the 1900s', () => {
+    expect(parseIsoDate('0001-01-01')).toBe('0001-01-01');
+    expect(parseIsoDate('0099-12-31')).toBe('0099-12-31');
+  });
   it('rejects impossible or partial dates', () => {
     expect(parseIsoDate('2026-02-29')).toBeNull();
     expect(parseIsoDate('2026-13-01')).toBeNull();

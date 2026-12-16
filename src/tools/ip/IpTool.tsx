@@ -158,7 +158,7 @@ export function IpTool() {
             aria-invalid={!valid}
             spellCheck={false}
             autoComplete="off"
-            className="h-12 flex-1 font-mono text-[18px]"
+            className="h-12 flex-1 font-mono text-[18px] placeholder:font-sans placeholder:text-[15px]"
           />
           {consent.allowed && (
             <Button

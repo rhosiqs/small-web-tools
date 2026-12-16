@@ -40,3 +40,17 @@ describe('DNA/RNA', () => {
     expect(translate('ATGNNN')).toBe('MX');
   });
 });
+
+describe('FASTA input', () => {
+  it('skips the header so its letters never become bases', () => {
+    const parsed = parseSequence('>seq1 test sample\nATGAAA\nTTT');
+    expect(parsed.bases).toBe('ATGAAATTT');
+    expect(parsed.ignored).toEqual([]);
+    expect(parsed.records).toBe(1);
+  });
+  it('reads only the first of several records', () => {
+    const parsed = parseSequence('>a\nATG\n;comment\nCCC\n>b\nGGGG');
+    expect(parsed.bases).toBe('ATGCCC');
+    expect(parsed.records).toBe(2);
+  });
+});

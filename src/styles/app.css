@@ -266,3 +266,11 @@
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
 }
+
+/* Long texts (bulkClass in src/lib/bulk.ts) skip the variable CJK web font, which is slow to lay out. */
+.bulk-text {
+  font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+.bulk-text.font-mono {
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+}

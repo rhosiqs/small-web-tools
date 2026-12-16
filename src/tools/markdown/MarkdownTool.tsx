@@ -19,10 +19,12 @@ import { Icon } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/Segmented';
 import { useToast } from '@/components/ui/Toast';
 import { registerStrings } from '@/i18n';
+import { bulkClass } from '@/lib/bulk';
 import { copyText } from '@/lib/clipboard';
 import { cn } from '@/lib/cn';
 import { baseName, saveText } from '@/lib/download';
 import { useMode } from '@/lib/useMode';
+import { useSettled } from '@/lib/useSettled';
 import { useStored, useStoredText } from '@/lib/useStored';
 import { BLOCK_GROUPS, BLOCKS, type Block, insertBlock } from './blocks';
 import { CodeBlock, SaveCodeImage } from './CodeBlock';
@@ -33,6 +35,9 @@ import zh from './i18n/zh-TW';
 import { type AlertKind, renderMarkdown } from './pipeline';
 import { MD_SAMPLE, README_SAMPLE } from './samples';
 import './markdown.css';
+
+/** Characters above which the preview waits for a pause in typing. */
+const LONG_DOCUMENT = 20_000;
 
 registerStrings('markdown', en, zh);
 
@@ -89,7 +94,9 @@ export function MarkdownTool() {
   // An empty editor previews a greyed example, which is also the editor's placeholder.
   const sample = textMode === 'gh' ? README_SAMPLE : MD_SAMPLE;
   const isSample = source.trim() === '';
-  const deferred = useDeferredValue(isSample ? sample : source);
+  // Long documents re-render once typing pauses; parsing 50,000 characters takes about 300 ms.
+  const settled = useSettled(isSample ? sample : source, source.length > LONG_DOCUMENT ? 350 : 0);
+  const deferred = useDeferredValue(settled);
   const rendered = useMemo(() => renderMarkdown(deferred, { loadImages }), [deferred, loadImages]);
 
   const preview = useMemo(
@@ -310,7 +317,10 @@ export function MarkdownTool() {
                 placeholder={sample}
                 onChange={(event) => setSource(event.target.value)}
                 spellCheck={false}
-                className="min-h-0 flex-1 resize-none border-0 bg-sf px-4 py-3 font-mono text-[14px] leading-[1.65] text-tx outline-none"
+                className={cn(
+                  'min-h-0 flex-1 resize-none border-0 bg-sf px-4 py-3 font-mono text-[14px] leading-[1.65] text-tx outline-none',
+                  bulkClass(source),
+                )}
               />
             </Card>
 
@@ -354,6 +364,7 @@ export function MarkdownTool() {
                   className={cn(
                     'md-body min-h-0 flex-1 overflow-auto bg-sf px-6 pt-4 pb-6',
                     isSample && 'md-sample',
+                    bulkClass(deferred),
                   )}
                 >
                   {deferred.trim() ? preview : <p className="text-mu">{t('empty')}</p>}
