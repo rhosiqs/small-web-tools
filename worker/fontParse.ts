@@ -127,23 +127,47 @@ export function parseCss(css: string, baseUrl: string): ParsedCss {
   return { faces, imports, usage };
 }
 
-/** Stylesheet links and inline <style> blocks from a page's HTML. */
+/** Colour-theme, print and RTL variants rarely declare fonts; they are read last. */
+const VARIANT_SHEET =
+  /(?:^|[/_.-])(?:light|dark|dimmed|high[_-]?contrast|colou?rblind|tritanopia|protanopia|deuteranopia|print|rtl)(?=[_.-])/i;
+
+/** Stylesheet links, font preloads and inline <style> blocks from a page's HTML. */
 export function parseHtml(
   html: string,
   baseUrl: string,
-): { stylesheets: string[]; inline: string[]; base: string } {
+): { stylesheets: string[]; preloads: string[]; inline: string[]; base: string } {
   const baseHref = /<base\s[^>]*href\s*=\s*(['"])([^'"]+)\1/i.exec(html)?.[2];
   const base = (baseHref && resolve(baseUrl, baseHref)) || baseUrl;
-  const stylesheets: string[] = [];
+  const main: string[] = [];
+  const variants: string[] = [];
+  const preloads: string[] = [];
   for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
     const tag = match[0];
-    if (!/\brel\s*=\s*(['"]?)[^'">]*\bstylesheet\b/i.test(tag)) continue;
     const href = /\bhref\s*=\s*(['"])([^'"]+)\1/i.exec(tag)?.[2] ?? /\bhref\s*=\s*([^\s>]+)/i.exec(tag)?.[1];
     const url = href ? resolve(base, href.replace(/&amp;/g, '&')) : null;
-    if (url && !stylesheets.includes(url)) stylesheets.push(url);
+    if (!url) continue;
+    if (/\brel\s*=\s*(['"]?)[^'">]*\bpreload\b/i.test(tag) && /\bas\s*=\s*(['"]?)font\b/i.test(tag)) {
+      if (!preloads.includes(url)) preloads.push(url);
+      continue;
+    }
+    if (!/\brel\s*=\s*(['"]?)[^'">]*\bstylesheet\b/i.test(tag)) continue;
+    if (main.includes(url) || variants.includes(url)) continue;
+    const media = /\bmedia\s*=\s*(['"])([^'"]+)\1/i.exec(tag)?.[2] ?? '';
+    const variant =
+      /print|prefers-color-scheme|prefers-contrast/i.test(media) || VARIANT_SHEET.test(new URL(url).pathname);
+    (variant ? variants : main).push(url);
   }
   const inline = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]!);
-  return { stylesheets, inline, base };
+  return { stylesheets: [...main, ...variants], preloads, inline, base };
+}
+
+/** A family name from a preloaded font file when no stylesheet names it: Inter-Bold-3f9a2c.woff2 → Inter-Bold. */
+export function familyFromFile(url: string): string {
+  const file = decodeURIComponent(new URL(url).pathname.split('/').pop() ?? '');
+  return file
+    .replace(/\.(woff2?|ttf|otf|eot)$/i, '')
+    .replace(/[-_.](?=[a-z0-9]*\d)[a-z0-9]{6,}$/i, '')
+    .trim();
 }
 
 /** Merge faces into families, dropping duplicates, and attach roles and hosts. */

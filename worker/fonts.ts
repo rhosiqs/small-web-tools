@@ -1,12 +1,12 @@
 import type { FontsResponse } from '../src/shared/api';
-import { collectFamilies, type ParsedCss, parseCss, parseHtml } from './fontParse';
+import { collectFamilies, familyFromFile, formatOf, type ParsedCss, parseCss, parseHtml } from './fontParse';
 import { fail, json, readLimited } from './http';
 import { FetchBlocked, publicUrl, safeFetch } from './safeFetch';
 
 export const FONT_LIMITS = {
-  totalBytes: 2 * 1024 * 1024,
+  totalBytes: 4 * 1024 * 1024,
   pageBytes: 1024 * 1024,
-  stylesheets: 20,
+  stylesheets: 30,
   importDepth: 2,
 };
 
@@ -82,6 +82,14 @@ export async function handleFonts(request: Request, fetcher: typeof fetch = fetc
         for (const url of result.value.parsed.imports) queue.push({ url, depth: result.value.depth + 1 });
       }
     }
+  }
+
+  // Fonts the page preloads but no stylesheet we read declares (scan limits, or CSS added by script).
+  const declared = new Set(faces.map(({ face }) => face.url));
+  for (const url of html.preloads) {
+    if (declared.has(url) || !publicUrl(url)) continue;
+    const family = familyFromFile(url);
+    if (family) faces.push({ family, face: { weight: '400', style: 'normal', format: formatOf(url), url } });
   }
 
   const body: FontsResponse = {

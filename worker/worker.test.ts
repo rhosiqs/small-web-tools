@@ -1,7 +1,7 @@
 // @vitest-environment node
 /* biome-ignore-all lint/suspicious/noExplicitAny: test assertions read loose JSON */
 import { describe, expect, it } from 'vitest';
-import { collectFamilies, parseCss, parseHtml } from './fontParse';
+import { collectFamilies, familyFromFile, parseCss, parseHtml } from './fontParse';
 import { handleFonts } from './fonts';
 import { type Env, route } from './index';
 import { classify, handleIp } from './ip';
@@ -211,6 +211,40 @@ describe('font scanning', () => {
       'https://site.test/app/b.css',
     ]);
     expect(parsed.inline).toHaveLength(1);
+  });
+
+  it('reads theme and print variants last and keeps font preloads', () => {
+    const html = [
+      '<link rel="stylesheet" href="/assets/light-8a97.css">',
+      '<link rel="stylesheet" href="/assets/dark_high_contrast-a35c.css">',
+      '<link rel="stylesheet" href="/p.css" media="print">',
+      '<link rel="stylesheet" href="/assets/global-a1b6.css">',
+      '<link rel="preload" href="/assets/MonaSansVF-wdth-7a868ff47c93bd97.woff2" as="font" crossorigin>',
+    ].join('');
+    const parsed = parseHtml(html, 'https://site.test/');
+    expect(parsed.stylesheets).toEqual([
+      'https://site.test/assets/global-a1b6.css',
+      'https://site.test/assets/light-8a97.css',
+      'https://site.test/assets/dark_high_contrast-a35c.css',
+      'https://site.test/p.css',
+    ]);
+    expect(parsed.preloads).toEqual(['https://site.test/assets/MonaSansVF-wdth-7a868ff47c93bd97.woff2']);
+    expect(familyFromFile(parsed.preloads[0]!)).toBe('MonaSansVF-wdth');
+    expect(familyFromFile('https://x.test/Inter-Bold.woff2')).toBe('Inter-Bold');
+  });
+
+  it('lists a preloaded font that no stylesheet declares', async () => {
+    const response = await handleFonts(
+      new Request('https://x.test/api/fonts?url=site.test'),
+      async (input) =>
+        String(input) === 'https://site.test/'
+          ? new Response('<link rel="preload" as="font" href="/f/Brand-Regular-9f8e7d6c.woff2">', {
+              headers: { 'content-type': 'text/html' },
+            })
+          : new Response('', { status: 404 }),
+    );
+    const body = (await response.json()) as any;
+    expect(body.families[0]).toMatchObject({ family: 'Brand-Regular', hosts: ['site.test'] });
   });
 
   it('scans a page end to end', async () => {
