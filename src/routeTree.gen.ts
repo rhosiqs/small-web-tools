@@ -25,6 +25,7 @@ import { Route as PasswordRouteImport } from './routes/password'
 import { Route as PhredRouteImport } from './routes/phred'
 import { Route as QrRouteImport } from './routes/qr'
 import { Route as RandomRouteImport } from './routes/random'
+import { Route as ScanRouteImport } from './routes/scan'
 import { Route as SvgPngRouteImport } from './routes/svg-png'
 import { Route as TextRouteImport } from './routes/text'
 import { Route as WordsRouteImport } from './routes/words'
@@ -109,6 +110,11 @@ const RandomRoute = RandomRouteImport.update({
   path: '/random',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScanRoute = ScanRouteImport.update({
+  id: '/scan',
+  path: '/scan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SvgPngRoute = SvgPngRouteImport.update({
   id: '/svg-png',
   path: '/svg-png',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/phred': typeof PhredRoute
   '/qr': typeof QrRoute
   '/random': typeof RandomRoute
+  '/scan': typeof ScanRoute
   '/svg-png': typeof SvgPngRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
   '/phred': typeof PhredRoute
   '/qr': typeof QrRoute
   '/random': typeof RandomRoute
+  '/scan': typeof ScanRoute
   '/svg-png': typeof SvgPngRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
@@ -185,6 +193,7 @@ export interface FileRoutesById {
   '/phred': typeof PhredRoute
   '/qr': typeof QrRoute
   '/random': typeof RandomRoute
+  '/scan': typeof ScanRoute
   '/svg-png': typeof SvgPngRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/phred'
     | '/qr'
     | '/random'
+    | '/scan'
     | '/svg-png'
     | '/text'
     | '/words'
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/phred'
     | '/qr'
     | '/random'
+    | '/scan'
     | '/svg-png'
     | '/text'
     | '/words'
@@ -250,6 +261,7 @@ export interface FileRouteTypes {
     | '/phred'
     | '/qr'
     | '/random'
+    | '/scan'
     | '/svg-png'
     | '/text'
     | '/words'
@@ -272,6 +284,7 @@ export interface RootRouteChildren {
   PhredRoute: typeof PhredRoute
   QrRoute: typeof QrRoute
   RandomRoute: typeof RandomRoute
+  ScanRoute: typeof ScanRoute
   SvgPngRoute: typeof SvgPngRoute
   TextRoute: typeof TextRoute
   WordsRoute: typeof WordsRoute
@@ -391,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RandomRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scan': {
+      id: '/scan'
+      path: '/scan'
+      fullPath: '/scan'
+      preLoaderRoute: typeof ScanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/svg-png': {
       id: '/svg-png'
       path: '/svg-png'
@@ -432,6 +452,7 @@ const rootRouteChildren: RootRouteChildren = {
   PhredRoute: PhredRoute,
   QrRoute: QrRoute,
   RandomRoute: RandomRoute,
+  ScanRoute: ScanRoute,
   SvgPngRoute: SvgPngRoute,
   TextRoute: TextRoute,
   WordsRoute: WordsRoute,

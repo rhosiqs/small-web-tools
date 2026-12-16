@@ -15,6 +15,7 @@ import type password from '@/tools/password/i18n/en';
 import type phred from '@/tools/phred/i18n/en';
 import type qr from '@/tools/qr/i18n/en';
 import type random from '@/tools/random/i18n/en';
+import type scan from '@/tools/scan/i18n/en';
 import type svgPng from '@/tools/svg-png/i18n/en';
 import type text from '@/tools/text/i18n/en';
 import type words from '@/tools/words/i18n/en';
@@ -35,6 +36,7 @@ export type ToolNamespaces = {
   'phred': typeof phred;
   'qr': typeof qr;
   'random': typeof random;
+  'scan': typeof scan;
   'svg-png': typeof svgPng;
   'text': typeof text;
   'words': typeof words;

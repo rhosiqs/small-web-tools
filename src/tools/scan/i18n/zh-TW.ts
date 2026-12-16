@@ -1,0 +1,58 @@
+import type { Mirror } from '@/i18n/mirror';
+import type en from './en';
+
+const zh: Mirror<typeof en> = {
+  source: '來源',
+  modes: { camera: '相機', image: '圖片' },
+  camera: '相機',
+  defaultCamera: '後鏡頭',
+  torch: '手電筒',
+  start: '開啟相機',
+  stop: '關閉相機',
+  starting: '正在開啟相機…',
+  scanning: '掃描中 · QR Code、EAN、Code 128、Data Matrix…',
+  paused: '已掃到，暫停中',
+  resume: '再掃一次',
+  cameraErrors: {
+    denied: '相機權限被擋下了。請在瀏覽器的網站設定中允許，或改用「圖片」。',
+    missing: '這台裝置找不到相機，請改用「圖片」。',
+    busy: '其他 App 正在使用相機，關掉後再試一次。',
+    insecure: '相機只能在安全連線（https）下使用。',
+    other: '相機無法啟動。請再試一次，或改用「圖片」。',
+  },
+  keepScanning: '持續掃描',
+  beep: '掃到時發出提示音',
+  neverLeaves: '相機畫面不會離開這台裝置。',
+  dropHint: 'PNG、JPG、WebP、HEIC · 可一次多張 · 不會上傳',
+  reading: '正在讀取 {{name}}…',
+  noneFound: '{{name}} 裡找不到條碼。試試更清楚或更近的照片。',
+  unreadable: '{{name}} 無法以圖片開啟。',
+  results: '結果 · {{count}}',
+  exportCsv: '匯出 CSV',
+  clear: '清除',
+  emptyResults: '掃到的條碼會出現在這裡。',
+  kinds: {
+    link: '連結',
+    wifi: 'Wi-Fi',
+    email: '電子郵件',
+    phone: '電話',
+    sms: '簡訊',
+    contact: '聯絡人',
+    place: '地點',
+    product: '商品',
+    text: '文字',
+  },
+  wifi: { network: '網路', password: '密碼', security: '加密', open: '開放網路' },
+  fromFile: '來自 {{name}}',
+  actions: {
+    open: '開啟連結',
+    copy: '複製',
+    copyPassword: '複製密碼',
+    copyAll: '全部複製',
+    search: '上網搜尋',
+    email: '寫信',
+    call: '撥打',
+  },
+};
+
+export default zh;
