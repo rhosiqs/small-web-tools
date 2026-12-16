@@ -30,13 +30,13 @@ export function Banner({ tone, children, icon, action, onDismiss, className }: B
     <div
       role={tone === 'bad' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-2.5 rounded-[12px] px-3.5 py-3 text-[14px] leading-snug',
+        'flex flex-wrap items-start gap-2.5 rounded-[12px] px-3.5 py-3 text-[14px] leading-snug',
         TONES[tone],
         className,
       )}
     >
       <Icon name={icon ?? ICON[tone]} size={18} className="mt-px" />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-[min(100%,13rem)] flex-1 basis-0">{children}</div>
       {action}
       {onDismiss && (
         <button

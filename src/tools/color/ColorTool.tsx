@@ -4,19 +4,21 @@ import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
 import { IconButton } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
+import { ColourPicker } from '@/components/ui/ColourPicker';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Input } from '@/components/ui/Field';
+import { Icon } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/Segmented';
 import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { isStringArray } from '@/lib/storage';
 import { useStored } from '@/lib/useStored';
 import {
+  CHECKS,
   contrast,
   FORMATS,
   formatAll,
   fromHsv,
-  type Grade,
   type Hsv,
   hexOf,
   hsvOf,
@@ -24,6 +26,7 @@ import {
   STANDARD_SWATCHES,
   SWATCH_ROWS,
   scale,
+  shownRatio,
 } from './color';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
@@ -34,12 +37,6 @@ const DEFAULT = '#C2410C';
 const isString = (value: unknown): value is string => typeof value === 'string';
 type PickMode = 'swatches' | 'free';
 const isPickMode = (value: unknown): value is PickMode => value === 'swatches' || value === 'free';
-const GRADE_PILL: Record<Grade, string> = {
-  AAA: 'bg-ok-bg text-ok',
-  AA: 'bg-ok-bg text-ok',
-  'AA-large': 'bg-warn-bg text-warn',
-  fail: 'bg-bad-bg text-bad',
-};
 
 interface EyeDropperResult {
   sRGBHex: string;
@@ -55,6 +52,7 @@ export function ColorTool() {
   const [saved, setSaved] = useStored('color.last', DEFAULT, isString);
   const [recent, setRecent] = useStored<string[]>('color.recent', [], isStringArray);
   const [pickMode, setPickMode] = useStored<PickMode>('color.pickMode', 'swatches', isPickMode);
+  const [background, setBackground] = useStored('color.background', '#FFFFFF', isString);
   const [text, setText] = useState(saved);
   const [color, setColor] = useState<Rgb>(() => parseColor(saved) ?? parseColor(DEFAULT)!);
   const [hsv, setHsv] = useState<Hsv>(() => hsvOf(color));
@@ -220,41 +218,16 @@ export function ColorTool() {
               </div>
             ))}
           </dl>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {(
-              [
-                ['onWhite', '#FFFFFF'],
-                ['onBlack', '#000000'],
-              ] as const
-            ).map(([key, background]) => {
-              const result = contrast(color, background);
-              return (
-                <Card key={key} className="flex items-center gap-4 p-3 sm:p-3">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-14 w-[88px] shrink-0 items-center justify-center rounded-[10px] border border-bd font-head text-[20px] font-bold"
-                    style={{ background, color: hex }}
-                  >
-                    Aa
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13px] text-mu">{t(key)}</div>
-                    <div className="font-head text-[20px] font-bold tabular-nums">
-                      {t('ratio', { ratio: result.ratio.toFixed(2) })}
-                    </div>
-                  </div>
-                  <span
-                    className={cn(
-                      'rounded-full px-2 py-0.5 text-[12px] font-semibold',
-                      GRADE_PILL[result.grade],
-                    )}
-                  >
-                    {t(`grades.${result.grade}`)}
-                  </span>
-                </Card>
-              );
-            })}
-          </div>
+          <ContrastChecker
+            foreground={hex}
+            background={background}
+            onBackground={setBackground}
+            onSwap={() => {
+              const previous = hex;
+              applyHex(background);
+              setBackground(previous);
+            }}
+          />
           <Card className="sm:p-3.5">
             <CardHeader
               title={t('scale')}
@@ -377,4 +350,148 @@ function Swatches({ current, onPick }: { current: string; onPick: (hex: string) 
       </fieldset>
     </div>
   );
+}
+
+const QUICK_BACKGROUNDS = ['#FFFFFF', '#000000'] as const;
+
+function ContrastChecker({
+  foreground,
+  background,
+  onBackground,
+  onSwap,
+}: {
+  foreground: string;
+  background: string;
+  onBackground: (hex: string) => void;
+  onSwap: () => void;
+}) {
+  const { t } = useTranslation('color');
+  const bg = parseColor(background) ? background : '#FFFFFF';
+  const ratio = wcagRatio(foreground, bg);
+  const verdict = (need: number | null) =>
+    need === null ? (
+      <span className="text-mu">—</span>
+    ) : (
+      <span
+        className={cn(
+          'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold',
+          ratio >= need ? 'bg-ok-bg text-ok' : 'bg-bad-bg text-bad',
+        )}
+      >
+        <Icon name={ratio >= need ? 'check' : 'x'} size={13} />
+        {ratio >= need ? t('contrast.pass') : t('contrast.fail')}
+      </span>
+    );
+  return (
+    <Card className="sm:p-3.5">
+      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-2.5">
+        <h2 className="m-0 mr-auto basis-full font-head text-[16px] font-bold sm:basis-auto">
+          {t('contrast.title')}
+        </h2>
+        <span className="flex items-center gap-2">
+          <span className="text-[13px] text-mu">{t('contrast.text')}</span>
+          <span className="flex h-9 items-center gap-2 rounded-[8px] border border-bd bg-sf2 px-1.5 pr-2.5">
+            <span
+              className="size-6 shrink-0 rounded-[6px] border border-bd"
+              style={{ background: foreground }}
+            />
+            <span className="font-mono text-[13.5px] text-tx2">{foreground}</span>
+          </span>
+        </span>
+        <IconButton icon="swap" label={t('contrast.swap')} variant="ghost" size="sm" onClick={onSwap} />
+        <span className="flex items-center gap-2">
+          <span className="text-[13px] text-mu">{t('contrast.background')}</span>
+          <ColourPicker
+            value={bg}
+            onChange={onBackground}
+            label={t('contrast.background')}
+            trigger={
+              <span className="flex h-9 items-center gap-2 rounded-[8px] border border-bd2 bg-sf px-1.5 pr-2.5">
+                <span className="size-6 shrink-0 rounded-[6px] border border-bd" style={{ background: bg }} />
+                <span className="font-mono text-[13.5px] text-tx2">{bg.toUpperCase()}</span>
+              </span>
+            }
+          />
+          {QUICK_BACKGROUNDS.map((quick) => (
+            <button
+              key={quick}
+              type="button"
+              aria-label={t('contrast.useBackground', { hex: quick })}
+              aria-pressed={bg.toUpperCase() === quick}
+              title={quick}
+              onClick={() => onBackground(quick)}
+              className={cn(
+                'size-7 cursor-pointer rounded-full border border-bd2',
+                bg.toUpperCase() === quick && 'ring-2 ring-ac ring-offset-2 ring-offset-sf',
+              )}
+              style={{ background: quick }}
+            />
+          ))}
+        </span>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div
+          data-testid="contrast-sample"
+          className="flex min-h-[124px] flex-col justify-center gap-1.5 rounded-[10px] border border-bd px-4 py-3"
+          style={{ background: bg, color: foreground }}
+        >
+          <span className="font-head text-[24px] leading-tight font-bold">{t('contrast.sampleLarge')}</span>
+          <span className="text-[15px]">{t('contrast.sampleNormal')}</span>
+          <span className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-7 items-center rounded-[7px] border-2 px-2.5 text-[13px] font-semibold"
+              style={{ borderColor: foreground }}
+            >
+              {t('contrast.sampleButton')}
+            </span>
+            <span
+              aria-hidden="true"
+              className="size-5 rounded-[5px] border-2"
+              style={{ borderColor: foreground }}
+            />
+          </span>
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline gap-2">
+            <span className="font-head text-[28px] leading-none font-bold tabular-nums">
+              {t('ratio', { ratio: shownRatio(ratio) })}
+            </span>
+            <span className="text-[13px] text-mu">{t('contrast.ratio')}</span>
+          </div>
+          <table className="w-full border-collapse text-[14px]">
+            <thead>
+              <tr className="text-left text-[12px] text-mu">
+                <th className="py-1 font-medium">
+                  <span className="sr-only">{t('contrast.use')}</span>
+                </th>
+                <th className="py-1 font-medium">AA</th>
+                <th className="py-1 font-medium">AAA</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CHECKS.map((check) => (
+                <tr key={check.id} className="border-t border-bd">
+                  <th scope="row" className="py-1.5 pr-2 text-left font-medium">
+                    {t(`contrast.${check.id}`)}
+                    <span className="ml-1 text-[12px] font-normal text-mu tabular-nums">
+                      {check.aaa === null
+                        ? t('contrast.needOne', { aa: check.aa })
+                        : t('contrast.need', { aa: check.aa, aaa: check.aaa })}
+                    </span>
+                  </th>
+                  <td className="py-1.5">{verdict(check.aa)}</td>
+                  <td className="py-1.5">{verdict(check.aaa)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function wcagRatio(foreground: string, background: string) {
+  return contrast(parseColor(foreground)!, background).ratio;
 }

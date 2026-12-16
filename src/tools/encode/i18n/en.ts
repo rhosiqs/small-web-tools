@@ -17,6 +17,14 @@ const en = {
     spaced: 'Separate bytes with spaces',
   },
   styles: { escape: '\\u escapes', codepoint: 'U+ code points', hex: 'Hex', decimal: 'Decimal' },
+  cross: {
+    link: 'Changing a number’s base, like 255 → FF?',
+    open: 'Number Converter',
+    numberHint:
+      'Encoding treats “{{input}}” as text, one byte per digit. To get its value in hex, use Number Converter.',
+    hexNumberHint: 'This looks like one hex number, not bytes of text.',
+    numberAction: 'Convert it as a number',
+  },
   invalidTitle: 'This isn’t valid {{name}}.',
   errors: {
     'bad-chars': 'It contains characters that do not belong.',

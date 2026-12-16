@@ -21,6 +21,14 @@ const zh: Mirror<typeof en> = {
   results: '轉換結果',
   glance: '0–15 對照表',
   tapToUse: '點一下即可使用',
+  cross: {
+    link: '要把文字轉成 Hex 位元組（例如「Hi」→ 48 69）？',
+    open: '編碼解碼',
+    textHint: '這看起來是文字，不是數字。',
+    textAction: '把文字轉成 Hex 位元組',
+    bytesHint: '像這樣兩兩一組的，通常是某段文字的位元組。',
+    bytesAction: '解碼成文字',
+  },
   use: '使用 {{value}}',
 };
 

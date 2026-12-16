@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, formatAll, fromHsv, hexOf, hsvOf, parseColor, scale } from './color';
+import { contrast, formatAll, fromHsv, hexOf, hsvOf, parseColor, scale, shownRatio } from './color';
 
 describe('colour conversion', () => {
   it('parses many CSS syntaxes', () => {
@@ -37,5 +37,12 @@ describe('colour conversion', () => {
     const steps = scale(parseColor('#C2410C')!);
     expect(steps).toHaveLength(11);
     expect(steps[5]).toEqual({ hex: '#C2410C', self: true });
+  });
+  it('never rounds a failing ratio up to a pass', () => {
+    const ratio = contrast(parseColor('#777777')!, '#ffffff').ratio;
+    expect(ratio).toBeLessThan(4.5);
+    expect(shownRatio(ratio)).toBe('4.47');
+    expect(shownRatio(4.4999)).toBe('4.49');
+    expect(shownRatio(21)).toBe('21.00');
   });
 });

@@ -85,6 +85,19 @@ export function contrast(foreground: Rgb, background: string): { ratio: number; 
   return { ratio, grade };
 }
 
+/** WCAG 2.2 thresholds: 1.4.3 (AA) and 1.4.6 (AAA) for text, 1.4.11 (AA) for UI components. */
+export const CHECKS = [
+  { id: 'normal', aa: 4.5, aaa: 7 },
+  { id: 'large', aa: 3, aaa: 4.5 },
+  { id: 'ui', aa: 3, aaa: null },
+] as const;
+export type CheckId = (typeof CHECKS)[number]['id'];
+
+/** The ratio shown to people, truncated so 4.499 never reads as a passing 4.50. */
+export function shownRatio(ratio: number) {
+  return (Math.floor(ratio * 100) / 100).toFixed(2);
+}
+
 /** Tints and shades at fixed HSL lightness steps, with the colour itself in the middle. */
 export function scale(color: Rgb): { hex: string; self: boolean }[] {
   const hsl = toHsl(color);

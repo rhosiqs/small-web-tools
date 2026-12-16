@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
 import { Banner } from '@/components/ui/Banner';
@@ -9,6 +10,8 @@ import { Check, Textarea } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { clearHandoff, handOff, peekHandoff } from '@/lib/handoff';
+import { encodeInputLooksLikeNumber } from '@/lib/hexHints';
 import { useMode } from '@/lib/useMode';
 import { type Codec, type CodecOptions, convert, countText, DecodeError, type Direction } from './codec';
 import en from './i18n/en';
@@ -23,8 +26,14 @@ const SAMPLE = 'Hello, world! Small tools, big help.';
 export function EncodeTool() {
   const { t } = useTranslation(['encode', 'common']);
   const [codec, setCodec] = useMode<Codec>(CODECS, 'base64');
-  const [direction, setDirection] = useState<Direction>('encode');
-  const [input, setInput] = useState('');
+  const navigate = useNavigate();
+  // Input carried over from Number Converter when it was typed into the wrong tool.
+  const [handoff] = useState(() => peekHandoff('encode'));
+  useEffect(() => clearHandoff('encode'), []);
+  const [direction, setDirection] = useState<Direction>(() =>
+    handoff?.option === 'decode' ? 'decode' : 'encode',
+  );
+  const [input, setInput] = useState(handoff?.text ?? '');
   const [urlSafe, setUrlSafe] = useState(false);
   const [keepReserved, setKeepReserved] = useState(false);
   const [escapeAll, setEscapeAll] = useState(false);
@@ -67,6 +76,14 @@ export function EncodeTool() {
   const outCount = result.ok && !isSample ? countText(result.text) : null;
   const encoding = direction === 'encode';
   const reasonKey = (result.ok ? 'generic' : result.reason) as keyof typeof en.errors;
+
+  const numberHint = codec === 'hex' && encodeInputLooksLikeNumber(input, direction);
+  const toNumber = (carry: boolean) => {
+    const text = input.trim();
+    const base = direction === 'encode' ? 'dec' : 'hex';
+    handOff({ to: 'number', text: carry ? text : '', option: carry ? base : undefined });
+    void navigate({ to: '/number' } as never);
+  };
 
   const option = {
     base64: <Check label={t('options.urlSafe')} checked={urlSafe} onChange={setUrlSafe} />,
@@ -144,7 +161,37 @@ export function EncodeTool() {
             aria-invalid={!result.ok}
             className="min-h-64 flex-1 bg-bg font-mono text-[15px]"
           />
-          <p className="m-0 mt-2 text-[13px] text-mu">{t('count', inCount)}</p>
+          {numberHint && (
+            <Banner
+              tone="neutral"
+              icon="convert"
+              action={
+                <Button size="sm" variant="secondary" onClick={() => toNumber(true)}>
+                  {t('cross.numberAction')}
+                </Button>
+              }
+              className="mt-2 items-center py-2"
+            >
+              {direction === 'encode'
+                ? t('cross.numberHint', { input: input.trim() })
+                : t('cross.hexNumberHint')}
+            </Banner>
+          )}
+          <p className="m-0 mt-2 flex flex-wrap items-center justify-between gap-x-3 text-[13px] text-mu">
+            <span>{t('count', inCount)}</span>
+            {codec === 'hex' && (
+              <span className="flex flex-wrap items-center gap-x-1.5">
+                {t('cross.link')}
+                <button
+                  type="button"
+                  onClick={() => toNumber(encodeInputLooksLikeNumber(input, direction))}
+                  className="cursor-pointer font-medium text-ac underline-offset-2 hover:underline"
+                >
+                  {t('cross.open')} →
+                </button>
+              </span>
+            )}
+          </p>
         </Card>
         <div className="flex justify-center">
           <IconButton

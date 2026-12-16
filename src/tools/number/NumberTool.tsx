@@ -1,12 +1,17 @@
-import { useRef, useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
+import { Banner } from '@/components/ui/Banner';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Field, Input } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { clearHandoff, handOff, peekHandoff } from '@/lib/handoff';
+import { numberInputLooksLikeBytes, numberInputLooksLikeText } from '@/lib/hexHints';
 import { useMode } from '@/lib/useMode';
 import { BASES, type Base, formatNumber, parseNumber, plainNumber } from './bases';
 import en from './i18n/en';
@@ -22,8 +27,14 @@ export function NumberTool() {
   const { t, i18n } = useTranslation('number');
   // ?from=roman comes from the old Roman Numeral Converter links.
   const [from] = useMode(FROM, 'dec', 'from');
-  const [base, setBase] = useState<Base>(from);
-  const [input, setInput] = useState('');
+  const navigate = useNavigate();
+  // Input carried over from Encode / Decode when it was typed into the wrong tool.
+  const [handoff] = useState(() => peekHandoff('number'));
+  useEffect(() => clearHandoff('number'), []);
+  const [base, setBase] = useState<Base>(() =>
+    BASES.includes(handoff?.option as Base) ? (handoff?.option as Base) : from,
+  );
+  const [input, setInput] = useState(handoff?.text ?? '');
   const lastValid = useRef<bigint>(SAMPLE);
   // Empty input works on a greyed example, shown as the placeholder.
   const sample = plainNumber(base, SAMPLE);
@@ -39,6 +50,16 @@ export function NumberTool() {
   const shown = value ?? lastValid.current;
   const invalid = value === null && input.trim() !== '';
   const name = t(`names.${base}`);
+
+  const toEncode = (direction: 'encode' | 'decode') => {
+    handOff({ to: 'encode', text: input, option: direction });
+    void navigate({ to: '/encode', search: { mode: 'hex' } } as never);
+  };
+  const hint = numberInputLooksLikeText(input, base, invalid)
+    ? { text: t('cross.textHint'), action: t('cross.textAction'), direction: 'encode' as const }
+    : numberInputLooksLikeBytes(input, base)
+      ? { text: t('cross.bytesHint'), action: t('cross.bytesAction'), direction: 'decode' as const }
+      : null;
 
   const pickBase = (next: Base) => {
     const plain = value !== null && !isSample ? plainNumber(next, value) : '';
@@ -83,6 +104,20 @@ export function NumberTool() {
             />
           )}
         </Field>
+        {hint && (
+          <Banner
+            tone="neutral"
+            icon="convert"
+            action={
+              <Button size="sm" variant="secondary" onClick={() => toEncode(hint.direction)}>
+                {hint.action}
+              </Button>
+            }
+            className="items-center py-2"
+          >
+            {hint.text}
+          </Banner>
+        )}
         <dl
           aria-label={t('results')}
           aria-live="polite"
@@ -118,6 +153,16 @@ export function NumberTool() {
             );
           })}
         </dl>
+        <p className="m-0 flex flex-wrap items-center gap-x-1.5 text-[13px] text-mu">
+          {t('cross.link')}
+          <button
+            type="button"
+            onClick={() => toEncode('encode')}
+            className="cursor-pointer font-medium text-ac underline-offset-2 hover:underline"
+          >
+            {t('cross.open')} →
+          </button>
+        </p>
       </Card>
       <Card className="p-0 sm:p-0">
         <div className="flex items-center justify-between px-4 pt-4 pb-2">

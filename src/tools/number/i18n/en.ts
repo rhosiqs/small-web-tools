@@ -18,6 +18,14 @@ const en = {
   results: 'Converted values',
   glance: '0–15 at a glance',
   tapToUse: 'Tap to use',
+  cross: {
+    link: 'Turning text into hex bytes, like “Hi” → 48 69?',
+    open: 'Encode / Decode',
+    textHint: 'This looks like text, not a number.',
+    textAction: 'Turn the text into hex bytes',
+    bytesHint: 'Pairs like these are usually the bytes of some text.',
+    bytesAction: 'Decode them as text',
+  },
   use: 'Use {{value}}',
 };
 

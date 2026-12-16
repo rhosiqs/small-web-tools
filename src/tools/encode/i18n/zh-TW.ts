@@ -20,6 +20,14 @@ const zh: Mirror<typeof en> = {
     spaced: '位元組之間加空格',
   },
   styles: { escape: '\\u 轉義', codepoint: 'U+ 碼位', hex: '十六進位', decimal: '十進位' },
+  cross: {
+    link: '要換算數字的進位（例如 255 → FF）？',
+    open: '數字轉換',
+    numberHint:
+      '編碼會把「{{input}}」當成文字，每個數字各變成一個位元組。要算出它的 Hex 數值，請用數字轉換。',
+    hexNumberHint: '這看起來是一個 Hex 數字，不是文字的位元組。',
+    numberAction: '當成數字換算',
+  },
   invalidTitle: '這不是有效的 {{name}}。',
   errors: {
     'bad-chars': '含有不屬於這種格式的字元。',

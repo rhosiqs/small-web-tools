@@ -220,3 +220,61 @@ test('the colour picker stays inside a phone screen', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('Color Converter checks contrast against any background, with swap', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/color');
+  await page.getByRole('textbox', { name: 'Colour', exact: true }).fill('#777777');
+  const row = (name: string) => page.getByRole('row', { name: new RegExp(`^${name}`) });
+  await expect(page.getByText('4.47 : 1')).toBeVisible();
+  await expect(row('Normal text').getByText('Fail')).toHaveCount(2);
+  await expect(row('Large text').getByText('Pass')).toHaveCount(1);
+  await expect(row('Icons and borders').getByText('Pass')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Use #000000 as the background' }).click();
+  await expect(page.getByText('4.68 : 1')).toBeVisible();
+  await expect(row('Normal text').getByText('Pass')).toHaveCount(1);
+
+  await page.getByRole('button', { name: /^Background #/ }).click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Hex colour' }).fill('#FFFFFF');
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('4.47 : 1')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Swap' }).click();
+  await expect(page.getByRole('textbox', { name: 'Colour', exact: true })).toHaveValue('#FFFFFF');
+  await expect(page.getByRole('button', { name: /^Background #/ })).toContainText('#777777');
+  await expect(page.getByText('4.47 : 1')).toBeVisible();
+  expectClean();
+});
+
+test('hex typed into the wrong tool gets a one-click hint to the right one', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/number');
+  const number = page.getByRole('textbox', { name: 'Number' });
+  await number.fill('Hi');
+  await page.getByRole('button', { name: 'Turn the text into hex bytes' }).click();
+  await expect(page).toHaveURL(/\/encode\?mode=hex/);
+  await expect(page.getByLabel('Plain text')).toHaveValue('Hi');
+  await expect(page.locator('output')).toHaveText('48 69');
+
+  await page.getByLabel('Plain text').fill('255');
+  await expect(page.getByText('Encoding treats “255” as text')).toBeVisible();
+  await page.getByRole('button', { name: 'Convert it as a number' }).click();
+  await expect(page).toHaveURL(/\/number$/);
+  await expect(number).toHaveValue('255');
+  await expect(page.getByText('FF', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'HEX', exact: true }).click();
+  await number.fill('48 65 6C 6C 6F');
+  await page.getByRole('button', { name: 'Decode them as text' }).click();
+  await expect(page.locator('output')).toHaveText('Hello');
+
+  // The plain links work both ways and carry nothing unexpected.
+  await page.getByRole('button', { name: 'Number Converter →' }).click();
+  await expect(page).toHaveURL(/\/number$/);
+  await page.getByRole('button', { name: 'Encode / Decode →' }).click();
+  await expect(page).toHaveURL(/\/encode\?mode=hex/);
+  expectClean();
+});

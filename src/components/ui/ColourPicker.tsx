@@ -135,7 +135,8 @@ export function ColourPicker({
         ref={button}
         type="button"
         disabled={disabled}
-        aria-label={label}
+        // The name carries the value, so a trigger that shows the hex still matches its name.
+        aria-label={`${label} ${value.toUpperCase()}`}
         title={label}
         aria-expanded={open}
         aria-controls={open ? dialogId : undefined}
