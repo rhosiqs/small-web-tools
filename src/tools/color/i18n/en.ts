@@ -1,0 +1,30 @@
+const en = {
+  picker: 'Saturation and brightness',
+  pickerValue: 'Saturation {{s}}%, brightness {{v}}%',
+  hue: 'Hue',
+  input: 'Colour',
+  hint: 'Type HEX, rgb(…), hsl(…), oklch(…) or a colour name. Every format updates at once.',
+  invalid: 'Not a colour we recognise. Try #C2410C or rgb(194 65 12).',
+  eyedropper: 'Pick a colour from the screen',
+  recent: 'Recent',
+  formats: 'Formats',
+  notes: {
+    hex: 'Web, design tools',
+    rgb: 'CSS, screens',
+    hsl: 'CSS, easy to tweak',
+    hsb: 'Photoshop, Figma',
+    cmyk: 'Print (approximate)',
+    oklch: 'Modern CSS',
+    lab: 'Colour science',
+  },
+  copyFormat: 'Copy {{format}}',
+  onWhite: 'On white · text contrast',
+  onBlack: 'On black · text contrast',
+  ratio: '{{ratio}} : 1',
+  grades: { AAA: 'AAA', AA: 'AA', 'AA-large': 'AA large only', fail: 'Fails' },
+  scale: 'Tints and shades',
+  tapToUse: 'Tap to use',
+  useColour: 'Use {{hex}}',
+};
+
+export default en;

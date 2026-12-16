@@ -16,7 +16,9 @@ describe('amino acid data', () => {
   });
 
   it('rejects stored custom groups with unknown amino acids', () => {
-    expect(isCustomGroupList([{ id: 'a', name: 'Aromatic', color: 'violet', aminos: ['Phe', 'Trp'] }])).toBe(true);
+    expect(isCustomGroupList([{ id: 'a', name: 'Aromatic', color: 'violet', aminos: ['Phe', 'Trp'] }])).toBe(
+      true,
+    );
     expect(isCustomGroupList([{ id: 'a', name: 'X', color: 'violet', aminos: ['Xyz'] }])).toBe(false);
     expect(isCustomGroupList('nope')).toBe(false);
   });

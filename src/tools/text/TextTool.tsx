@@ -122,10 +122,12 @@ export function TextTool() {
           </output>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <label
+              htmlFor="text-keep"
               className={cn('flex items-center gap-2 text-[13px] text-tx2', !keepApplies && 'invisible')}
             >
               {t('keep')}
               <Input
+                id="text-keep"
                 value={keep}
                 onChange={(event) => setKeep(event.target.value)}
                 placeholder={t('keepPlaceholder')}
