@@ -16,6 +16,7 @@ import { Route as CurrencyRouteImport } from './routes/currency'
 import { Route as DateRouteImport } from './routes/date'
 import { Route as DnaRouteImport } from './routes/dna'
 import { Route as EncodeRouteImport } from './routes/encode'
+import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as IpRouteImport } from './routes/ip'
 import { Route as NumberRouteImport } from './routes/number'
 import { Route as PasswordRouteImport } from './routes/password'
@@ -57,6 +58,11 @@ const DnaRoute = DnaRouteImport.update({
 const EncodeRoute = EncodeRouteImport.update({
   id: '/encode',
   path: '/encode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FontsRoute = FontsRouteImport.update({
+  id: '/fonts',
+  path: '/fonts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IpRoute = IpRouteImport.update({
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/date': typeof DateRoute
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
+  '/fonts': typeof FontsRoute
   '/ip': typeof IpRoute
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/date': typeof DateRoute
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
+  '/fonts': typeof FontsRoute
   '/ip': typeof IpRoute
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/date': typeof DateRoute
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
+  '/fonts': typeof FontsRoute
   '/ip': typeof IpRoute
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/date'
     | '/dna'
     | '/encode'
+    | '/fonts'
     | '/ip'
     | '/number'
     | '/password'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/date'
     | '/dna'
     | '/encode'
+    | '/fonts'
     | '/ip'
     | '/number'
     | '/password'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/date'
     | '/dna'
     | '/encode'
+    | '/fonts'
     | '/ip'
     | '/number'
     | '/password'
@@ -203,6 +215,7 @@ export interface RootRouteChildren {
   DateRoute: typeof DateRoute
   DnaRoute: typeof DnaRoute
   EncodeRoute: typeof EncodeRoute
+  FontsRoute: typeof FontsRoute
   IpRoute: typeof IpRoute
   NumberRoute: typeof NumberRoute
   PasswordRoute: typeof PasswordRoute
@@ -261,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/encode'
       fullPath: '/encode'
       preLoaderRoute: typeof EncodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fonts': {
+      id: '/fonts'
+      path: '/fonts'
+      fullPath: '/fonts'
+      preLoaderRoute: typeof FontsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ip': {
@@ -323,6 +343,7 @@ const rootRouteChildren: RootRouteChildren = {
   DateRoute: DateRoute,
   DnaRoute: DnaRoute,
   EncodeRoute: EncodeRoute,
+  FontsRoute: FontsRoute,
   IpRoute: IpRoute,
   NumberRoute: NumberRoute,
   PasswordRoute: PasswordRoute,
