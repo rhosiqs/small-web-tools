@@ -18,6 +18,7 @@ import { Route as DnaRouteImport } from './routes/dna'
 import { Route as EncodeRouteImport } from './routes/encode'
 import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as IpRouteImport } from './routes/ip'
+import { Route as MermaidRouteImport } from './routes/mermaid'
 import { Route as NumberRouteImport } from './routes/number'
 import { Route as PasswordRouteImport } from './routes/password'
 import { Route as PhredRouteImport } from './routes/phred'
@@ -71,6 +72,11 @@ const IpRoute = IpRouteImport.update({
   path: '/ip',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MermaidRoute = MermaidRouteImport.update({
+  id: '/mermaid',
+  path: '/mermaid',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NumberRoute = NumberRouteImport.update({
   id: '/number',
   path: '/number',
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/encode': typeof EncodeRoute
   '/fonts': typeof FontsRoute
   '/ip': typeof IpRoute
+  '/mermaid': typeof MermaidRoute
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/encode': typeof EncodeRoute
   '/fonts': typeof FontsRoute
   '/ip': typeof IpRoute
+  '/mermaid': typeof MermaidRoute
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/encode': typeof EncodeRoute
   '/fonts': typeof FontsRoute
   '/ip': typeof IpRoute
+  '/mermaid': typeof MermaidRoute
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/encode'
     | '/fonts'
     | '/ip'
+    | '/mermaid'
     | '/number'
     | '/password'
     | '/phred'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/encode'
     | '/fonts'
     | '/ip'
+    | '/mermaid'
     | '/number'
     | '/password'
     | '/phred'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/encode'
     | '/fonts'
     | '/ip'
+    | '/mermaid'
     | '/number'
     | '/password'
     | '/phred'
@@ -229,6 +241,7 @@ export interface RootRouteChildren {
   EncodeRoute: typeof EncodeRoute
   FontsRoute: typeof FontsRoute
   IpRoute: typeof IpRoute
+  MermaidRoute: typeof MermaidRoute
   NumberRoute: typeof NumberRoute
   PasswordRoute: typeof PasswordRoute
   PhredRoute: typeof PhredRoute
@@ -303,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mermaid': {
+      id: '/mermaid'
+      path: '/mermaid'
+      fullPath: '/mermaid'
+      preLoaderRoute: typeof MermaidRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/number': {
       id: '/number'
       path: '/number'
@@ -365,6 +385,7 @@ const rootRouteChildren: RootRouteChildren = {
   EncodeRoute: EncodeRoute,
   FontsRoute: FontsRoute,
   IpRoute: IpRoute,
+  MermaidRoute: MermaidRoute,
   NumberRoute: NumberRoute,
   PasswordRoute: PasswordRoute,
   PhredRoute: PhredRoute,
