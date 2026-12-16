@@ -9,8 +9,8 @@ const zh: Mirror<typeof en> = {
     localNote: '工具都在你的裝置上執行。你開啟或輸入的內容都不會上傳，只有下表中會先詢問的步驟例外。',
     none: '沒有帳號、廣告、分析或 Cookie',
     noneNote: '不追蹤也不統計造訪，不出售也不分享任何資料。',
-    server: '三個工具可以使用我們的伺服器',
-    serverNote: '必須由你逐一允許。伺服器不保留收到的任何內容。',
+    server: '三個工具會使用我們的伺服器與第三方',
+    serverNote: '必須由你逐一允許。伺服器會把請求轉給下表的第三方，不保留收到的任何內容。',
   },
   flows: {
     title: '資料何時會離開你的瀏覽器',
@@ -47,7 +47,7 @@ const zh: Mirror<typeof en> = {
       fonts: {
         feature: '字型擷取',
         sent: '你輸入的網址。',
-        to: '我們的伺服器，它讀取該網頁公開的 HTML 和 CSS。對方網站看到的是我們的伺服器，不是你。伺服器從不下載字型檔。',
+        to: '我們的伺服器，它向該第三方網站讀取公開的 HTML 和 CSS。對方網站看到的是我們的伺服器，不是你。伺服器從不下載字型檔。',
         without: '不讀取任何內容。',
       },
       fontPreview: {
@@ -72,7 +72,7 @@ const zh: Mirror<typeof en> = {
   },
   links: {
     title: '你自行開啟的連結',
-    body: '部分結果會連到其他網站：照片和 IP 位置連到 OpenStreetMap，相似字型連到 Google Fonts，掃描到的文字可用 DuckDuckGo 搜尋，原始碼在 GitHub。只有在你開啟連結時，這些網站才會知道你的造訪。',
+    body: '部分結果會連到其他網站：照片和 IP 位置連到 OpenStreetMap，相似字型連到 Google Fonts，掃描到的文字可用 DuckDuckGo 搜尋，原始碼在 GitHub，頁尾也有維護者的個人網站。只有在你開啟連結時，這些網站才會知道你的造訪。',
   },
   storage: {
     title: '儲存在這個瀏覽器的資料',

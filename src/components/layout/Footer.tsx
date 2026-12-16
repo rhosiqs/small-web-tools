@@ -1,22 +1,55 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { REPO_URL } from '@/lib/site';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { AUTHOR_URL, CONTACT_EMAIL, REPO_URL } from '@/lib/site';
 
+const textLink = 'text-tx2 underline-offset-2 hover:text-ac hover:underline';
+const iconLink =
+  'inline-flex size-8 items-center justify-center rounded-[8px] text-tx2 hover:bg-sf2 hover:text-ac';
+
+const EXTERNAL: { icon: IconName; href: string; label: 'email' | 'website' | 'github' }[] = [
+  { icon: 'mail', href: `mailto:${CONTACT_EMAIL}`, label: 'email' },
+  { icon: 'globe', href: AUTHOR_URL, label: 'website' },
+  { icon: 'github', href: REPO_URL, label: 'github' },
+];
+
+/** One line: name, tagline, copyright and version on the left; documents and project links on the right. */
 export function Footer() {
   const { t } = useTranslation();
   return (
     <footer className="mx-auto w-full max-w-[1280px] px-4 sm:px-8">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-bd py-6 text-[14px] text-mu">
-        <Link to="/privacy" className="text-tx2 underline-offset-2 hover:underline">
-          {t('footer.privacy')}
-        </Link>
-        <Link to="/terms" className="text-tx2 underline-offset-2 hover:underline">
-          {t('footer.terms')}
-        </Link>
-        <a href={REPO_URL} className="text-tx2 underline-offset-2 hover:underline" rel="noopener">
-          {t('footer.github')}
-        </a>
-        <span className="ml-auto font-mono text-[13px]">{__APP_VERSION__}</span>
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-bd py-3 text-[13.5px] text-mu max-md:flex-col max-md:items-start">
+        <p className="m-0">
+          <span className="font-head font-bold text-tx">{t('app.name')}</span>
+          {' · '}
+          {t('footer.tagline')} {t('footer.copyright', { year: new Date().getFullYear() })}
+          {' · '}
+          <span className="font-mono text-[12.5px]">{__APP_VERSION__}</span>
+        </p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <nav aria-label={t('footer.documents')} className="flex items-center gap-4">
+            <Link to="/privacy" className={textLink}>
+              {t('footer.privacy')}
+            </Link>
+            <Link to="/terms" className={textLink}>
+              {t('footer.terms')}
+            </Link>
+          </nav>
+          <nav aria-label={t('footer.links')} className="flex items-center gap-1">
+            {EXTERNAL.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className={iconLink}
+                aria-label={t(`footer.${link.label}`)}
+                title={t(`footer.${link.label}`)}
+                rel={link.href.startsWith('http') ? 'noopener' : undefined}
+              >
+                <Icon name={link.icon} size={18} />
+              </a>
+            ))}
+          </nav>
+        </div>
       </div>
     </footer>
   );

@@ -10,11 +10,7 @@ const zh: Mirror<typeof en> = {
   kind: '類型',
   kinds: { chars: '字元', words: '單字', pin: 'PIN 碼' },
   length: '長度',
-  lengthValue: {
-    chars: '長度 · {{count}}',
-    words: '長度 · {{count}} 個單字',
-    pin: '長度 · {{count}} 位數',
-  },
+  lengthUnit: { chars: '個字元', words: '個詞', pin: '位數' },
   sets: { upper: 'A–Z', lower: 'a–z', digits: '0–9', symbols: '!@#$%' },
   avoidLookAlikes: '避開易混淆字元（0 O l 1）',
   separator: '分隔符號',

@@ -6,6 +6,11 @@ const en = {
   hint: 'Type HEX, rgb(…), hsl(…), oklch(…) or a colour name. Every format updates at once.',
   invalid: 'Not a colour we recognise. Try #C2410C or rgb(194 65 12).',
   eyedropper: 'Pick a colour from the screen',
+  pickMode: 'How to pick',
+  swatches: 'Swatches',
+  free: 'Any colour',
+  standard: 'Standard colours',
+  clearRecent: 'Clear',
   recent: 'Recent',
   formats: 'Formats',
   notes: {

@@ -13,9 +13,9 @@ export const CHAR_SET_IDS = Object.keys(CHAR_SETS) as CharSet[];
 
 export type Kind = 'chars' | 'words' | 'pin';
 export const LENGTH_LIMITS: Record<Kind, { min: number; max: number; initial: number }> = {
-  chars: { min: 8, max: 64, initial: 20 },
-  words: { min: 3, max: 10, initial: 5 },
-  pin: { min: 4, max: 12, initial: 6 },
+  chars: { min: 8, max: 128, initial: 20 },
+  words: { min: 3, max: 20, initial: 5 },
+  pin: { min: 4, max: 20, initial: 6 },
 };
 
 export interface Settings {

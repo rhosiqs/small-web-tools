@@ -1,4 +1,13 @@
-import { clampRgb, converter, formatHex, formatHex8, parse, type Rgb, wcagContrast } from 'culori';
+import {
+  clampChroma,
+  clampRgb,
+  converter,
+  formatHex,
+  formatHex8,
+  parse,
+  type Rgb,
+  wcagContrast,
+} from 'culori';
 
 const toRgb = converter('rgb');
 const toHsl = converter('hsl');
@@ -86,3 +95,33 @@ export function scale(color: Rgb): { hex: string; self: boolean }[] {
       : { hex: hexOf(clampRgb(toRgb({ mode: 'hsl', h: hsl.h ?? 0, s: hsl.s, l }))), self: false },
   );
 }
+
+/** Neutral column of the swatch grid, white to black. */
+const NEUTRALS = ['#FFFFFF', '#D9D9D9', '#A6A6A6', '#737373', '#404040', '#000000'];
+/** OKLCH hues of the other nine columns: red, orange, amber, green, teal, cyan, blue, violet, pink. */
+const SWATCH_HUES = [25, 55, 85, 140, 180, 220, 262, 300, 350];
+/** Rows from light to dark, so every column reads as tints and shades of one colour. */
+const SWATCH_LIGHTNESS = [0.95, 0.86, 0.75, 0.63, 0.5, 0.37];
+
+/**
+ * Fixed swatches like an office suite's colour menu: 6 rows × 10 columns, each column one hue
+ * from light to dark (the first is greys), each colour as vivid as sRGB allows at that lightness.
+ */
+export const SWATCH_ROWS: string[][] = SWATCH_LIGHTNESS.map((l, row) => [
+  NEUTRALS[row]!,
+  ...SWATCH_HUES.map((h) => hexOf(clampRgb(toRgb(clampChroma({ mode: 'oklch', l, c: 0.25, h }, 'oklch'))))),
+]);
+
+/** Ten strong standard colours, one click each. */
+export const STANDARD_SWATCHES = [
+  '#C00000',
+  '#FF0000',
+  '#FFC000',
+  '#FFFF00',
+  '#92D050',
+  '#00B050',
+  '#00B0F0',
+  '#0070C0',
+  '#002060',
+  '#7030A0',
+];

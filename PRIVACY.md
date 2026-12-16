@@ -12,7 +12,7 @@ Updated December 16, 2026. The page on the site, `/privacy`, shows the same text
 
 - **Your files and text stay in your browser.** Tools work on your device. Nothing you open or type is uploaded, except in the steps below that ask first.
 - **No accounts, ads, analytics or cookies.** Visits are not tracked or counted, and nothing is sold or shared.
-- **Three tools can use our server.** Only after you allow it, tool by tool. Our server keeps nothing it receives.
+- **Three tools use our server and third parties.** Only after you allow it, tool by tool. Our server passes requests on to the third parties below and keeps nothing it receives.
 
 ## When data leaves your browser
 
@@ -22,14 +22,14 @@ Updated December 16, 2026. The page on the site, `/privacy`, shows the same text
 | IP Lookup: an address you type | The IP address you entered. | Our server, which asks ipwho.is about it. | Only the address format is checked. |
 | IP Lookup: your own address | Nothing beyond the request itself. | Our server, which reads the approximate location Cloudflare attaches to every request. No other provider is asked. | Nothing is looked up. |
 | IP Lookup: map | The coordinates shown, and your IP address as with any web request. | OpenStreetMap, only after you press Show map here. | Coordinates stay as text. |
-| Font Extractor | The web address you entered. | Our server, which reads that page’s public HTML and CSS. The site sees our server, not you. Our server never downloads font files. | Nothing is read. |
+| Font Extractor | The web address you entered. | Our server, which fetches the public HTML and CSS from that third-party site. The site sees our server, not you. Our server never downloads font files. | Nothing is read. |
 | Font Extractor: previews | Requests for the fonts found, with your IP address. | The hosts that serve those fonts. Your browser loads them directly to draw the previews. | Previews use a fallback font when a host refuses. |
 | Markdown & HTML: outside images | Requests for each image, with your IP address. | The hosts of those images, only after you tick Load outside images. | Images stay as placeholders. |
 | Every visit | Standard request data: IP address, browser and the page address. | Cloudflare, which hosts the site and briefly counts requests per IP address to limit server tool use. We turn on no logs or analytics. | — |
 
 ## Links you choose to open
 
-Some results link to other sites: OpenStreetMap for photo and IP locations, Google Fonts for similar fonts, DuckDuckGo to search scanned text, and GitHub for the source code. Those sites only learn of you if you open the link.
+Some results link to other sites: OpenStreetMap for photo and IP locations, Google Fonts for similar fonts, DuckDuckGo to search scanned text, GitHub for the source code, and the maintainer’s website from the footer. Those sites only learn of you if you open the link.
 
 ## Saved in this browser
 

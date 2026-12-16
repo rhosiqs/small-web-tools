@@ -5,10 +5,10 @@ const en = {
   scanning: 'Scanning…',
   invalid: 'Enter a public website address, like example.com.',
   limits:
-    'Our server reads the page’s public HTML and CSS (up to 2 MB, 20 stylesheets). Font files are never downloaded by our server.',
+    'Our server fetches the public HTML and CSS of the site you enter, a third party (up to 2 MB, 20 stylesheets). Previews load the fonts from their hosts in your browser.',
   try: 'Try:',
   consentText:
-    'The address you type goes to our server, which reads that page’s public HTML and CSS. Nothing else is sent, and nothing is stored.',
+    'The address you type goes to our server, which fetches that third-party site’s public HTML and CSS; the site sees our server, not you. Previews then load each font straight from its host, which sees your IP address. Nothing is stored.',
   allow: 'Allow and scan',
   summary: '{{families}}, {{files}} on {{host}}',
   familyCount_one: '{{count}} family',

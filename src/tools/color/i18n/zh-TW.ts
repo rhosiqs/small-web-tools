@@ -9,6 +9,11 @@ const zh: Mirror<typeof en> = {
   hint: '輸入 HEX、rgb(…)、hsl(…)、oklch(…) 或顏色名稱，所有格式會同時更新。',
   invalid: '無法辨識這個顏色。試試 #C2410C 或 rgb(194 65 12)。',
   eyedropper: '從螢幕上取色',
+  pickMode: '選色方式',
+  swatches: '色票',
+  free: '自由選色',
+  standard: '標準色彩',
+  clearRecent: '清除',
   recent: '最近使用',
   formats: '格式',
   notes: {

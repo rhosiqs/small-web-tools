@@ -144,10 +144,15 @@ function Generator() {
               label: t(`kinds.${value}`),
             }))}
           />
-          <label className="flex max-w-[420px] min-w-60 flex-1 items-center gap-3 text-[14px] text-tx2">
-            <span className="w-[150px] shrink-0 tabular-nums">
-              {t(`lengthValue.${settings.kind}`, { count: settings.length })}
-            </span>
+          <div className="flex max-w-[460px] min-w-60 flex-1 items-center gap-3 text-[14px] text-tx2">
+            <LengthInput
+              value={settings.length}
+              min={limits.min}
+              max={limits.max}
+              unit={t(`lengthUnit.${settings.kind}`)}
+              label={t('length')}
+              onChange={(length) => update({ length })}
+            />
             <input
               type="range"
               min={limits.min}
@@ -157,7 +162,7 @@ function Generator() {
               onChange={(event) => update({ length: Number(event.target.value) })}
               className="w-full"
             />
-          </label>
+          </div>
         </div>
         {settings.kind === 'chars' && (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -344,5 +349,50 @@ function Checker() {
         </ul>
       </Card>
     </div>
+  );
+}
+
+/** Typed length: free typing, applied (and kept within limits) on Enter or when leaving the field. */
+function LengthInput({
+  value,
+  min,
+  max,
+  unit,
+  label,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  unit: string;
+  label: string;
+  onChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft === null) return;
+    const number = Number.parseInt(draft, 10);
+    if (Number.isFinite(number)) onChange(Math.min(max, Math.max(min, number)));
+    setDraft(null);
+  };
+  return (
+    <span className="flex shrink-0 items-center gap-1.5">
+      <span>{label}</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        value={draft ?? value}
+        aria-label={label}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') commit();
+        }}
+        className="h-9 w-[64px] rounded-[8px] border border-bd2 bg-sf px-2 text-center font-mono text-[14px] text-tx tabular-nums"
+      />
+      {unit && <span>{unit}</span>}
+    </span>
   );
 }

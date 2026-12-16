@@ -7,11 +7,7 @@ const en = {
   kind: 'Kind',
   kinds: { chars: 'Characters', words: 'Words', pin: 'PIN' },
   length: 'Length',
-  lengthValue: {
-    chars: 'Length · {{count}}',
-    words: 'Length · {{count}} words',
-    pin: 'Length · {{count}} digits',
-  },
+  lengthUnit: { chars: 'characters', words: 'words', pin: 'digits' },
   sets: { upper: 'A–Z', lower: 'a–z', digits: '0–9', symbols: '!@#$%' },
   avoidLookAlikes: 'Avoid look-alikes (0 O l 1)',
   separator: 'Separator',

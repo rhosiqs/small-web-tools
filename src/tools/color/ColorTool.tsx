@@ -6,6 +6,7 @@ import { IconButton } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Input } from '@/components/ui/Field';
+import { Segmented } from '@/components/ui/Segmented';
 import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { isStringArray } from '@/lib/storage';
@@ -20,6 +21,8 @@ import {
   hexOf,
   hsvOf,
   parseColor,
+  STANDARD_SWATCHES,
+  SWATCH_ROWS,
   scale,
 } from './color';
 import en from './i18n/en';
@@ -29,6 +32,8 @@ registerStrings('color', en, zh);
 
 const DEFAULT = '#C2410C';
 const isString = (value: unknown): value is string => typeof value === 'string';
+type PickMode = 'swatches' | 'free';
+const isPickMode = (value: unknown): value is PickMode => value === 'swatches' || value === 'free';
 const GRADE_PILL: Record<Grade, string> = {
   AAA: 'bg-ok-bg text-ok',
   AA: 'bg-ok-bg text-ok',
@@ -49,6 +54,7 @@ export function ColorTool() {
   const { t } = useTranslation(['color', 'common']);
   const [saved, setSaved] = useStored('color.last', DEFAULT, isString);
   const [recent, setRecent] = useStored<string[]>('color.recent', [], isStringArray);
+  const [pickMode, setPickMode] = useStored<PickMode>('color.pickMode', 'swatches', isPickMode);
   const [text, setText] = useState(saved);
   const [color, setColor] = useState<Rgb>(() => parseColor(saved) ?? parseColor(DEFAULT)!);
   const [hsv, setHsv] = useState<Hsv>(() => hsvOf(color));
@@ -103,22 +109,39 @@ export function ColorTool() {
     <ToolPage id="color">
       <div className="grid items-start gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
         <Card className="flex flex-col gap-3">
-          <SvArea
-            hsv={hsv}
-            pure={pure}
-            onChange={applyPicker}
-            onCommit={() => remember(hexOf(fromHsv(hsv)))}
+          <Segmented
+            value={pickMode}
+            onChange={setPickMode}
+            label={t('pickMode')}
+            stretch
+            size="sm"
+            options={[
+              { value: 'swatches', label: t('swatches'), icon: 'grid' },
+              { value: 'free', label: t('free'), icon: 'palette' },
+            ]}
           />
-          <input
-            type="range"
-            min={0}
-            max={359}
-            value={Math.round(hsv.h)}
-            aria-label={t('hue')}
-            onChange={(event) => applyPicker({ ...hsv, h: Number(event.target.value) })}
-            onPointerUp={() => remember(hex)}
-            className="hue-slider h-3.5 w-full"
-          />
+          {pickMode === 'swatches' ? (
+            <Swatches current={hex} onPick={applyHex} />
+          ) : (
+            <>
+              <SvArea
+                hsv={hsv}
+                pure={pure}
+                onChange={applyPicker}
+                onCommit={() => remember(hexOf(fromHsv(hsv)))}
+              />
+              <input
+                type="range"
+                min={0}
+                max={359}
+                value={Math.round(hsv.h)}
+                aria-label={t('hue')}
+                onChange={(event) => applyPicker({ ...hsv, h: Number(event.target.value) })}
+                onPointerUp={() => remember(hex)}
+                className="hue-slider h-3.5 w-full"
+              />
+            </>
+          )}
           <div className="flex items-center gap-2">
             <span className="size-10 shrink-0 rounded-[10px] border border-bd" style={{ background: hex }} />
             <Input
@@ -149,7 +172,16 @@ export function ColorTool() {
           </p>
           {recent.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] text-mu">{t('recent')}</span>
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] text-mu">{t('recent')}</span>
+                <button
+                  type="button"
+                  onClick={() => setRecent([])}
+                  className="cursor-pointer text-[13px] text-tx2 underline-offset-2 hover:text-tx hover:underline"
+                >
+                  {t('clearRecent')}
+                </button>
+              </div>
               <div className="grid grid-cols-10 gap-1.5">
                 {recent.map((item) => (
                   <button
@@ -313,6 +345,36 @@ function SvArea({
         className="pointer-events-none absolute size-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-white shadow-[0_0_0_1px_rgb(0_0_0/0.35)]"
         style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }}
       />
+    </div>
+  );
+}
+
+function Swatches({ current, onPick }: { current: string; onPick: (hex: string) => void }) {
+  const { t } = useTranslation('color');
+  const swatch = (hex: string) => (
+    <button
+      key={hex}
+      type="button"
+      aria-label={t('useColour', { hex })}
+      aria-pressed={hex === current}
+      title={hex}
+      onClick={() => onPick(hex)}
+      className={cn(
+        'aspect-square w-full cursor-pointer rounded-[6px] border border-black/10 transition-transform hover:scale-110 dark:border-white/15',
+        hex === current && 'ring-2 ring-ac ring-offset-2 ring-offset-sf',
+      )}
+      style={{ background: hex }}
+    />
+  );
+  return (
+    <div className="flex flex-col gap-2">
+      <fieldset aria-label={t('swatches')} className="m-0 grid min-w-0 grid-cols-10 gap-1.5 border-0 p-0">
+        {SWATCH_ROWS.flat().map(swatch)}
+      </fieldset>
+      <span className="text-[13px] text-mu">{t('standard')}</span>
+      <fieldset aria-label={t('standard')} className="m-0 grid min-w-0 grid-cols-10 gap-1.5 border-0 p-0">
+        {STANDARD_SWATCHES.map(swatch)}
+      </fieldset>
     </div>
   );
 }

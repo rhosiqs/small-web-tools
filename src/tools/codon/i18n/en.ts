@@ -18,6 +18,7 @@ const en = {
   },
   axis: { second: 'Second base', first: 'First base (5′)', third: 'Third base (3′)' },
   table: 'Standard genetic code',
+  aminoAria: 'Show every codon for {{amino}}',
   codonAria: 'Codon {{codon}}: {{amino}}',
   footnote:
     'Tap any codon to see its amino acid and all codons that make the same one. ★ AUG is the usual start codon. Standard code (NCBI table 1); mitochondria and some organisms differ.',

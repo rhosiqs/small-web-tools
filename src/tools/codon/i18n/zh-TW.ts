@@ -21,6 +21,7 @@ const zh: Mirror<typeof en> = {
   },
   axis: { second: '第二個鹼基', first: '第一個鹼基 (5′)', third: '第三個鹼基 (3′)' },
   table: '標準遺傳密碼',
+  aminoAria: '顯示{{amino}}的所有密碼子',
   codonAria: '密碼子 {{codon}}：{{amino}}',
   footnote:
     '點任一密碼子，查看它的胺基酸與所有同義密碼子。★ AUG 通常是起始密碼子。採標準遺傳密碼（NCBI 表 1）；粒線體與部分生物不同。',

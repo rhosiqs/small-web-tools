@@ -37,10 +37,15 @@ const zh: Mirror<typeof en> = {
     hint: 'Enter 開啟 · Esc 關閉',
   },
   footer: {
+    tagline: '本機優先的工具。',
+    copyright: '© Rhosiqs · {{year}}',
     privacy: '隱私權',
     terms: '使用條款',
-    github: 'GitHub',
-    version: '版本 {{version}}',
+    email: '寄信給 Rhosiqs',
+    website: 'Rhosiqs 的個人網站',
+    github: 'GitHub 上的原始碼',
+    documents: '站內文件',
+    links: '專案連結',
   },
   categories: {
     make: '產生與掃描',
@@ -52,8 +57,8 @@ const zh: Mirror<typeof en> = {
   tool: {
     back: '全部工具',
     runsLocal: '在你的瀏覽器中執行',
-    usesServer: '使用我們的伺服器',
-    liveRatesServer: '即時匯率使用我們的伺服器',
+    usesServer: '使用我們的伺服器與第三方',
+    liveRatesServer: '即時匯率：我們的伺服器與第三方',
     addFav: '加入最愛',
     removeFav: '從最愛移除',
     modes: '模式',
@@ -94,7 +99,7 @@ const zh: Mirror<typeof en> = {
     networkError: '無法連上我們的伺服器。',
   },
   consent: {
-    title: '這個步驟會使用我們的伺服器',
+    title: '這個步驟會使用我們的伺服器與第三方',
     remember: '這個工具記住我的選擇',
     privacy: '隱私權',
     allowed: '這個工具已允許使用伺服器',

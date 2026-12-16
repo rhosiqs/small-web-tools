@@ -62,7 +62,7 @@ function RootLayout() {
         {t('app.skip')}
       </a>
       <div className="flex min-h-dvh flex-col">
-        <Header home={isHome} onSearch={isHome ? undefined : openPalette} />
+        <Header onSearch={isHome ? undefined : openPalette} />
         <Outlet />
         <Footer />
       </div>

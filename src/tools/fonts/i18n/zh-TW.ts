@@ -7,10 +7,11 @@ const zh: Mirror<typeof en> = {
   scan: '掃描字型',
   scanning: '掃描中…',
   invalid: '請輸入公開的網站網址，例如 example.com。',
-  limits: '我們的伺服器會讀取該頁面公開的 HTML 與 CSS（上限 2 MB、20 個樣式表），不會下載字型檔。',
+  limits:
+    '我們的伺服器會向你輸入的第三方網站讀取公開的 HTML 與 CSS（上限 2 MB、20 個樣式表）。預覽時由你的瀏覽器向字型主機載入字型。',
   try: '試試：',
   consentText:
-    '你輸入的網址會送到我們的伺服器，由它讀取該頁面公開的 HTML 與 CSS。不會傳送其他資料，也不會儲存。',
+    '你輸入的網址會送到我們的伺服器，由它向該第三方網站讀取公開的 HTML 與 CSS，對方看到的是我們的伺服器，不是你。之後預覽會由你的瀏覽器直接向字型主機載入字型，對方會看到你的 IP 位址。不會儲存任何資料。',
   allow: '允許並掃描',
   summary: '{{host}} 上有 {{families}}、{{files}}',
   familyCount_one: '{{count}} 個字族',

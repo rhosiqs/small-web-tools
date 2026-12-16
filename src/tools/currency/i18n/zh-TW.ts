@@ -18,10 +18,10 @@ const zh: Mirror<typeof en> = {
   invalidRate: '請輸入大於零的匯率。',
   liveTitle: '取得今日匯率',
   liveText:
-    '不連網也能用你輸入的匯率。若要自動填入，會向我們的伺服器取得今日匯率，你的金額不會離開這台裝置。',
+    '不連網也能用你輸入的匯率。若要自動填入，會由我們的伺服器向第三方 ExchangeRate-API 取得今日匯率，你的金額不會離開這台裝置。',
   allowFetch: '允許並取得',
   usingLive: '正在使用今日匯率',
-  usingLiveText: '從我們的伺服器取得，並快取一小時。修改匯率即可改用自己的數字。',
+  usingLiveText: '經我們的伺服器取自 ExchangeRate-API，並快取一小時。修改匯率即可改用自己的數字。',
   backToLive: '改回今日匯率',
   stopLive: '停用即時匯率',
   rememberChoice: '記住這個工具的選擇',

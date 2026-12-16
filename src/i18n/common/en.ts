@@ -34,10 +34,15 @@ const en = {
     hint: 'Enter to open · Esc to close',
   },
   footer: {
+    tagline: 'Local-first tools.',
+    copyright: '© Rhosiqs · {{year}}',
     privacy: 'Privacy',
-    terms: 'Terms',
-    github: 'GitHub',
-    version: 'Version {{version}}',
+    terms: 'Terms of use',
+    email: 'Email Rhosiqs',
+    website: 'Rhosiqs’s website',
+    github: 'Source code on GitHub',
+    documents: 'Site documents',
+    links: 'Project links',
   },
   categories: {
     make: 'Make & Scan',
@@ -49,8 +54,8 @@ const en = {
   tool: {
     back: 'All tools',
     runsLocal: 'Runs in your browser',
-    usesServer: 'Uses our server',
-    liveRatesServer: 'Live rates use our server',
+    usesServer: 'Uses our server and third parties',
+    liveRatesServer: 'Live rates: our server and a third party',
     addFav: 'Add to favourites',
     removeFav: 'Remove from favourites',
     modes: 'Modes',
@@ -91,7 +96,7 @@ const en = {
     networkError: 'Couldn’t reach our server.',
   },
   consent: {
-    title: 'This step uses our server',
+    title: 'This step uses our server and a third party',
     remember: 'Remember for this tool',
     privacy: 'Privacy',
     allowed: 'Server use allowed for this tool',

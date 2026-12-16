@@ -131,18 +131,27 @@ export function NumberTool() {
           <tbody>
             {Array.from({ length: 16 }, (_, n) => {
               const current = value !== null && value === BigInt(n);
+              const use = () => {
+                setBase('dec');
+                setInput(String(n));
+              };
               return (
+                // Whole row clickable with a mouse; keyboard users use the button in the first cell.
                 <tr
                   key={n}
-                  className={cn('border-b border-bd last:border-0 hover:bg-sf2', current && 'bg-acs')}
+                  onClick={use}
+                  className={cn(
+                    'cursor-pointer border-b border-bd last:border-0 hover:bg-sf2',
+                    current && 'bg-acs',
+                  )}
                 >
                   <td className="p-0">
                     <button
                       type="button"
                       aria-label={t('use', { value: n })}
-                      onClick={() => {
-                        setBase('dec');
-                        setInput(String(n));
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        use();
                       }}
                       className="h-[29px] w-full cursor-pointer px-3 text-left"
                     >

@@ -7,8 +7,9 @@ export default {
       'Tools work on your device. Nothing you open or type is uploaded, except in the steps below that ask first.',
     none: 'No accounts, ads, analytics or cookies',
     noneNote: 'Visits are not tracked or counted, and nothing is sold or shared.',
-    server: 'Three tools can use our server',
-    serverNote: 'Only after you allow it, tool by tool. Our server keeps nothing it receives.',
+    server: 'Three tools use our server and third parties',
+    serverNote:
+      'Only after you allow it, tool by tool. Our server passes requests on to the third parties below and keeps nothing it receives.',
   },
   flows: {
     title: 'When data leaves your browser',
@@ -45,7 +46,7 @@ export default {
       fonts: {
         feature: 'Font Extractor',
         sent: 'The web address you entered.',
-        to: 'Our server, which reads that page’s public HTML and CSS. The site sees our server, not you. Our server never downloads font files.',
+        to: 'Our server, which fetches the public HTML and CSS from that third-party site. The site sees our server, not you. Our server never downloads font files.',
         without: 'Nothing is read.',
       },
       fontPreview: {
@@ -70,7 +71,7 @@ export default {
   },
   links: {
     title: 'Links you choose to open',
-    body: 'Some results link to other sites: OpenStreetMap for photo and IP locations, Google Fonts for similar fonts, DuckDuckGo to search scanned text, and GitHub for the source code. Those sites only learn of you if you open the link.',
+    body: 'Some results link to other sites: OpenStreetMap for photo and IP locations, Google Fonts for similar fonts, DuckDuckGo to search scanned text, GitHub for the source code, and the maintainer’s website from the footer. Those sites only learn of you if you open the link.',
   },
   storage: {
     title: 'Saved in this browser',

@@ -315,20 +315,32 @@ export function CodonTool() {
                       out.push(
                         <div
                           key={`${codon}-aa`}
-                          aria-hidden="true"
                           className={cn(
-                            'flex items-center justify-center font-sans font-semibold transition-opacity',
+                            'px-0.5 py-0.5 transition-opacity',
                             cell,
                             dimmed(amino) && 'opacity-30',
                           )}
                           style={{
                             gridRow: `${3 + i * 4 + runStart} / span ${k - runStart + 1}`,
                             gridColumn: 4 + j * 2,
-                            color: aminoLabelColor(amino),
                           }}
                         >
-                          {amino === 'Stop' ? `■ ${t('groups.stop')}` : amino}
-                          {amino === 'Met' && ' ★'}
+                          <button
+                            type="button"
+                            aria-pressed={amino === selectedAmino}
+                            aria-label={t('aminoAria', { amino: t(`aminos.${amino}`) })}
+                            onClick={() =>
+                              setTyped(amino === selectedAmino ? '' : first + second + BASES_RNA[runStart])
+                            }
+                            className={cn(
+                              'flex size-full cursor-pointer items-center justify-center rounded-[8px] font-sans font-semibold whitespace-nowrap hover:bg-sf2',
+                              amino === selectedAmino && 'bg-acs ring-1 ring-ac',
+                            )}
+                            style={{ color: aminoLabelColor(amino) }}
+                          >
+                            {amino === 'Stop' ? `■ ${t('groups.stop')}` : amino}
+                            {amino === 'Met' && ' ★'}
+                          </button>
                         </div>,
                       );
                       runStart = k + 1;

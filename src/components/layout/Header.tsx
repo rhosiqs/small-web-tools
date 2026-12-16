@@ -9,23 +9,17 @@ import { Logo } from './Logo';
 const headerButton =
   'inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-bd2 bg-sf px-3 text-[14px] font-medium text-tx hover:bg-sf2';
 
-export function Header({ onSearch, home = false }: { onSearch?: () => void; home?: boolean }) {
+/** The same 56px bar on every page; tool pages add the search button. */
+export function Header({ onSearch }: { onSearch?: () => void }) {
   const { t } = useTranslation();
   const { theme, toggle } = useTheme();
   const lang = currentLang();
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-30 border-b border-bd bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85',
-        home ? 'h-16' : 'h-14',
-      )}
-    >
+    <header className="sticky top-0 z-30 h-14 border-b border-bd bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-8">
         <Link to="/" className="flex items-center gap-2.5 text-tx no-underline" aria-label={t('app.home')}>
-          <Logo size={home ? 32 : 30} />
-          <span className={cn('font-head text-[16px] font-bold', !home && 'max-sm:hidden')}>
-            {t('app.name')}
-          </span>
+          <Logo size={30} />
+          <span className="font-head text-[16px] font-bold">{t('app.name')}</span>
         </Link>
         <div className="flex items-center gap-1.5">
           {onSearch && (
