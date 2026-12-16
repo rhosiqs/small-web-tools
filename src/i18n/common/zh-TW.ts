@@ -171,6 +171,12 @@ const zh: Mirror<typeof en> = {
     privacyTitle: '隱私權政策',
     termsTitle: '使用條款',
   },
+  picker: {
+    open: '選擇日期',
+    prev: '上個月',
+    next: '下個月',
+    today: '今天',
+  },
 };
 
 export default zh;

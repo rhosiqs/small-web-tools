@@ -127,3 +127,37 @@ test('examples are placeholders, not prefilled values', async ({ page }) => {
     expect(await box.getAttribute('placeholder'), path).not.toMatch(/[\u4e00-\u9fff]/);
   }
 });
+
+// The site's own calendar replaces the browser's date picker; typing still works.
+test('Date Calculator uses the site calendar, by mouse, keyboard or typing', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/date');
+  const start = page.getByLabel('Start date');
+  await start.fill('2026-01-05');
+  const end = page.getByLabel('End date');
+  await end.fill('2026-01-15');
+  await expect(page.getByText('10 days').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Choose a date' }).first().click();
+  await expect(page.getByText('January 2026')).toBeVisible();
+  // Focus starts on the chosen day; three days right, one week down, Enter picks it.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(start).toHaveValue('2026-01-15');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Choose a date' }).first().click();
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await page.getByRole('button', { name: 'Monday, February 2, 2026' }).click();
+  await expect(start).toHaveValue('2026-02-02');
+
+  await start.fill('2026-02-30');
+  await expect(start).toHaveAttribute('aria-invalid', 'true');
+  await start.blur();
+  await expect(start).toHaveValue('2026-02-02');
+  expectClean();
+});

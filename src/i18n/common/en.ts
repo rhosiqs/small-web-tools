@@ -170,6 +170,12 @@ const en = {
     privacyTitle: 'Privacy',
     termsTitle: 'Terms',
   },
+  picker: {
+    open: 'Choose a date',
+    prev: 'Previous month',
+    next: 'Next month',
+    today: 'Today',
+  },
 };
 
 export default en;

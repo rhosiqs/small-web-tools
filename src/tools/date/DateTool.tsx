@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Temporal } from 'temporal-polyfill';
 import { ToolPage } from '@/components/layout/ToolPage';
 import { Skeleton } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { DateInput, TimeInput } from '@/components/ui/DateInput';
 import { Check, Input, Select } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { Stats } from '@/components/ui/Stats';
@@ -52,6 +53,7 @@ export function DateTool() {
 }
 
 function BetweenDates({ T }: { T: TemporalApi }) {
+  const id = useId();
   const { t, i18n } = useTranslation('date');
   const longDate = useLongDate();
   const today = T.Now.plainDateISO();
@@ -65,24 +67,14 @@ function BetweenDates({ T }: { T: TemporalApi }) {
   return (
     <Card className="flex flex-col gap-3.5">
       <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
-        <label className={fieldLabel}>
-          {t('start')}
-          <Input
-            type="date"
-            value={start}
-            onChange={(event) => setStart(event.target.value)}
-            className={bigInput}
-          />
-        </label>
-        <label className={fieldLabel}>
-          {t('end')}
-          <Input
-            type="date"
-            value={end}
-            onChange={(event) => setEnd(event.target.value)}
-            className={bigInput}
-          />
-        </label>
+        <div className={fieldLabel}>
+          <label htmlFor={`${id}-start`}>{t('start')}</label>
+          <DateInput id={`${id}-start`} value={start} onChange={setStart} />
+        </div>
+        <div className={fieldLabel}>
+          <label htmlFor={`${id}-end`}>{t('end')}</label>
+          <DateInput id={`${id}-end`} value={end} onChange={setEnd} />
+        </div>
         <Button size="lg" onClick={() => setStart(today.toString())}>
           {t('today')}
         </Button>
@@ -132,6 +124,7 @@ function BetweenDates({ T }: { T: TemporalApi }) {
 const SAMPLE_AMOUNT = 90;
 
 function BetweenTimes({ T }: { T: TemporalApi }) {
+  const id = useId();
   const { t, i18n } = useTranslation('date');
   const [start, setStart] = useState('09:00:00');
   const [end, setEnd] = useState(() => T.Now.plainTimeISO().toString({ smallestUnit: 'second' }));
@@ -141,26 +134,14 @@ function BetweenTimes({ T }: { T: TemporalApi }) {
   return (
     <Card className="flex flex-col gap-3.5">
       <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-        <label className={fieldLabel}>
-          {t('startTime')}
-          <Input
-            type="time"
-            step={1}
-            value={start}
-            onChange={(event) => setStart(event.target.value)}
-            className={bigInput}
-          />
-        </label>
-        <label className={fieldLabel}>
-          {t('endTime')}
-          <Input
-            type="time"
-            step={1}
-            value={end}
-            onChange={(event) => setEnd(event.target.value)}
-            className={bigInput}
-          />
-        </label>
+        <div className={fieldLabel}>
+          <label htmlFor={`${id}-start`}>{t('startTime')}</label>
+          <TimeInput id={`${id}-start`} value={start} onChange={setStart} />
+        </div>
+        <div className={fieldLabel}>
+          <label htmlFor={`${id}-end`}>{t('endTime')}</label>
+          <TimeInput id={`${id}-end`} value={end} onChange={setEnd} />
+        </div>
         <Button size="lg" onClick={() => setEnd(T.Now.plainTimeISO().toString({ smallestUnit: 'second' }))}>
           {t('now')}
         </Button>
@@ -197,6 +178,7 @@ function BetweenTimes({ T }: { T: TemporalApi }) {
 }
 
 function AddSubtract({ T }: { T: TemporalApi }) {
+  const id = useId();
   const { t } = useTranslation('date');
   const longDate = useLongDate();
   const today = T.Now.plainDateISO();
@@ -212,15 +194,10 @@ function AddSubtract({ T }: { T: TemporalApi }) {
   return (
     <Card className="flex flex-col gap-3.5">
       <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto_140px_180px]">
-        <label className={fieldLabel}>
-          {t('start')}
-          <Input
-            type="date"
-            value={start}
-            onChange={(event) => setStart(event.target.value)}
-            className={bigInput}
-          />
-        </label>
+        <div className={fieldLabel}>
+          <label htmlFor={`${id}-start`}>{t('start')}</label>
+          <DateInput id={`${id}-start`} value={start} onChange={setStart} />
+        </div>
         <Segmented
           label={t('direction')}
           value={sign}
