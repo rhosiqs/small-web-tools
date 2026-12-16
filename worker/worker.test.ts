@@ -1,0 +1,219 @@
+// @vitest-environment node
+/* biome-ignore-all lint/suspicious/noExplicitAny: test assertions read loose JSON */
+import { describe, expect, it } from 'vitest';
+import { collectFamilies, parseCss, parseHtml } from './fontParse';
+import { handleFonts } from './fonts';
+import { type Env, route } from './index';
+import { classify, handleIp } from './ip';
+import { handleRates, pickRates } from './rates';
+import { publicUrl } from './safeFetch';
+
+const env = { ASSETS: { fetch: async () => new Response('asset') } } as unknown as Env;
+const jsonResponse = (body: unknown, init: ResponseInit = {}) =>
+  new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' }, ...init });
+
+describe('routing', () => {
+  it('redirects old site paths permanently, keeping extra query values', async () => {
+    const response = await route(new Request('https://x.test/home/developer/qrcode?ref=a'), env);
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe('https://x.test/qr?ref=a');
+    const barcode = await route(new Request('https://x.test/simple/barcode'), env);
+    expect(barcode.headers.get('location')).toBe('https://x.test/qr?mode=barcode');
+  });
+  it('serves assets and rejects unknown API paths', async () => {
+    expect(await (await route(new Request('https://x.test/qr'), env)).text()).toBe('asset');
+    expect((await route(new Request('https://x.test/api/nope'), env)).status).toBe(404);
+    expect((await route(new Request('https://x.test/api/ip', { method: 'POST' }), env)).status).toBe(405);
+  });
+  it('applies rate limits', async () => {
+    const limitedEnv = { ...env, LIMIT_IP: { limit: async () => ({ success: false }) } } as Env;
+    const response = await route(new Request('https://x.test/api/ip'), limitedEnv);
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('60');
+  });
+});
+
+describe('rates', () => {
+  const payload = {
+    result: 'success',
+    time_last_update_unix: 1_765_000_000,
+    rates: Object.fromEntries(
+      [
+        'USD',
+        'EUR',
+        'GBP',
+        'JPY',
+        'CNY',
+        'TWD',
+        'HKD',
+        'SGD',
+        'CAD',
+        'AUD',
+        'KRW',
+        'INR',
+        'PHP',
+        'MYR',
+        'THB',
+        'VND',
+        'NZD',
+        'CHF',
+        'ZAR',
+        'BRL',
+        'MXN',
+        'XYZ',
+      ].map((code, i) => [code, i + 1]),
+    ),
+  };
+  it('keeps only supported currencies and validates the payload', () => {
+    const picked = pickRates(payload, 1_765_000_000_000)!;
+    expect(Object.keys(picked.rates)).toHaveLength(21);
+    expect(pickRates({ ...payload, result: 'error' }, Date.now())).toBeNull();
+    expect(pickRates({ ...payload, rates: { USD: 1 } }, Date.now())).toBeNull();
+  });
+  it('answers with cached JSON or a 502', async () => {
+    const ok = await handleRates(async () => jsonResponse(payload), 1_765_000_000_000);
+    expect(ok.headers.get('cache-control')).toContain('max-age=3600');
+    expect(((await ok.json()) as any).base).toBe('USD');
+    expect((await handleRates(async () => new Response('x', { status: 500 }))).status).toBe(502);
+  });
+});
+
+describe('ip', () => {
+  it('classifies addresses strictly', () => {
+    expect(classify('8.8.8.8')).toEqual({ ip: '8.8.8.8', version: 4, range: 'public' });
+    expect(classify('10.1.2.3')?.range).toBe('private');
+    expect(classify('::ffff:8.8.8.8')?.ip).toBe('8.8.8.8');
+    expect(classify('2001:4860:4860::8888')?.version).toBe(6);
+    expect(classify('1')).toBeNull();
+    expect(classify('999.1.1.1')).toBeNull();
+    expect(classify('example.com')).toBeNull();
+  });
+  it('answers reserved ranges without calling the provider', async () => {
+    let called = false;
+    const response = await handleIp(new Request('https://x.test/api/ip?ip=192.168.1.1'), async () => {
+      called = true;
+      return jsonResponse({});
+    });
+    expect(called).toBe(false);
+    expect((await response.json()) as any).toEqual({ ip: '192.168.1.1', version: 4, range: 'private' });
+  });
+  it('maps the provider response', async () => {
+    const response = await handleIp(new Request('https://x.test/api/ip?ip=8.8.8.8'), async (input) => {
+      expect(String(input)).toBe('https://ipwho.is/8.8.8.8');
+      return jsonResponse({
+        success: true,
+        city: 'Mountain View',
+        country: 'United States',
+        country_code: 'US',
+        latitude: 37.4,
+        longitude: -122.07,
+        timezone: { id: 'America/Los_Angeles' },
+        connection: { asn: 15169, isp: 'Google LLC' },
+      });
+    });
+    const body = (await response.json()) as any;
+    expect(body.location.city).toBe('Mountain View');
+    expect(body.network).toEqual({ asn: 15169, isp: 'Google LLC' });
+  });
+  it('uses Cloudflare data for the visitor without a third party', async () => {
+    const request = new Request('https://x.test/api/ip', { headers: { 'cf-connecting-ip': '1.1.1.1' } });
+    Object.defineProperty(request, 'cf', {
+      value: { city: 'Taipei', country: 'TW', asn: 3462, asOrganization: 'HiNet' },
+    });
+    const body = await (
+      await handleIp(request, async () => {
+        throw new Error('no provider');
+      })
+    ).json();
+    expect(body).toMatchObject({
+      ip: '1.1.1.1',
+      source: 'cloudflare',
+      location: { city: 'Taipei', countryCode: 'TW' },
+    });
+  });
+});
+
+describe('font scanning', () => {
+  it('refuses non-public targets', () => {
+    expect(publicUrl('example.com')?.toString()).toBe('https://example.com/');
+    for (const bad of [
+      'http://localhost',
+      'http://127.0.0.1',
+      'http://10.0.0.1/x',
+      'ftp://example.com',
+      'http://user:pw@example.com',
+      'http://example.com:8080',
+      'http://[::1]/',
+      'intranet',
+      'http://printer.local',
+    ]) {
+      expect(publicUrl(bad), bad).toBeNull();
+    }
+  });
+
+  it('parses faces, imports and roles', () => {
+    const css = `
+      @import url("/more.css");
+      /* @font-face { font-family: Ghost; src: url(ghost.woff2) } */
+      @font-face { font-family: 'Inter'; font-weight: 100 900; src: url(/f/inter.woff2) format('woff2-variations'); unicode-range: U+0000-00FF; }
+      @font-face { font-family: "Fira Code"; src: local('Fira Code'), url(https://cdn.test/fira.woff) format("woff"); }
+      body { font-family: Inter, sans-serif }
+      h1, h2 { font: 700 2rem/1.2 "Inter", sans-serif }
+      pre, code { font-family: 'Fira Code', monospace }`;
+    const parsed = parseCss(css, 'https://site.test/css/app.css');
+    expect(parsed.imports).toEqual(['https://site.test/more.css']);
+    expect(parsed.faces.map((f) => f.family)).toEqual(['Inter', 'Fira Code']);
+    expect(parsed.faces[0]!.face).toMatchObject({
+      url: 'https://site.test/f/inter.woff2',
+      format: 'woff2',
+      weight: '100 900',
+    });
+    const families = collectFamilies(parsed.faces, parsed.usage);
+    expect(families.map((f) => [f.family, f.roles])).toEqual([
+      ['Inter', ['headings', 'body']],
+      ['Fira Code', ['code']],
+    ]);
+    expect(families[1]!.hosts).toEqual(['cdn.test']);
+  });
+
+  it('finds stylesheets in HTML', () => {
+    const html = `<base href="/app/"><link rel="preload" href="x.css"><link href='a.css?x=1&amp;y=2' rel="stylesheet"><link rel=stylesheet href=b.css><style>@font-face{font-family:X;src:url(x.woff2)}</style>`;
+    const parsed = parseHtml(html, 'https://site.test/page');
+    expect(parsed.stylesheets).toEqual([
+      'https://site.test/app/a.css?x=1&y=2',
+      'https://site.test/app/b.css',
+    ]);
+    expect(parsed.inline).toHaveLength(1);
+  });
+
+  it('scans a page end to end', async () => {
+    const pages: Record<string, Response> = {
+      'https://site.test/': new Response('<link rel="stylesheet" href="/s.css">', {
+        headers: { 'content-type': 'text/html' },
+      }),
+      'https://site.test/s.css': new Response(
+        '@font-face{font-family:Inter;src:url(/i.woff2)} body{font-family:Inter}',
+      ),
+    };
+    const response = await handleFonts(
+      new Request('https://x.test/api/fonts?url=site.test'),
+      async (input) => {
+        const found = pages[String(input)];
+        return found ?? new Response('', { status: 404 });
+      },
+    );
+    const body = (await response.json()) as any;
+    expect(body.families).toHaveLength(1);
+    expect(body.families[0]).toMatchObject({ family: 'Inter', roles: ['body'], hosts: ['site.test'] });
+    expect(body.stylesheets).toBe(1);
+  });
+
+  it('re-checks redirects', async () => {
+    const response = await handleFonts(
+      new Request('https://x.test/api/fonts?url=site.test'),
+      async () => new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/' } }),
+    );
+    expect(response.status).toBe(502);
+    expect(((await response.json()) as any).error).toBe('blocked');
+  });
+});

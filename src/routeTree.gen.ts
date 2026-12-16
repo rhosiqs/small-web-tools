@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CodonRouteImport } from './routes/codon'
 import { Route as ColorRouteImport } from './routes/color'
+import { Route as CurrencyRouteImport } from './routes/currency'
 import { Route as DateRouteImport } from './routes/date'
 import { Route as DnaRouteImport } from './routes/dna'
 import { Route as EncodeRouteImport } from './routes/encode'
@@ -35,6 +36,11 @@ const CodonRoute = CodonRouteImport.update({
 const ColorRoute = ColorRouteImport.update({
   id: '/color',
   path: '/color',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CurrencyRoute = CurrencyRouteImport.update({
+  id: '/currency',
+  path: '/currency',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DateRoute = DateRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/codon': typeof CodonRoute
   '/color': typeof ColorRoute
+  '/currency': typeof CurrencyRoute
   '/date': typeof DateRoute
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/codon': typeof CodonRoute
   '/color': typeof ColorRoute
+  '/currency': typeof CurrencyRoute
   '/date': typeof DateRoute
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/codon': typeof CodonRoute
   '/color': typeof ColorRoute
+  '/currency': typeof CurrencyRoute
   '/date': typeof DateRoute
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/'
     | '/codon'
     | '/color'
+    | '/currency'
     | '/date'
     | '/dna'
     | '/encode'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/codon'
     | '/color'
+    | '/currency'
     | '/date'
     | '/dna'
     | '/encode'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/'
     | '/codon'
     | '/color'
+    | '/currency'
     | '/date'
     | '/dna'
     | '/encode'
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CodonRoute: typeof CodonRoute
   ColorRoute: typeof ColorRoute
+  CurrencyRoute: typeof CurrencyRoute
   DateRoute: typeof DateRoute
   DnaRoute: typeof DnaRoute
   EncodeRoute: typeof EncodeRoute
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/color'
       fullPath: '/color'
       preLoaderRoute: typeof ColorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/currency': {
+      id: '/currency'
+      path: '/currency'
+      fullPath: '/currency'
+      preLoaderRoute: typeof CurrencyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/date': {
@@ -279,6 +299,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CodonRoute: CodonRoute,
   ColorRoute: ColorRoute,
+  CurrencyRoute: CurrencyRoute,
   DateRoute: DateRoute,
   DnaRoute: DnaRoute,
   EncodeRoute: EncodeRoute,
