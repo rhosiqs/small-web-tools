@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "npm@10.9.2",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "vite",
@@ -18,7 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
-    "check:i18n": "node --experimental-strip-types --no-warnings scripts/check-i18n.mjs",
+    "check:i18n": "node --no-warnings scripts/check-i18n.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "verify": "npm run lint && npm run typecheck && npm run check:i18n && npm run test && npm run build && npm run check:bundle",
     "deploy": "wrangler deploy",

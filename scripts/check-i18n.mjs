@@ -4,7 +4,7 @@
 //   - the same {{placeholders}} and <tags> on both sides
 //   - zh-TW uses full-width punctuation next to Chinese characters
 // and flags English text written straight into JSX instead of going through t().
-// Run with: node scripts/check-i18n.mjs  (Node strips the TypeScript types itself.)
+// Run with: npm run check:i18n  (Node 22.18+ strips the TypeScript types itself.)
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';

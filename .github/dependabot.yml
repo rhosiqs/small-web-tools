@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # Packages that must move together, or the install fails.
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+      tanstack-router:
+        patterns: ['@tanstack/react-router', '@tanstack/router-plugin']
+      mediabunny:
+        patterns: [mediabunny, '@mediabunny/*']
+      zxcvbn:
+        patterns: ['@zxcvbn-ts/*']
+      playwright:
+        patterns: ['@playwright/test', '@axe-core/playwright']
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
