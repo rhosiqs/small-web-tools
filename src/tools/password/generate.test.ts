@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { randomInt, shuffle } from '@/lib/random';
 import {
   DEFAULT_SETTINGS,
   entropyBits,
@@ -7,7 +8,6 @@ import {
   isSettings,
   levelFromBits,
   poolFor,
-  randomInt,
   type Settings,
 } from './generate';
 
@@ -22,6 +22,7 @@ describe('randomInt', () => {
     // 0xffffffff is above the unbiased limit for max=10, so it is skipped and 7 is used.
     expect(randomInt(10, source)).toBe(7);
     for (let n = 0; n < 200; n += 1) expect(randomInt(3)).toBeLessThan(3);
+    expect(shuffle([1, 2, 3, 4]).sort()).toEqual([1, 2, 3, 4]);
   });
 });
 

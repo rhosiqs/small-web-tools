@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { parseEntries, rotationFor, sortEntries, splitIntoGroups } from './entries';
+
+describe('random picker helpers', () => {
+  it('parses entries one per line', () => {
+    expect(parseEntries(' Amy \n\nBen\r\n 陳小華 ')).toEqual(['Amy', 'Ben', '陳小華']);
+  });
+  it('splits evenly', () => {
+    expect(splitIntoGroups([1, 2, 3, 4, 5], 2)).toEqual([
+      [1, 3, 5],
+      [2, 4],
+    ]);
+    expect(splitIntoGroups([1, 2], 0)).toEqual([[1, 2]]);
+  });
+  it('lands the chosen segment under the pointer', () => {
+    const rotation = rotationFor(100, 2, 8);
+    // segment 2 spans 90°–135° clockwise from the top; its middle (112.5°) must end at 0°.
+    expect((rotation + 112.5) % 360).toBeCloseTo(0);
+    expect(rotation).toBeGreaterThan(100 + 360 * 5);
+  });
+  it('sorts naturally', () => {
+    expect(sortEntries(['item 10', 'Item 2', 'apple'], 'en')).toEqual(['apple', 'Item 2', 'item 10']);
+  });
+});

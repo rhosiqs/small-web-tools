@@ -1,5 +1,7 @@
 /** Password, passphrase and PIN generation with the browser's cryptographic random source. */
 
+import { randomInt } from '@/lib/random';
+
 export const CHAR_SETS = {
   upper: { all: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', lookAlikes: 'IO' },
   lower: { all: 'abcdefghijklmnopqrstuvwxyz', lookAlikes: 'l' },
@@ -35,20 +37,6 @@ export const DEFAULT_SETTINGS: Settings = {
   capitalise: true,
   addNumber: true,
 };
-
-/** A uniform integer in [0, max) without modulo bias. */
-type RandomSource = (array: Uint32Array<ArrayBuffer>) => Uint32Array<ArrayBuffer>;
-const cryptoSource: RandomSource = (array) => crypto.getRandomValues(array);
-
-export function randomInt(max: number, source: RandomSource = cryptoSource) {
-  if (!Number.isInteger(max) || max <= 0 || max > 2 ** 32) throw new RangeError('max out of range');
-  const limit = 2 ** 32 - (2 ** 32 % max);
-  const buffer = new Uint32Array(1);
-  for (;;) {
-    const value = source(buffer)[0]!;
-    if (value < limit) return value % max;
-  }
-}
 
 export function poolFor(set: CharSet, avoidLookAlikes: boolean) {
   const { all, lookAlikes } = CHAR_SETS[set];

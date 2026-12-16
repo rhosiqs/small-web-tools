@@ -1,0 +1,341 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ToolPage } from '@/components/layout/ToolPage';
+import { Button } from '@/components/ui/Button';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { CopyButton } from '@/components/ui/CopyButton';
+import { Check, Select, Textarea } from '@/components/ui/Field';
+import { registerStrings } from '@/i18n';
+import { cn } from '@/lib/cn';
+import { randomInt, shuffle } from '@/lib/random';
+import { useMode } from '@/lib/useMode';
+import { useStored } from '@/lib/useStored';
+import { parseEntries, rotationFor, sortEntries, splitIntoGroups } from './entries';
+import en from './i18n/en';
+import zh from './i18n/zh-TW';
+
+registerStrings('random', en, zh);
+
+const MODES = ['wheel', 'shuffle'] as const;
+const SPIN_MS = 3200;
+const LIGHT = ['#FFD9C2', '#CFE0FF', '#FFE7A3', '#BDEBDF', '#CFEBC2', '#E4D7FF', '#FCD3E6', '#E3E0D8'];
+const DARK = ['#C2410C', '#1D4ED8', '#835400', '#0F6E66', '#2F6F1F', '#7C3AED', '#BE185D', '#4A4740'];
+const isString = (value: unknown): value is string => typeof value === 'string';
+
+function useDark() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  useEffect(() => {
+    const observer = new MutationObserver(() => setDark(document.documentElement.classList.contains('dark')));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+  return dark;
+}
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function RandomTool() {
+  const { t } = useTranslation(['random', 'common']);
+  const [mode, setMode] = useMode(MODES, 'wheel');
+  const [text, setText] = useStored(
+    'random.entries',
+    'Amy\nBen\n陳小華\nDiego\nElla\nFarah\n林志明\nGrace',
+    isString,
+  );
+  const entries = useMemo(() => parseEntries(text), [text]);
+  const { i18n } = useTranslation();
+
+  return (
+    <ToolPage
+      id="random"
+      tabs={MODES.map((value) => ({ value, label: t(`tabs.${value}`) }))}
+      tab={mode}
+      onTab={setMode}
+    >
+      <div className="grid items-stretch gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <Card className="flex flex-col gap-2">
+          <CardHeader
+            as="label"
+            htmlFor="random-entries"
+            title={t('entries', { count: entries.length })}
+            className="mb-0"
+            actions={
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setText(sortEntries(entries, i18n.language).join('\n'))}
+                  disabled={entries.length < 2}
+                >
+                  {t('sort')}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setText('')} disabled={!text}>
+                  {t('common:actions.clear')}
+                </Button>
+              </>
+            }
+          />
+          <Textarea
+            id="random-entries"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t('placeholder')}
+            className="min-h-60 flex-1 bg-bg lg:min-h-[380px]"
+          />
+          <p className="m-0 text-[13px] text-mu">{t('hint')}</p>
+        </Card>
+        {mode === 'wheel' ? (
+          <Wheel
+            entries={entries}
+            onRemove={(name) =>
+              setText((previous) => {
+                const list = parseEntries(previous);
+                list.splice(list.indexOf(name), 1);
+                return list.join('\n');
+              })
+            }
+          />
+        ) : (
+          <Shuffler entries={entries} />
+        )}
+      </div>
+    </ToolPage>
+  );
+}
+
+function Wheel({ entries, onRemove }: { entries: string[]; onRemove: (name: string) => void }) {
+  const { t } = useTranslation('random');
+  const dark = useDark();
+  const [rotation, setRotation] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const [winner, setWinner] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
+  const [removeWinner, setRemoveWinner] = useStored(
+    'random.removeWinner',
+    false,
+    (v): v is boolean => typeof v === 'boolean',
+  );
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const n = entries.length;
+  const palette = dark ? DARK : LIGHT;
+  const showLabels = n <= 40;
+
+  const spin = () => {
+    if (n < 2 || spinning) return;
+    const index = randomInt(n);
+    const name = entries[index]!;
+    const instant = reducedMotion();
+    setRotation((current) => rotationFor(current, index, n, instant ? 0 : 6));
+    setSpinning(true);
+    setWinner(null);
+    timer.current = window.setTimeout(
+      () => {
+        setSpinning(false);
+        setWinner(name);
+        setHistory((previous) => [name, ...previous].slice(0, 12));
+        if (removeWinner) onRemove(name);
+      },
+      instant ? 0 : SPIN_MS,
+    );
+  };
+
+  const segments = entries.map((label, i) => {
+    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2;
+    const a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
+    const mid = (a0 + a1) / 2;
+    const r = 104;
+    const big = a1 - a0 > Math.PI ? 1 : 0;
+    const d =
+      n === 1
+        ? 'M0,-104A104,104 0 1 1 -0.01,-104Z'
+        : `M0,0L${(r * Math.cos(a0)).toFixed(2)},${(r * Math.sin(a0)).toFixed(2)}A${r},${r} 0 ${big} 1 ${(r * Math.cos(a1)).toFixed(2)},${(r * Math.sin(a1)).toFixed(2)}Z`;
+    const deg = ((mid * 180) / Math.PI + 360) % 360;
+    const flip = deg > 90 && deg < 270;
+    return {
+      key: `${i}-${label}`,
+      d,
+      fill: palette[i % palette.length],
+      tx: (62 * Math.cos(mid)).toFixed(2),
+      ty: (62 * Math.sin(mid)).toFixed(2),
+      angle: (flip ? deg + 180 : deg).toFixed(1),
+      label: Array.from(label).length > 10 ? `${Array.from(label).slice(0, 9).join('')}…` : label,
+    };
+  });
+
+  return (
+    <Card className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="relative mx-auto aspect-square w-full max-w-[440px]">
+        <svg
+          viewBox="-110 -116 220 226"
+          role="img"
+          aria-label={t('wheel', { count: n })}
+          className="size-full overflow-visible"
+        >
+          <g
+            style={{
+              transform: `rotate(${rotation}deg)`,
+              transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(.17,.67,.12,1)` : 'none',
+            }}
+          >
+            {n === 0 && <circle r={104} fill="var(--sf2)" />}
+            {segments.map((segment) => (
+              <g key={segment.key}>
+                <path d={segment.d} fill={segment.fill} stroke="var(--sf)" strokeWidth="1.5" />
+                {showLabels && (
+                  <text
+                    x={segment.tx}
+                    y={segment.ty}
+                    transform={`rotate(${segment.angle} ${segment.tx} ${segment.ty})`}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize={n > 16 ? 7 : 9.5}
+                    fontWeight="600"
+                    fill={dark ? '#fff' : '#1C1B18'}
+                  >
+                    {segment.label}
+                  </text>
+                )}
+              </g>
+            ))}
+          </g>
+          <circle r={14} fill="var(--sf)" stroke="var(--bd2)" strokeWidth="1.5" />
+          <path d="M-7,-115L7,-115L0,-103Z" fill="var(--tx)" />
+        </svg>
+      </div>
+      <div className="flex flex-col gap-3">
+        <Button
+          variant="accent"
+          size="lg"
+          icon="wheel"
+          onClick={spin}
+          disabled={n < 2 || spinning}
+          className="h-[52px] text-[16px]"
+        >
+          {spinning ? t('spinning') : t('spin')}
+        </Button>
+        <div className="rounded-[12px] bg-acs px-4 py-3" aria-live="polite">
+          <div className="text-[12px] text-tx2">{t('result')}</div>
+          <div
+            className={cn(
+              'font-head font-extrabold break-words',
+              winner ? 'text-[26px]' : 'text-[15px] text-mu',
+            )}
+          >
+            {winner ?? (n < 2 ? t('needTwo') : spinning ? '…' : t('resultEmpty'))}
+          </div>
+        </div>
+        <Check label={t('removeWinner')} checked={removeWinner} onChange={setRemoveWinner} />
+        {history.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between text-[13px] text-mu">
+              {t('history')}
+              <button
+                type="button"
+                className="cursor-pointer text-[13px] text-mu underline hover:text-tx"
+                onClick={() => setHistory([])}
+              >
+                {t('clearHistory')}
+              </button>
+            </div>
+            <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+              {history.map((name, index) => (
+                <li key={index} className="rounded-full bg-sf2 px-2.5 py-0.5 text-[12px] font-medium">
+                  {name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function Shuffler({ entries }: { entries: string[] }) {
+  const { t } = useTranslation(['random', 'common']);
+  const [groupCount, setGroupCount] = useStored(
+    'random.groups',
+    1,
+    (v): v is number => typeof v === 'number' && v >= 1 && v <= 10,
+  );
+  const [order, setOrder] = useState<string[]>(() => shuffle(entries));
+  const key = entries.join('\n');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reshuffle whenever the entry list itself changes
+  useEffect(() => setOrder(shuffle(entries)), [key]);
+
+  const groups = splitIntoGroups(order, groupCount);
+  const asText = groups
+    .map((items, g) =>
+      [
+        groupCount === 1 ? t('order') : t('group', { n: g + 1 }),
+        ...items.map((item, i) => `${i + 1}. ${item}`),
+      ].join('\n'),
+    )
+    .join('\n\n');
+
+  return (
+    <Card className="flex flex-col gap-3.5 self-start">
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor="random-groups" className="flex items-center gap-2 text-[14px] text-tx2">
+          {t('splitInto')}
+          <Select
+            id="random-groups"
+            value={groupCount}
+            onChange={(event) => setGroupCount(Number(event.target.value))}
+            className="w-36"
+          >
+            <option value={1}>{t('justShuffle')}</option>
+            {[2, 3, 4, 5, 6, 8, 10].map((count) => (
+              <option key={count} value={count}>
+                {t('groupsOption', { count })}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <div className="ml-auto flex gap-2">
+          <Button
+            variant="accent"
+            icon="shuffle"
+            onClick={() => setOrder(shuffle(entries))}
+            disabled={entries.length < 2}
+          >
+            {t('shuffleAgain')}
+          </Button>
+          <CopyButton value={asText} size="md" variant="secondary" disabled={!entries.length} />
+        </div>
+      </div>
+      {entries.length === 0 ? (
+        <p className="m-0 rounded-[12px] border-[1.5px] border-dashed border-bd2 p-5 text-[14px] text-mu">
+          {t('emptyShuffle')}
+        </p>
+      ) : (
+        <div
+          className="grid gap-px overflow-hidden rounded-[12px] border border-bd bg-bd"
+          style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${groupCount === 1 ? 240 : 160}px, 1fr))` }}
+          aria-live="polite"
+        >
+          {groups.map((items, g) => (
+            <section key={g} className="bg-sf">
+              <h2 className="m-0 border-b border-bd bg-sf2 px-3.5 py-2 text-[13px] font-semibold">
+                {groupCount === 1 ? t('order') : t('group', { n: g + 1 })}
+              </h2>
+              <ol className="m-0 list-none p-0">
+                {items.map((item, i) => (
+                  <li
+                    key={`${item}-${i}`}
+                    className="flex min-h-10 items-center gap-3 border-b border-bd px-3.5 last:border-b-0"
+                  >
+                    <span className="w-6 text-right font-mono text-[13px] text-mu tabular-nums">{i + 1}</span>
+                    <span className="min-w-0 truncate text-[15px]">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}

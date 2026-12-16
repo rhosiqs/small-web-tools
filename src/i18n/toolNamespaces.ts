@@ -6,6 +6,7 @@ import type encode from '@/tools/encode/i18n/en';
 import type number from '@/tools/number/i18n/en';
 import type password from '@/tools/password/i18n/en';
 import type phred from '@/tools/phred/i18n/en';
+import type random from '@/tools/random/i18n/en';
 import type text from '@/tools/text/i18n/en';
 import type words from '@/tools/words/i18n/en';
 
@@ -16,6 +17,7 @@ export type ToolNamespaces = {
   'number': typeof number;
   'password': typeof password;
   'phred': typeof phred;
+  'random': typeof random;
   'text': typeof text;
   'words': typeof words;
 };

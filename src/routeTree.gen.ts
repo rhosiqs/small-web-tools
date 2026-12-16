@@ -16,6 +16,7 @@ import { Route as EncodeRouteImport } from './routes/encode'
 import { Route as NumberRouteImport } from './routes/number'
 import { Route as PasswordRouteImport } from './routes/password'
 import { Route as PhredRouteImport } from './routes/phred'
+import { Route as RandomRouteImport } from './routes/random'
 import { Route as TextRouteImport } from './routes/text'
 import { Route as WordsRouteImport } from './routes/words'
 
@@ -54,6 +55,11 @@ const PhredRoute = PhredRouteImport.update({
   path: '/phred',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RandomRoute = RandomRouteImport.update({
+  id: '/random',
+  path: '/random',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TextRoute = TextRouteImport.update({
   id: '/text',
   path: '/text',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
+  '/random': typeof RandomRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
+  '/random': typeof RandomRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
+  '/random': typeof RandomRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/number'
     | '/password'
     | '/phred'
+    | '/random'
     | '/text'
     | '/words'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/number'
     | '/password'
     | '/phred'
+    | '/random'
     | '/text'
     | '/words'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/number'
     | '/password'
     | '/phred'
+    | '/random'
     | '/text'
     | '/words'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   NumberRoute: typeof NumberRoute
   PasswordRoute: typeof PasswordRoute
   PhredRoute: typeof PhredRoute
+  RandomRoute: typeof RandomRoute
   TextRoute: typeof TextRoute
   WordsRoute: typeof WordsRoute
 }
@@ -198,6 +211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PhredRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/random': {
+      id: '/random'
+      path: '/random'
+      fullPath: '/random'
+      preLoaderRoute: typeof RandomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/text': {
       id: '/text'
       path: '/text'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   NumberRoute: NumberRoute,
   PasswordRoute: PasswordRoute,
   PhredRoute: PhredRoute,
+  RandomRoute: RandomRoute,
   TextRoute: TextRoute,
   WordsRoute: WordsRoute,
 }
