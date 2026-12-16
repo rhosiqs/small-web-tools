@@ -14,6 +14,7 @@ import { Route as CodonRouteImport } from './routes/codon'
 import { Route as DnaRouteImport } from './routes/dna'
 import { Route as EncodeRouteImport } from './routes/encode'
 import { Route as NumberRouteImport } from './routes/number'
+import { Route as PasswordRouteImport } from './routes/password'
 import { Route as PhredRouteImport } from './routes/phred'
 import { Route as TextRouteImport } from './routes/text'
 import { Route as WordsRouteImport } from './routes/words'
@@ -43,6 +44,11 @@ const NumberRoute = NumberRouteImport.update({
   path: '/number',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PasswordRoute = PasswordRouteImport.update({
+  id: '/password',
+  path: '/password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PhredRoute = PhredRouteImport.update({
   id: '/phred',
   path: '/phred',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/number': typeof NumberRoute
+  '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/number': typeof NumberRoute
+  '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/number': typeof NumberRoute
+  '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/dna'
     | '/encode'
     | '/number'
+    | '/password'
     | '/phred'
     | '/text'
     | '/words'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/dna'
     | '/encode'
     | '/number'
+    | '/password'
     | '/phred'
     | '/text'
     | '/words'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/dna'
     | '/encode'
     | '/number'
+    | '/password'
     | '/phred'
     | '/text'
     | '/words'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   DnaRoute: typeof DnaRoute
   EncodeRoute: typeof EncodeRoute
   NumberRoute: typeof NumberRoute
+  PasswordRoute: typeof PasswordRoute
   PhredRoute: typeof PhredRoute
   TextRoute: typeof TextRoute
   WordsRoute: typeof WordsRoute
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NumberRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/password': {
+      id: '/password'
+      path: '/password'
+      fullPath: '/password'
+      preLoaderRoute: typeof PasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/phred': {
       id: '/phred'
       path: '/phred'
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   DnaRoute: DnaRoute,
   EncodeRoute: EncodeRoute,
   NumberRoute: NumberRoute,
+  PasswordRoute: PasswordRoute,
   PhredRoute: PhredRoute,
   TextRoute: TextRoute,
   WordsRoute: WordsRoute,
