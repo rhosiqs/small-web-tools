@@ -39,7 +39,11 @@
         "noNonNullAssertion": "off"
       },
       "a11y": {
-        "noAutofocus": "off"
+        "noAutofocus": "off",
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": { "inputComponents": ["Input", "Select", "Textarea"] }
+        }
       },
       "suspicious": {
         "noArrayIndexKey": "off"

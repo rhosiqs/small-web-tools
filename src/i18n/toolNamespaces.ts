@@ -2,6 +2,7 @@
 // Type-only map of every tool’s English strings, so t() keys are checked at build time.
 import type codon from '@/tools/codon/i18n/en';
 import type color from '@/tools/color/i18n/en';
+import type date from '@/tools/date/i18n/en';
 import type dna from '@/tools/dna/i18n/en';
 import type encode from '@/tools/encode/i18n/en';
 import type number from '@/tools/number/i18n/en';
@@ -14,6 +15,7 @@ import type words from '@/tools/words/i18n/en';
 export type ToolNamespaces = {
   codon: typeof codon;
   color: typeof color;
+  date: typeof date;
   dna: typeof dna;
   encode: typeof encode;
   number: typeof number;
