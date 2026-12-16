@@ -4,9 +4,10 @@ const en = {
   lookUp: 'Look up',
   invalid: 'That isn’t a valid IPv4 or IPv6 address.',
   consentText:
-    'The address you type goes to our server, which asks a third-party location provider, ipwho.is. Nothing else is sent, and nothing is stored.',
+    'The address you type goes to our server, which asks third-party location providers (ip.sb, or ipwho.is if ip.sb is unavailable). Nothing else is sent, and nothing is stored.',
   allow: 'Allow and look up',
-  consented: 'The address goes to our server and a third-party location provider (ipwho.is). Not stored.',
+  consented:
+    'The address goes to our server and third-party location providers (ip.sb, ipwho.is). Not stored.',
   ownNote:
     'Your own address is answered by our server from Cloudflare’s connection data, with no third party.',
   recent: 'Recent:',

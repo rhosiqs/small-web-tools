@@ -19,7 +19,7 @@ Updated December 16, 2026. The page on the site, `/privacy`, shows the same text
 | Feature | What is sent | Who receives it | Without it |
 | --- | --- | --- | --- |
 | Currency Converter: live rates | A request for today’s rates. Your amount and currencies are not sent. | Our server, which fetches US dollar rates from ExchangeRate-API (open.er-api.com). | Type your own rate. The converter works offline. |
-| IP Lookup: an address you type | The IP address you entered. | Our server, which asks ipwho.is about it. | Only the address format is checked. |
+| IP Lookup: an address you type | The IP address you entered. | Our server, which asks ip.sb about it (ipwho.is if ip.sb is unavailable). | Only the address format is checked. |
 | IP Lookup: your own address | Nothing beyond the request itself. | Our server, which reads the approximate location Cloudflare attaches to every request. No other provider is asked. | Nothing is looked up. |
 | IP Lookup: map | The coordinates shown, and your IP address as with any web request. | OpenStreetMap, only after you press Show map here. | Coordinates stay as text. |
 | Font Extractor | The web address you entered. | Our server, which fetches the public HTML and CSS from that third-party site. The site sees our server, not you. Our server never downloads font files. | Nothing is read. |

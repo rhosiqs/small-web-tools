@@ -97,23 +97,50 @@ describe('ip', () => {
     expect(called).toBe(false);
     expect((await response.json()) as any).toEqual({ ip: '192.168.1.1', version: 4, range: 'private' });
   });
-  it('maps the provider response', async () => {
+  it('maps the ip.sb response', async () => {
     const response = await handleIp(new Request('https://x.test/api/ip?ip=8.8.8.8'), async (input) => {
-      expect(String(input)).toBe('https://ipwho.is/8.8.8.8');
+      expect(String(input)).toBe('https://api.ip.sb/geoip/8.8.8.8');
       return jsonResponse({
-        success: true,
         city: 'Mountain View',
         country: 'United States',
         country_code: 'US',
         latitude: 37.4,
         longitude: -122.07,
+        timezone: 'America/Los_Angeles',
+        asn: 15169,
+        isp: 'Google LLC',
+      });
+    });
+    const body = (await response.json()) as any;
+    expect(body.source).toBe('ip.sb');
+    expect(body.location.city).toBe('Mountain View');
+    expect(body.network).toEqual({ asn: 15169, isp: 'Google LLC' });
+  });
+  it('falls back to ipwho.is when ip.sb fails', async () => {
+    const asked: string[] = [];
+    const response = await handleIp(new Request('https://x.test/api/ip?ip=8.8.8.8'), async (input) => {
+      asked.push(String(input));
+      if (String(input).includes('ip.sb')) return new Response('busy', { status: 429 });
+      return jsonResponse({
+        success: true,
+        city: 'Mountain View',
+        country_code: 'US',
         timezone: { id: 'America/Los_Angeles' },
         connection: { asn: 15169, isp: 'Google LLC' },
       });
     });
+    expect(asked).toEqual(['https://api.ip.sb/geoip/8.8.8.8', 'https://ipwho.is/8.8.8.8']);
     const body = (await response.json()) as any;
-    expect(body.location.city).toBe('Mountain View');
-    expect(body.network).toEqual({ asn: 15169, isp: 'Google LLC' });
+    expect(body.source).toBe('ipwho.is');
+    expect(body.location.timezone).toBe('America/Los_Angeles');
+  });
+  it('reports the last upstream status when every provider fails', async () => {
+    const response = await handleIp(
+      new Request('https://x.test/api/ip?ip=8.8.8.8'),
+      async () => new Response('busy', { status: 429 }),
+    );
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ error: 'upstream', upstreamStatus: 429 });
   });
   it('uses Cloudflare data for the visitor without a third party', async () => {
     const request = new Request('https://x.test/api/ip', { headers: { 'cf-connecting-ip': '1.1.1.1' } });

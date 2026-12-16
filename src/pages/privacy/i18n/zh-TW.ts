@@ -29,7 +29,7 @@ const zh: Mirror<typeof en> = {
       ip: {
         feature: 'IP 查詢：你輸入的位址',
         sent: '你輸入的 IP 位址。',
-        to: '我們的伺服器，它向 ipwho.is 查詢。',
+        to: '我們的伺服器，它向 ip.sb 查詢（無法使用時改用 ipwho.is）。',
         without: '只檢查位址格式。',
       },
       ipOwn: {

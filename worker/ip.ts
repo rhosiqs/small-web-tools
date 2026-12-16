@@ -59,7 +59,7 @@ interface IpWhoPayload {
   connection?: { asn?: number; isp?: string; org?: string };
 }
 
-export function fromIpWho(base: Omit<IpResponse, 'source'>, payload: IpWhoPayload): IpResponse {
+export function fromIpWho(base: Base, payload: IpWhoPayload): IpResponse {
   return {
     ...base,
     source: 'ipwho.is',
@@ -82,7 +82,7 @@ export function fromIpWho(base: Omit<IpResponse, 'source'>, payload: IpWhoPayloa
 
 /**
  * Without ?ip=, describe the visitor's own address from Cloudflare's request data (no third party).
- * With ?ip=, look a public address up at ipwho.is. Reserved ranges are answered locally.
+ * With ?ip=, look a public address up at ip.sb, falling back to ipwho.is. Reserved ranges are answered locally.
  */
 export async function handleIp(request: Request, fetcher: typeof fetch = fetch): Promise<Response> {
   const url = new URL(request.url);
@@ -113,24 +113,89 @@ export async function handleIp(request: Request, fetcher: typeof fetch = fetch):
     return json(body);
   }
 
+  // ipwho.is rate-limits Cloudflare's shared egress addresses, so ip.sb answers first and
+  // ipwho.is is the fallback. Both see only the typed address.
+  let lastStatus = 0;
+  for (const provider of PROVIDERS) {
+    const result = await ask(provider, base, fetcher);
+    if (typeof result === 'number') {
+      lastStatus = result;
+      continue;
+    }
+    return json(result, { cache: 'private, max-age=3600' });
+  }
+  return upstreamFail(lastStatus);
+}
+
+type Base = Omit<IpResponse, 'source'>;
+
+interface Provider {
+  url: (ip: string) => string;
+  /** Maps the provider payload to our response. */
+  map: (base: Base, payload: unknown) => IpResponse;
+}
+
+interface IpSbPayload {
+  city?: string;
+  region?: string;
+  country?: string;
+  country_code?: string;
+  latitude?: number;
+  longitude?: number;
+  timezone?: string;
+  asn?: number;
+  isp?: string;
+  organization?: string;
+}
+
+export function fromIpSb(base: Base, payload: IpSbPayload): IpResponse {
+  return {
+    ...base,
+    source: 'ip.sb',
+    location: {
+      city: payload.city || undefined,
+      region: payload.region || undefined,
+      country: payload.country || undefined,
+      countryCode: payload.country_code || undefined,
+      latitude: num(payload.latitude),
+      longitude: num(payload.longitude),
+      timezone: payload.timezone || undefined,
+    },
+    network: { asn: num(payload.asn), isp: payload.isp || payload.organization || undefined },
+  };
+}
+
+const PROVIDERS: Provider[] = [
+  {
+    url: (ip) => `https://api.ip.sb/geoip/${encodeURIComponent(ip)}`,
+    map: (base, payload) => fromIpSb(base, payload as IpSbPayload),
+  },
+  {
+    url: (ip) => `https://ipwho.is/${encodeURIComponent(ip)}`,
+    map: (base, payload) =>
+      (payload as IpWhoPayload).success === false
+        ? { ...base, source: 'ipwho.is' }
+        : fromIpWho(base, payload as IpWhoPayload),
+  },
+];
+
+/** The mapped answer, or the upstream status (0 for a network or format failure). */
+async function ask(provider: Provider, base: Base, fetcher: typeof fetch): Promise<IpResponse | number> {
   let upstream: Response;
   try {
-    upstream = await fetcher(`https://ipwho.is/${encodeURIComponent(base.ip)}`, {
+    upstream = await fetcher(provider.url(base.ip), {
       headers: { accept: 'application/json', 'user-agent': USER_AGENT },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(6000),
     });
   } catch {
-    return upstreamFail(0);
+    return 0;
   }
-  if (!upstream.ok) return upstreamFail(upstream.status);
+  if (!upstream.ok) return upstream.status;
   const text = await readLimited(upstream, 64 * 1024);
-  if (text === null) return fail('upstream', 502);
-  let payload: IpWhoPayload;
+  if (text === null) return 0;
   try {
-    payload = JSON.parse(text) as IpWhoPayload;
+    return provider.map(base, JSON.parse(text));
   } catch {
-    return fail('upstream', 502);
+    return 0;
   }
-  if (payload.success === false) return json({ ...base, source: 'ipwho.is' } satisfies IpResponse);
-  return json(fromIpWho(base, payload), { cache: 'private, max-age=3600' });
 }

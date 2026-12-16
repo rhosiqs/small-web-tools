@@ -7,9 +7,9 @@ const zh: Mirror<typeof en> = {
   lookUp: '查詢',
   invalid: '這不是有效的 IPv4 或 IPv6 位址。',
   consentText:
-    '你輸入的位址會送到我們的伺服器，由它詢問第三方定位服務商 ipwho.is。不會傳送其他資料，也不會儲存。',
+    '你輸入的位址會送到我們的伺服器，由它詢問第三方定位服務商 ip.sb（無法使用時改用 ipwho.is）。不會傳送其他資料，也不會儲存。',
   allow: '允許並查詢',
-  consented: '位址會送到我們的伺服器與第三方定位服務商（ipwho.is），不會儲存。',
+  consented: '位址會送到我們的伺服器與第三方定位服務商（ip.sb、ipwho.is），不會儲存。',
   ownNote: '查詢你自己的位址時，由我們的伺服器依 Cloudflare 的連線資料回答，不經第三方。',
   recent: '最近：',
   rows: {

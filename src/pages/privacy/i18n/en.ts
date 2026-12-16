@@ -28,7 +28,7 @@ export default {
       ip: {
         feature: 'IP Lookup: an address you type',
         sent: 'The IP address you entered.',
-        to: 'Our server, which asks ipwho.is about it.',
+        to: 'Our server, which asks ip.sb about it (ipwho.is if ip.sb is unavailable).',
         without: 'Only the address format is checked.',
       },
       ipOwn: {

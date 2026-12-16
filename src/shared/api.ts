@@ -51,7 +51,7 @@ export interface IpResponse {
   };
   network?: { asn?: number; isp?: string };
   /** Where the location came from: Cloudflare for your own address, the provider for others. */
-  source?: 'cloudflare' | 'ipwho.is';
+  source?: 'cloudflare' | 'ip.sb' | 'ipwho.is';
 }
 
 export type FontRole = 'headings' | 'body' | 'code';

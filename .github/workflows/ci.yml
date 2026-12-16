@@ -151,8 +151,10 @@ jobs:
           URL: ${{ steps.upload.outputs.url }}
         run: |
           # Real requests through the deployed Worker: each must answer JSON without an error field.
-          for path in "/api/ip" "/api/ip?ip=8.8.8.8" "/api/rates" "/api/fonts?url=https://example.com"; do
-            body=$(curl -sS --retry 3 --retry-delay 5 "$URL$path")
-            echo "$path -> ${body:0:300}"
-            echo "$body" | node -e 'const b=JSON.parse(require("fs").readFileSync(0,"utf8")); if (b.error) { console.error(b); process.exit(1); }'
+          failed=0
+          for path in "/api/ip" "/api/ip?ip=8.8.8.8" "/api/ip?ip=2001:4860:4860::8888" "/api/rates" "/api/fonts?url=https://example.com"; do
+            curl -sS --retry 3 --retry-delay 5 -o /tmp/body.json "$URL$path" || true
+            echo "$path -> $(head -c 300 /tmp/body.json)"
+            node -e 'const b=JSON.parse(require("fs").readFileSync("/tmp/body.json","utf8")); if (b.error) process.exit(1);' || failed=1
           done
+          exit $failed

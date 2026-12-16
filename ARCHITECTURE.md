@@ -35,11 +35,11 @@ cookies. Files, passwords and metadata are never stored.
 
 ## Worker
 
-| Endpoint              | Provider                                     | Notes                                                                             |
-| --------------------- | -------------------------------------------- | --------------------------------------------------------------------------------- |
-| `GET /api/rates`      | open.er-api.com                              | USD base, cached one hour at the edge.                                            |
-| `GET /api/ip?ip=`     | Cloudflare request data (own IP) or ipwho.is | Private and reserved ranges answered locally.                                     |
-| `GET /api/fonts?url=` | the site asked for                           | HTML and CSS only, SSRF guard, 2 MB and 20 stylesheets, never fetches font files. |
+| Endpoint              | Provider                                                        | Notes                                                                             |
+| --------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `GET /api/rates`      | open.er-api.com                                                 | USD base, cached one hour at the edge.                                            |
+| `GET /api/ip?ip=`     | Cloudflare request data (own IP), else ip.sb, fallback ipwho.is | Private and reserved ranges answered locally.                                     |
+| `GET /api/fonts?url=` | the site asked for                                              | HTML and CSS only, SSRF guard, 2 MB and 20 stylesheets, never fetches font files. |
 
 Each endpoint has a Workers Rate Limiting binding (`wrangler.jsonc`). Observability (request logs)
 is off on purpose: looked-up addresses and URLs must not be stored.
