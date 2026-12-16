@@ -6,7 +6,6 @@ const zh: Mirror<typeof en> = {
   entries: '項目 · {{count}}',
   entriesLabel: '項目',
   sort: '排序',
-  placeholder: '每行一個項目',
   hint: '每行一個項目，只儲存在這台裝置。',
   spin: '轉動',
   spinning: '轉動中…',

@@ -235,3 +235,13 @@
 .dark .md-alert-caution {
   --alert: #f85149;
 }
+
+/* An empty editor previews a greyed example. */
+.md-body.md-sample,
+.md-body.md-sample * {
+  color: var(--mu) !important;
+}
+.md-body.md-sample img,
+.md-body.md-sample svg {
+  opacity: 0.5;
+}

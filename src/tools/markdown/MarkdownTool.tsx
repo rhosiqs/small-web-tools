@@ -23,7 +23,7 @@ import { copyText } from '@/lib/clipboard';
 import { cn } from '@/lib/cn';
 import { baseName, saveText } from '@/lib/download';
 import { useMode } from '@/lib/useMode';
-import { useStored } from '@/lib/useStored';
+import { useStored, useStoredText } from '@/lib/useStored';
 import { BLOCK_GROUPS, BLOCKS, type Block, insertBlock } from './blocks';
 import { CodeBlock, SaveCodeImage } from './CodeBlock';
 import { CodeImagePanel, useCodeImageExport } from './CodeImagePanel';
@@ -51,7 +51,6 @@ const FORMAT_GLYPHS: Record<FormatKind, { glyph: string; className: string }> = 
   table: { glyph: '⊞', className: 'text-[16px]' },
 };
 
-const isString = (value: unknown): value is string => typeof value === 'string';
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
 
 function Alert({ node, children, ...rest }: ComponentProps<'div'> & { node?: unknown }) {
@@ -73,8 +72,8 @@ export function MarkdownTool() {
   const { t } = useTranslation(['markdown', 'common']);
   const toast = useToast();
   const [mode, setMode] = useMode(MODES, 'md');
-  const [markdown, setMarkdown] = useStored('markdown.source', MD_SAMPLE, isString);
-  const [readme, setReadme] = useStored('markdown.readme', README_SAMPLE, isString);
+  const [markdown, setMarkdown] = useStoredText('markdown.source', MD_SAMPLE);
+  const [readme, setReadme] = useStoredText('markdown.readme', README_SAMPLE);
   const [loadImages, setLoadImages] = useStored('markdown.loadImages', false, isBoolean);
   const [fileName, setFileName] = useState<Record<'md' | 'gh', string>>({ md: 'document', gh: 'README' });
   const [blocksOpen, setBlocksOpen] = useState(false);
@@ -87,7 +86,10 @@ export function MarkdownTool() {
   const textMode: 'md' | 'gh' = mode === 'gh' ? 'gh' : 'md';
   const source = textMode === 'gh' ? readme : markdown;
   const setSource = textMode === 'gh' ? setReadme : setMarkdown;
-  const deferred = useDeferredValue(source);
+  // An empty editor previews a greyed example, which is also the editor's placeholder.
+  const sample = textMode === 'gh' ? README_SAMPLE : MD_SAMPLE;
+  const isSample = source.trim() === '';
+  const deferred = useDeferredValue(isSample ? sample : source);
   const rendered = useMemo(() => renderMarkdown(deferred, { loadImages }), [deferred, loadImages]);
 
   const preview = useMemo(
@@ -119,13 +121,13 @@ export function MarkdownTool() {
   const format = (kind: FormatKind) => {
     const area = editor.current;
     if (!area) return;
-    applyEdit(applyFormat(area.value, area.selectionStart, area.selectionEnd, kind, t('placeholderText')));
+    applyEdit(applyFormat(area.value, area.selectionStart, area.selectionEnd, kind, 'text'));
   };
   const addBlock = (block: Block) => {
     const area = editor.current;
     setBlocksOpen(false);
     if (!area) return;
-    applyEdit(insertBlock(area.value, area.selectionStart, area.selectionEnd, block, t('blockSample')));
+    applyEdit(insertBlock(area.value, area.selectionStart, area.selectionEnd, block, 'Your text'));
   };
 
   const openFile = async (file: File | undefined) => {
@@ -207,10 +209,10 @@ export function MarkdownTool() {
                   event.target.value = '';
                 }}
               />
-              <Button icon="copy" iconSize={16} onClick={copyHtml}>
+              <Button icon="copy" iconSize={16} onClick={copyHtml} disabled={isSample}>
                 {t('copyHtml')}
               </Button>
-              <Button variant="primary" icon="download" iconSize={16} onClick={download}>
+              <Button variant="primary" icon="download" iconSize={16} onClick={download} disabled={isSample}>
                 {t('downloadMd')}
               </Button>
             </div>
@@ -292,6 +294,7 @@ export function MarkdownTool() {
                 ref={editor}
                 aria-label={t('source')}
                 value={source}
+                placeholder={sample}
                 onChange={(event) => setSource(event.target.value)}
                 spellCheck={false}
                 className="min-h-0 flex-1 resize-none border-0 bg-sf px-4 py-3 font-mono text-[14px] leading-[1.65] text-tx outline-none"
@@ -334,7 +337,12 @@ export function MarkdownTool() {
                 />
               </div>
               <SaveCodeImage.Provider value={saveBlockImage}>
-                <article className="md-body min-h-0 flex-1 overflow-auto bg-sf px-6 pt-4 pb-6">
+                <article
+                  className={cn(
+                    'md-body min-h-0 flex-1 overflow-auto bg-sf px-6 pt-4 pb-6',
+                    isSample && 'md-sample',
+                  )}
+                >
                   {deferred.trim() ? preview : <p className="text-mu">{t('empty')}</p>}
                 </article>
               </SaveCodeImage.Provider>

@@ -21,6 +21,16 @@ export interface BarcodeStyle {
   margin: number;
 }
 
+/** A valid example per format, shown greyed until a value is typed. */
+export const BARCODE_SAMPLES: Record<BarcodeFormat, string> = {
+  code128: 'SWT-2026-0001',
+  ean13: '4006381333931',
+  ean8: '96385074',
+  upca: '036000291452',
+  code39: 'ABC-123',
+  itf: '12345678',
+};
+
 export const DEFAULT_BARCODE: BarcodeStyle = {
   format: 'code128',
   showText: true,

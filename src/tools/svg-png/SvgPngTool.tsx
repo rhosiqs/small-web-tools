@@ -28,13 +28,16 @@ type Background = 'clear' | 'white' | 'custom';
 export function SvgPngTool() {
   const { t } = useTranslation(['svg-png', 'common']);
   const toast = useToast();
-  const [source, setSource] = useState(SAMPLE);
+  const [typed, setSource] = useState('');
+  // An empty editor previews a greyed example drawing, which is also the placeholder.
+  const isSample = typed.trim() === '';
+  const source = isSample ? SAMPLE : typed;
   const [width, setWidth] = useState(480);
   const [height, setHeight] = useState(480);
   const [locked, setLocked] = useState(true);
   const [background, setBackground] = useState<Background>('clear');
   const [colour, setColour] = useState('#FFF0C2');
-  const [fileName, setFileName] = useState('image.png');
+  const [fileName, setFileName] = useState('');
   const [renderError, setRenderError] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -95,7 +98,8 @@ export function SvgPngTool() {
   const download = async () => {
     const blob = await makePng();
     if (!blob) return;
-    const name = safeFileName(fileName.endsWith('.png') ? fileName : `${fileName}.png`, 'image.png');
+    const chosen = fileName.trim() || 'image.png';
+    const name = safeFileName(chosen.endsWith('.png') ? chosen : `${chosen}.png`, 'image.png');
     saveBlob(blob, name);
     toast(t('common:toast.downloaded', { name }));
   };
@@ -155,9 +159,9 @@ export function SvgPngTool() {
           />
           <textarea
             id="svg-source"
-            value={source}
+            value={typed}
             onChange={(event) => setSource(event.target.value)}
-            placeholder={t('placeholder')}
+            placeholder={SAMPLE}
             spellCheck={false}
             className="min-h-60 w-full flex-1 resize-none border-0 bg-transparent px-4 py-3 font-mono text-[13.5px] leading-relaxed text-tx outline-none"
           />
@@ -190,7 +194,7 @@ export function SvgPngTool() {
               <img
                 src={previewUrl}
                 alt={t('preview')}
-                className="max-h-[360px] max-w-full object-contain"
+                className={cn('max-h-[360px] max-w-full object-contain', isSample && 'opacity-40')}
                 style={{
                   aspectRatio: `${outW} / ${outH}`,
                   width: outW >= outH ? '100%' : 'auto',
@@ -274,15 +278,19 @@ export function SvgPngTool() {
           </div>
           <label className="flex flex-col gap-1.5 text-[14px] font-medium">
             {t('fileName')}
-            <Input value={fileName} onChange={(event) => setFileName(event.target.value)} />
+            <Input
+              value={fileName}
+              placeholder="image.png"
+              onChange={(event) => setFileName(event.target.value)}
+            />
           </label>
           <p className="m-0 mt-auto text-[13px] text-mu">
             {t('megapixels', { mp: ((outW * outH) / 1e6).toFixed(2), max: MAX_SIDE.toLocaleString() })}
           </p>
-          <Button variant="primary" size="lg" icon="download" onClick={download} disabled={!ok}>
+          <Button variant="primary" size="lg" icon="download" onClick={download} disabled={!ok || isSample}>
             {t('download')}
           </Button>
-          <Button icon="copy" onClick={copy} disabled={!ok}>
+          <Button icon="copy" onClick={copy} disabled={!ok || isSample}>
             {t('copyImage')}
           </Button>
           {renderError && (

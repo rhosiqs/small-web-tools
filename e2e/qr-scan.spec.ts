@@ -27,7 +27,8 @@ test.beforeEach(async ({ page }) => {
 
 test('every QR style scans, with and without a logo', async ({ page }) => {
   await page.goto('/qr');
-  const link = await page.getByLabel('Web address').inputValue();
+  const link = 'https://example.com/menu';
+  await page.getByLabel('Web address').fill(link);
   for (const style of ['Classic', 'Soft', 'Dots', 'Branded']) {
     await page.getByRole('button', { name: style, exact: true }).first().click();
     expect(await decode(page), style).toEqual([link]);
@@ -81,7 +82,8 @@ test('every barcode format scans', async ({ page }) => {
 
 test('the scanner reads a downloaded code', async ({ page }) => {
   await page.goto('/qr');
-  const link = await page.getByLabel('Web address').inputValue();
+  const link = 'https://example.com/menu';
+  await page.getByLabel('Web address').fill(link);
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download PNG' }).click(),

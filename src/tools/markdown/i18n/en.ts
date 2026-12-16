@@ -18,7 +18,6 @@ const en = {
     task: 'Task',
     table: 'Table',
   },
-  placeholderText: 'text',
   chars_one: '{{count, number}} character',
   chars_other: '{{count, number}} characters',
   addBlock: 'Add a block',
@@ -43,7 +42,6 @@ const en = {
     tip: 'Tip',
     warning: 'Warning',
   },
-  blockSample: 'Your text',
   preview: 'Preview',
   githubRemoves: 'GitHub removes: {{items}}',
   githubKeepsAll: 'GitHub keeps all of this HTML',
@@ -75,7 +73,6 @@ const en = {
     copied: 'Image copied',
     copyFailed: 'This browser can’t copy images. Download instead.',
     exportFailed: 'The image couldn’t be made. Try a smaller font size or less code.',
-    placeholder: 'Paste code here',
   },
 };
 

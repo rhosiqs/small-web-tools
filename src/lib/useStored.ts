@@ -37,6 +37,22 @@ export function useStored<T>(key: string, fallback: T, validate?: (value: unknow
   return [value, update] as const;
 }
 
+const isText = (value: unknown): value is string => typeof value === 'string';
+
+/**
+ * A stored text field that starts empty: the tool shows `sample` as a greyed placeholder and works
+ * on it until something is typed. Earlier builds stored the sample itself; that reads as empty.
+ */
+export function useStoredText(key: string, ...samples: string[]) {
+  const [raw, setRaw] = useStored(key, '', isText);
+  const [legacy] = useState(() => samples.includes(raw));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a one-time clean-up when the page opens
+  useEffect(() => {
+    if (legacy) setRaw('');
+  }, []);
+  return [legacy && samples.includes(raw) ? '' : raw, setRaw] as const;
+}
+
 /** Removes everything this site saved and tells every useStored hook to fall back to its default. */
 export function clearAllStored(): number {
   const keys = storedKeys();

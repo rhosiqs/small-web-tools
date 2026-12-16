@@ -509,7 +509,7 @@ function GroupEditor({
             id="codon-group-name"
             value={name}
             maxLength={24}
-            placeholder={t('custom.namePlaceholder')}
+            placeholder="Aromatic"
             onChange={(event) => setName(event.target.value)}
             autoFocus
           />

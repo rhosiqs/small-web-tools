@@ -4,7 +4,6 @@ import type en from './en';
 const zh: Mirror<typeof en> = {
   source: 'SVG',
   open: '開啟 .svg',
-  placeholder: '貼上 SVG 程式碼，或把 .svg 檔拖到這裡',
   preview: '預覽',
   size: '{{width}} × {{height}} px',
   output: 'PNG 輸出',

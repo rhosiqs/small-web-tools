@@ -9,7 +9,7 @@ import { useToast } from '@/components/ui/Toast';
 import { copyImage } from '@/lib/clipboard';
 import { cn } from '@/lib/cn';
 import { saveBlob } from '@/lib/download';
-import { useStored } from '@/lib/useStored';
+import { useStored, useStoredText } from '@/lib/useStored';
 import { useTokens } from './CodeBlock';
 import { CodeWindow } from './CodeWindow';
 import {
@@ -35,8 +35,18 @@ import {
 } from './highlight';
 import { CODE_SAMPLE } from './samples';
 
+/** What earlier builds stored as the starting code; read as empty. */
+const LEGACY_CODE_SAMPLE = `export function toBase64(text: string) {
+  // UTF-8 first, so 中文 and emoji survive
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary);
+}
+
+toBase64('Hello, 世界');  // "SGVsbG8sIOS4lueVjA=="`;
+
 type LanguageChoice = Language | 'auto' | 'plain';
-const isString = (value: unknown): value is string => typeof value === 'string';
 const isChoice = (value: unknown): value is LanguageChoice =>
   value === 'auto' || value === 'plain' || LANGUAGES.includes(value as Language);
 
@@ -44,7 +54,10 @@ const isChoice = (value: unknown): value is LanguageChoice =>
 export function useCodeImageExport() {
   const { t } = useTranslation(['markdown', 'common']);
   const toast = useToast();
-  const [code, setCode] = useStored('markdown.code', CODE_SAMPLE, isString);
+  const [code, setCode] = useStoredText('markdown.code', CODE_SAMPLE, LEGACY_CODE_SAMPLE);
+  // An empty editor shows the greyed example underneath; exports stay off until code is typed.
+  const isSample = code.trim() === '';
+  const shown = isSample ? CODE_SAMPLE : code;
   const [choice, setChoice] = useStored<LanguageChoice>('markdown.codeLanguage', 'auto', isChoice);
   const [settings, setSettings] = useStored<CodeImageSettings>(
     'markdown.codeImage',
@@ -55,9 +68,9 @@ export function useCodeImageExport() {
   const windowRef = useRef<HTMLDivElement>(null);
   const snippetRef = useRef<HTMLDivElement>(null);
 
-  const guessed = useMemo(() => guessLanguage(code), [code]);
+  const guessed = useMemo(() => guessLanguage(shown), [shown]);
   const language: Language | null = choice === 'auto' ? guessed : choice === 'plain' ? null : choice;
-  const tokens = useTokens(code, language);
+  const tokens = useTokens(shown, language);
   const update = (patch: Partial<CodeImageSettings>) => setSettings((current) => ({ ...current, ...patch }));
 
   const render = async (node: HTMLElement | null) => {
@@ -113,6 +126,7 @@ export function useCodeImageExport() {
 
   return {
     code,
+    isSample,
     setCode,
     choice,
     setChoice,
@@ -131,7 +145,8 @@ type Exporter = ReturnType<typeof useCodeImageExport>;
 
 export function CodeImagePanel({ exporter }: { exporter: Exporter }) {
   const { t } = useTranslation('markdown');
-  const { code, setCode, choice, setChoice, guessed, tokens, settings, update, windowRef } = exporter;
+  const { code, isSample, setCode, choice, setChoice, guessed, tokens, settings, update, windowRef } =
+    exporter;
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
@@ -238,7 +253,7 @@ export function CodeImagePanel({ exporter }: { exporter: Exporter }) {
         </div>
       </Card>
       <Card className="checkerboard flex min-h-[520px] items-center justify-center overflow-auto p-6 sm:p-6">
-        <div className="max-w-full">
+        <div className={cn('max-w-full', isSample && 'opacity-50')}>
           <CodeWindow
             ref={windowRef}
             tokens={tokens}
@@ -248,7 +263,6 @@ export function CodeImagePanel({ exporter }: { exporter: Exporter }) {
                 aria-label={t('code.editor')}
                 value={code}
                 onChange={(event) => setCode(event.target.value)}
-                placeholder={t('code.placeholder')}
                 spellCheck={false}
                 wrap="off"
                 style={{

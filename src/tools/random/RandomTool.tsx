@@ -9,7 +9,7 @@ import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { randomInt, shuffle } from '@/lib/random';
 import { useMode } from '@/lib/useMode';
-import { useStored } from '@/lib/useStored';
+import { useStored, useStoredText } from '@/lib/useStored';
 import { parseEntries, rotationFor, sortEntries, splitIntoGroups } from './entries';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
@@ -20,7 +20,6 @@ const MODES = ['wheel', 'shuffle'] as const;
 const SPIN_MS = 3200;
 const LIGHT = ['#FFD9C2', '#CFE0FF', '#FFE7A3', '#BDEBDF', '#CFEBC2', '#E4D7FF', '#FCD3E6', '#E3E0D8'];
 const DARK = ['#C2410C', '#1D4ED8', '#835400', '#0F6E66', '#2F6F1F', '#7C3AED', '#BE185D', '#4A4740'];
-const isString = (value: unknown): value is string => typeof value === 'string';
 
 function useDark() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
@@ -34,15 +33,16 @@ function useDark() {
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const SAMPLE = 'Amy\nBen\nChloe\nDiego\nElla\nFarah\nGeorge\nGrace';
+const LEGACY_SAMPLE = 'Amy\nBen\n陳小華\nDiego\nElla\nFarah\n林志明\nGrace';
+
 export function RandomTool() {
   const { t } = useTranslation(['random', 'common']);
   const [mode, setMode] = useMode(MODES, 'wheel');
-  const [text, setText] = useStored(
-    'random.entries',
-    'Amy\nBen\n陳小華\nDiego\nElla\nFarah\n林志明\nGrace',
-    isString,
-  );
-  const entries = useMemo(() => parseEntries(text), [text]);
+  const [text, setText] = useStoredText('random.entries', LEGACY_SAMPLE);
+  // An empty list shows greyed example names (also the placeholder); nothing can be drawn from them.
+  const isSample = text.trim() === '';
+  const entries = useMemo(() => parseEntries(isSample ? SAMPLE : text), [text, isSample]);
   const { i18n } = useTranslation();
 
   return (
@@ -65,7 +65,7 @@ export function RandomTool() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setText(sortEntries(entries, i18n.language).join('\n'))}
-                  disabled={entries.length < 2}
+                  disabled={isSample || entries.length < 2}
                 >
                   {t('sort')}
                 </Button>
@@ -79,7 +79,7 @@ export function RandomTool() {
             id="random-entries"
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder={t('placeholder')}
+            placeholder={SAMPLE}
             className="min-h-60 flex-1 bg-bg lg:min-h-[380px]"
           />
           <p className="m-0 text-[13px] text-mu">{t('hint')}</p>
@@ -87,6 +87,7 @@ export function RandomTool() {
         {mode === 'wheel' ? (
           <Wheel
             entries={entries}
+            sample={isSample}
             onRemove={(name) =>
               setText((previous) => {
                 const list = parseEntries(previous);
@@ -96,14 +97,22 @@ export function RandomTool() {
             }
           />
         ) : (
-          <Shuffler entries={entries} />
+          <Shuffler entries={entries} sample={isSample} />
         )}
       </div>
     </ToolPage>
   );
 }
 
-function Wheel({ entries, onRemove }: { entries: string[]; onRemove: (name: string) => void }) {
+function Wheel({
+  entries,
+  sample,
+  onRemove,
+}: {
+  entries: string[];
+  sample: boolean;
+  onRemove: (name: string) => void;
+}) {
   const { t } = useTranslation('random');
   const dark = useDark();
   const [rotation, setRotation] = useState(0);
@@ -171,7 +180,7 @@ function Wheel({ entries, onRemove }: { entries: string[]; onRemove: (name: stri
           viewBox="-110 -116 220 226"
           role="img"
           aria-label={t('wheel', { count: n })}
-          className="size-full overflow-visible"
+          className={cn('size-full overflow-visible', sample && 'opacity-40')}
         >
           <g
             style={{
@@ -210,7 +219,7 @@ function Wheel({ entries, onRemove }: { entries: string[]; onRemove: (name: stri
           size="lg"
           icon="wheel"
           onClick={spin}
-          disabled={n < 2 || spinning}
+          disabled={sample || n < 2 || spinning}
           className="h-[52px] text-[16px]"
         >
           {spinning ? t('spinning') : t('spin')}
@@ -253,7 +262,7 @@ function Wheel({ entries, onRemove }: { entries: string[]; onRemove: (name: stri
   );
 }
 
-function Shuffler({ entries }: { entries: string[] }) {
+function Shuffler({ entries, sample }: { entries: string[]; sample: boolean }) {
   const { t } = useTranslation(['random', 'common']);
   const [groupCount, setGroupCount] = useStored(
     'random.groups',
@@ -299,11 +308,11 @@ function Shuffler({ entries }: { entries: string[] }) {
             variant="accent"
             icon="shuffle"
             onClick={() => setOrder(shuffle(entries))}
-            disabled={entries.length < 2}
+            disabled={sample || entries.length < 2}
           >
             {t('shuffleAgain')}
           </Button>
-          <CopyButton value={asText} size="md" variant="secondary" disabled={!entries.length} />
+          <CopyButton value={asText} size="md" variant="secondary" disabled={sample || !entries.length} />
         </div>
       </div>
       {entries.length === 0 ? (
@@ -312,7 +321,10 @@ function Shuffler({ entries }: { entries: string[] }) {
         </p>
       ) : (
         <div
-          className="grid gap-px overflow-hidden rounded-[12px] border border-bd bg-bd"
+          className={cn(
+            'grid gap-px overflow-hidden rounded-[12px] border border-bd bg-bd',
+            sample && 'text-mu',
+          )}
           style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${groupCount === 1 ? 240 : 160}px, 1fr))` }}
           aria-live="polite"
         >

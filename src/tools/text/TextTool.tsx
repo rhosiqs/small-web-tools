@@ -27,16 +27,25 @@ export function countWords(text: string): number {
   return count;
 }
 
+const SAMPLE = 'how to use the github api with node js\nC:\\Users\\alex\\Documents\\report.pdf';
+const SAMPLE_KEEP = 'GitHub, API, Node.js';
+
 export function TextTool() {
   const { t } = useTranslation(['text', 'common']);
   // ?mode=slash comes from the old Slashes Converter links.
   const [initial] = useMode(['slash', 'case'] as const, 'case');
   const [op, setOp] = useState<Op>(initial === 'slash' ? 'toForward' : 'title');
-  const [input, setInput] = useState(
-    'how to use the github api with node js\nC:\\Users\\terry\\Documents\\report.pdf',
+  const [input, setInput] = useState('');
+  const [keep, setKeep] = useState('');
+  // Empty input works on a greyed example, shown as the placeholder.
+  const isSample = input === '';
+  const output = useMemo(
+    () =>
+      isSample
+        ? transform(op, SAMPLE, parseKeep(keep || SAMPLE_KEEP))
+        : transform(op, input, parseKeep(keep)),
+    [op, input, keep, isSample],
   );
-  const [keep, setKeep] = useState('GitHub, API, Node.js');
-  const output = useMemo(() => transform(op, input, parseKeep(keep)), [op, input, keep]);
   const opLabel = op in en.opNames ? t(`opNames.${op as keyof typeof en.opNames}`) : t(`ops.${op}`);
   const keepApplies = (CASE_OPS as readonly string[]).includes(op) && op !== 'invert';
 
@@ -99,7 +108,7 @@ export function TextTool() {
             id="text-input"
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder={t('placeholder')}
+            placeholder={SAMPLE}
             className="min-h-60 flex-1 bg-bg"
           />
           <p className="m-0 mt-2 text-[13px] text-mu">
@@ -109,13 +118,14 @@ export function TextTool() {
         <Card className="flex flex-col">
           <CardHeader
             title={t('result', { op: opLabel })}
-            actions={<CopyButton value={output} disabled={!output} />}
+            actions={<CopyButton value={output} disabled={isSample || !output} />}
           />
           <output
             aria-live="polite"
             className={cn(
               'block min-h-60 flex-1 overflow-auto rounded-[12px] bg-sf2 px-3.5 py-3 text-[15px] leading-relaxed break-words whitespace-pre-wrap',
               !keepApplies && 'font-mono text-[14px]',
+              isSample && 'text-mu',
             )}
           >
             {output}
@@ -130,11 +140,18 @@ export function TextTool() {
                 id="text-keep"
                 value={keep}
                 onChange={(event) => setKeep(event.target.value)}
-                placeholder={t('keepPlaceholder')}
+                placeholder={SAMPLE_KEEP}
                 className="h-9 w-56 text-[14px]"
               />
             </label>
-            <Button variant="ghost" size="sm" icon="swap" iconSize={16} onClick={() => setInput(output)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon="swap"
+              iconSize={16}
+              disabled={isSample}
+              onClick={() => setInput(output)}
+            >
               {t('common:actions.useAsInput')}
             </Button>
           </div>

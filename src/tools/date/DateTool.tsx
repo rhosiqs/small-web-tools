@@ -129,6 +129,8 @@ function BetweenDates({ T }: { T: TemporalApi }) {
   );
 }
 
+const SAMPLE_AMOUNT = 90;
+
 function BetweenTimes({ T }: { T: TemporalApi }) {
   const { t, i18n } = useTranslation('date');
   const [start, setStart] = useState('09:00:00');
@@ -200,9 +202,11 @@ function AddSubtract({ T }: { T: TemporalApi }) {
   const today = T.Now.plainDateISO();
   const [start, setStart] = useState(() => today.toString());
   const [sign, setSign] = useState<'+' | '-'>('+');
-  const [amount, setAmount] = useState('90');
+  const [amount, setAmount] = useState('');
   const [unit, setUnit] = useState<Unit>('days');
-  const parsed = /^\s*\d+\s*$/.test(amount) ? Number(amount) : Number.NaN;
+  // An empty amount works on a greyed example, shown as the placeholder.
+  const isSample = amount.trim() === '';
+  const parsed = isSample ? SAMPLE_AMOUNT : /^\s*\d+\s*$/.test(amount) ? Number(amount) : Number.NaN;
   const result = Number.isNaN(parsed) ? null : addToDate(T, start, sign === '+' ? parsed : -parsed, unit);
   const fromToday = result ? today.until(result, { largestUnit: 'days' }).days : 0;
   return (
@@ -232,6 +236,7 @@ function AddSubtract({ T }: { T: TemporalApi }) {
           <Input
             inputMode="numeric"
             value={amount}
+            placeholder={String(SAMPLE_AMOUNT)}
             aria-invalid={Number.isNaN(parsed)}
             onChange={(event) => setAmount(event.target.value)}
             className={`${bigInput} font-mono`}
@@ -255,6 +260,7 @@ function AddSubtract({ T }: { T: TemporalApi }) {
       {result ? (
         <Stats
           live
+          muted={isSample}
           items={[
             { lead: true, label: t('result'), value: longDate(result) },
             {

@@ -14,12 +14,15 @@ registerStrings('words', en, zh);
 
 const SPEEDS = { slow: 200, average: 238, fast: 300 } as const;
 const SPEAKING_WPM = 150;
+const SAMPLE =
+  'Small Web Tools is a set of little helpers that run in your browser. Paste a paragraph here and the counts update as you type.\n\nEmoji like 👍🏽 count as one character.';
 
 export function WordsTool() {
   const { t, i18n } = useTranslation(['words', 'common']);
-  const [input, setInput] = useState(() => t('sample'));
+  const [input, setInput] = useState('');
+  const isSample = input === '';
   const [speed, setSpeed] = useState<keyof typeof SPEEDS>('average');
-  const stats = useMemo(() => textStats(input), [input]);
+  const stats = useMemo(() => textStats(isSample ? SAMPLE : input), [input, isSample]);
   const number = new Intl.NumberFormat(i18n.language);
   const duration = (seconds: number) =>
     seconds < 60 ? t('seconds', { count: seconds }) : t('minutes', { count: Math.round(seconds / 60) });
@@ -52,7 +55,11 @@ export function WordsTool() {
         {strip.map(([key, value]) => (
           <div key={key} className="flex flex-col gap-0.5 bg-sf px-3.5 py-2.5">
             <dt className="text-[13px] text-mu">{t(`stats.${key}`)}</dt>
-            <dd className="m-0 font-head text-[22px] font-extrabold tabular-nums">{value}</dd>
+            <dd
+              className={`m-0 font-head text-[22px] font-extrabold tabular-nums ${isSample ? 'text-mu' : ''}`}
+            >
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -88,12 +95,12 @@ export function WordsTool() {
           id="words-input"
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder={t('placeholder')}
+          placeholder={SAMPLE}
           className="min-h-56 bg-bg"
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-mu">
-          <span>{t('note', { count: stats.lines })}</span>
-          {stats.topWords.length > 0 && (
+          <span>{isSample ? '' : t('note', { count: stats.lines })}</span>
+          {!isSample && stats.topWords.length > 0 && (
             <span className="flex flex-wrap items-center gap-1.5">
               {t('topWords')}
               {stats.topWords.map((item) => (

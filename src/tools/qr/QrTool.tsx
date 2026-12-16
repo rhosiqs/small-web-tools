@@ -12,13 +12,14 @@ import { copyImage } from '@/lib/clipboard';
 import { cn } from '@/lib/cn';
 import { saveBlob, saveText } from '@/lib/download';
 import { useMode } from '@/lib/useMode';
-import { useStored } from '@/lib/useStored';
+import { useStored, useStoredText } from '@/lib/useStored';
 import { rasterise } from '@/tools/svg-png/svg';
 import {
   BAR_HEIGHT,
   BAR_MARGIN,
   BAR_WIDTH,
   BARCODE_FORMATS,
+  BARCODE_SAMPLES,
   type BarcodeFormat,
   type BarcodeStyle,
   barcodeSvg,
@@ -31,10 +32,13 @@ import {
   type Content,
   type ContentType,
   DEFAULT_CONTENT,
+  EMPTY_CONTENT,
   forStorage,
   isContent,
   payload,
   type WifiSecurity,
+  withoutStoredSamples,
+  withSample,
 } from './content';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
@@ -69,7 +73,6 @@ const TYPE_ICONS: Record<ContentType, IconName> = {
 const QR_SIZES = [512, 1024, 2048] as const;
 const BAR_SCALES = [1, 2, 4] as const;
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
-const isString = (value: unknown): value is string => typeof value === 'string';
 const isQrSize = (value: unknown): value is number => QR_SIZES.includes(value as 512);
 
 interface Output {
@@ -85,9 +88,13 @@ export function QrTool() {
   const { t } = useTranslation(['qr', 'common']);
   const toast = useToast();
   const [mode, setMode] = useMode(QR_MODES, 'qr');
-  const [stored, setStored] = useStored<Content>('qr.content', DEFAULT_CONTENT, isContent);
+  const [stored, setStored] = useStored<Content>('qr.content', EMPTY_CONTENT, isContent);
   const [password, setPassword] = useState('');
-  const content = useMemo(() => ({ ...stored, password }), [stored, password]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a one-time clean-up when the page opens
+  useEffect(() => setStored((current) => withoutStoredSamples(current)), []);
+  // What the fields show (possibly empty) and what the code encodes (the greyed example when empty).
+  const typed = useMemo(() => withSample({ ...stored, password }), [stored, password]);
+  const content = typed.content;
   const setContent = (patch: Partial<Content>) => {
     if ('password' in patch) setPassword(patch.password ?? '');
     setStored((current) => forStorage({ ...current, ...patch }));
@@ -98,8 +105,11 @@ export function QrTool() {
   const [logoError, setLogoError] = useState('');
   const [qrSize, setQrSize] = useStored<number>('qr.size', 1024, isQrSize);
 
-  const [barValue, setBarValue] = useStored('qr.barcodeValue', 'SWT-2026-0001', isString);
   const [bar, setBar] = useStored<BarcodeStyle>('qr.barcode', DEFAULT_BARCODE, isBarcodeStyle);
+  const [barTyped, setBarValue] = useStoredText('qr.barcodeValue', BARCODE_SAMPLES.code128);
+  const barSample = barTyped.trim() === '';
+  const barValue = barSample ? BARCODE_SAMPLES[bar.format] : barTyped;
+  const isSample = mode === 'qr' ? typed.sample : barSample;
   const updateBar = (patch: Partial<BarcodeStyle>) => setBar((current) => ({ ...current, ...patch }));
   const [barScale, setBarScale] = useState<1 | 2 | 4>(2);
   const [barSvg, setBarSvg] = useState<string | null>(null);
@@ -256,6 +266,7 @@ export function QrTool() {
                   alt={mode === 'qr' ? t('previewAlt') : t('barcodeAlt')}
                   className={cn(
                     'block max-h-full max-w-full',
+                    isSample && 'opacity-40',
                     mode === 'qr' ? 'w-full max-w-[300px] [:fullscreen>&]:max-w-[80vmin]' : 'w-full',
                   )}
                   style={{ aspectRatio: `${output.width} / ${output.height}` }}
@@ -300,7 +311,7 @@ export function QrTool() {
                   size="lg"
                   icon="download"
                   onClick={downloadPng}
-                  disabled={!output}
+                  disabled={!output || isSample}
                   className="flex-1"
                 >
                   {t('downloadPng')}
@@ -338,12 +349,18 @@ export function QrTool() {
                   icon="download"
                   iconSize={16}
                   onClick={downloadSvg}
-                  disabled={!output}
+                  disabled={!output || isSample}
                   className="flex-1"
                 >
                   {t('svg')}
                 </Button>
-                <Button icon="copy" iconSize={16} onClick={copy} disabled={!output} className="flex-1">
+                <Button
+                  icon="copy"
+                  iconSize={16}
+                  onClick={copy}
+                  disabled={!output || isSample}
+                  className="flex-1"
+                >
                   {t('copyImage')}
                 </Button>
               </div>
@@ -376,7 +393,11 @@ export function QrTool() {
                     );
                   })}
                 </div>
-                <ContentFields content={content} setContent={setContent} problem={problem} />
+                <ContentFields
+                  content={typed.sample ? { ...content, ...sampleBlanks(content.type) } : content}
+                  setContent={setContent}
+                  problem={problem}
+                />
               </Card>
 
               <Card className="flex flex-col gap-[18px]">
@@ -530,7 +551,7 @@ export function QrTool() {
                       <Input
                         value={style.caption}
                         maxLength={40}
-                        placeholder={t('captionPlaceholder')}
+                        placeholder="SCAN ME"
                         onChange={(event) => updateStyle({ caption: event.target.value })}
                       />
                     </label>
@@ -597,7 +618,8 @@ export function QrTool() {
                         id={id}
                         aria-describedby={describedBy}
                         aria-invalid={barProblem ? true : undefined}
-                        value={barValue}
+                        value={barTyped}
+                        placeholder={BARCODE_SAMPLES[bar.format]}
                         spellCheck={false}
                         onChange={(event) => setBarValue(event.target.value)}
                         className="font-mono"
@@ -688,6 +710,7 @@ function ContentFields({
               aria-describedby={describedBy}
               aria-invalid={error ? true : undefined}
               value={content.link}
+              placeholder={DEFAULT_CONTENT.link}
               onChange={(event) => setContent({ link: event.target.value })}
             />
           )}
@@ -702,6 +725,7 @@ function ContentFields({
               aria-describedby={describedBy}
               aria-invalid={error ? true : undefined}
               value={content.text}
+              placeholder={DEFAULT_CONTENT.text}
               onChange={(event) => setContent({ text: event.target.value })}
               className="min-h-24"
             />
@@ -717,6 +741,7 @@ function ContentFields({
                 id={id}
                 aria-describedby={describedBy}
                 value={content.ssid}
+                placeholder={DEFAULT_CONTENT.ssid}
                 onChange={(event) => setContent({ ssid: event.target.value })}
               />
             )}
@@ -772,6 +797,7 @@ function ContentFields({
                 aria-describedby={describedBy}
                 aria-invalid={error ? true : undefined}
                 value={content.email}
+                placeholder={DEFAULT_CONTENT.email}
                 onChange={(event) => setContent({ email: event.target.value })}
               />
             )}
@@ -803,10 +829,20 @@ function ContentFields({
               aria-describedby={describedBy}
               aria-invalid={error ? true : undefined}
               value={content.phone}
+              placeholder={DEFAULT_CONTENT.phone}
               onChange={(event) => setContent({ phone: event.target.value })}
             />
           )}
         </Field>
       );
   }
+}
+
+/** The fields of a type blanked again for display, so the example shows only as placeholders. */
+function sampleBlanks(type: Content['type']): Partial<Content> {
+  if (type === 'link') return { link: '' };
+  if (type === 'text') return { text: '' };
+  if (type === 'wifi') return { ssid: '', password: '' };
+  if (type === 'email') return { email: '', subject: '' };
+  return { phone: '' };
 }

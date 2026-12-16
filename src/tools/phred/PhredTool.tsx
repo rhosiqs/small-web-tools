@@ -28,13 +28,16 @@ const TABLE = [0, 3, 10, 13, 20, 30, 37, 40, 50, 60] as const;
 export function PhredTool() {
   const { t, i18n } = useTranslation('phred');
   const [kind, setKind] = useState<PhredInput>('q');
-  const [input, setInput] = useState('30');
+  const [input, setInput] = useState('');
   const [offset, setOffset] = useState<Offset>(33);
   const last = useRef<QualitySummary>({ q: 30 });
+  // Empty input works on a greyed example (Q30), shown as the placeholder.
+  const sample = kind === 'q' ? '30' : kind === 'p' ? '0.001' : (fastqChar(30, offset) ?? '');
+  const isSample = input.trim() === '';
 
   let summary: QualitySummary | null = null;
   try {
-    summary = readQuality(kind, input, offset);
+    summary = readQuality(kind, isSample ? sample : input, offset);
     last.current = summary;
   } catch (error) {
     if (!(error instanceof PhredError)) throw error;
@@ -48,6 +51,7 @@ export function PhredTool() {
 
   const switchKind = (next: PhredInput) => {
     setKind(next);
+    if (isSample) return;
     if (next === 'q') setInput(String(Number(q.toFixed(2))));
     else if (next === 'p') setInput(String(Number(p.toPrecision(3))));
     else setInput(fastqChar(q, offset) ?? '');
@@ -94,6 +98,7 @@ export function PhredTool() {
                   aria-describedby={describedBy}
                   aria-invalid={invalid}
                   value={input}
+                  placeholder={sample}
                   onChange={(event) => setInput(event.target.value)}
                   inputMode={kind === 'fastq' ? 'text' : 'decimal'}
                   spellCheck={false}
@@ -113,7 +118,9 @@ export function PhredTool() {
             {stats.map(([key, value]) => (
               <div key={key} className="flex flex-col gap-0.5 bg-sf px-3.5 py-2.5">
                 <dt className="text-[13px] text-mu">{t(`stats.${key}`)}</dt>
-                <dd className="m-0 font-head text-[22px] font-bold tabular-nums">{value}</dd>
+                <dd className={cn('m-0 font-head text-[22px] font-bold tabular-nums', isSample && 'text-mu')}>
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -208,7 +215,7 @@ export function PhredTool() {
                   onClick={() => pickQ(value)}
                   className={cn(
                     'cursor-pointer border-b border-bd last:border-0 hover:bg-sf2',
-                    !invalid && rounded === value && 'bg-acs',
+                    !invalid && !isSample && rounded === value && 'bg-acs',
                   )}
                 >
                   <td className="p-0">

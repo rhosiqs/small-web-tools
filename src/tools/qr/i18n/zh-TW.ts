@@ -67,7 +67,6 @@ const zh: Mirror<typeof en> = {
   logoNotImage: '這不是圖片檔。',
   caption: '說明文字',
   captionText: '文字',
-  captionPlaceholder: '例如：掃我',
   captionPosition: '位置',
   positions: { below: '條碼下方', above: '條碼上方' },
   advanced: '進階',

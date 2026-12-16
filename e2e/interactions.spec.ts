@@ -107,3 +107,23 @@ test('a static copy without the server says so instead of a generic error', asyn
   await page.getByRole('button', { name: 'Look up' }).click();
   await expect(page.getByText('only works on the live site')).toBeVisible();
 });
+
+// Examples are greyed placeholders: inputs start empty, so typing never means deleting first,
+// and nothing can be copied or downloaded until the person types their own content.
+test('examples are placeholders, not prefilled values', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/qr');
+  const link = page.getByLabel('Web address');
+  await expect(link).toHaveValue('');
+  await expect(link).toHaveAttribute('placeholder', /^https:/);
+  await expect(page.getByRole('button', { name: 'Download PNG' })).toBeDisabled();
+  await link.fill('https://example.com');
+  await expect(page.getByRole('button', { name: 'Download PNG' })).toBeEnabled();
+  await fresh(page, 'zh-TW');
+  for (const path of ['/encode', '/text', '/words', '/markdown', '/mermaid', '/random']) {
+    await page.goto(path);
+    const box = page.locator('textarea').first();
+    await expect(box, path).toHaveValue('');
+    expect(await box.getAttribute('placeholder'), path).not.toMatch(/[\u4e00-\u9fff]/);
+  }
+});

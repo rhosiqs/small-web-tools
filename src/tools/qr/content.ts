@@ -31,6 +31,45 @@ export const DEFAULT_CONTENT: Content = {
   phone: '+886 2 1234 5678',
 };
 
+/** Starts empty: DEFAULT_CONTENT supplies greyed examples until something is typed. */
+export const EMPTY_CONTENT: Content = {
+  ...DEFAULT_CONTENT,
+  link: '',
+  text: '',
+  ssid: '',
+  email: '',
+  phone: '',
+};
+
+/** The fields that must be filled for each type; when all are empty the example is used. */
+const MAIN_FIELDS: Record<Content['type'], (keyof Content)[]> = {
+  link: ['link'],
+  text: ['text'],
+  wifi: ['ssid', 'password'],
+  email: ['email', 'subject'],
+  phone: ['phone'],
+};
+
+/** Older builds stored the examples as real values; clear them once when the page opens. */
+export function withoutStoredSamples(content: Content): Content {
+  const cleaned = { ...content };
+  for (const key of ['link', 'text', 'ssid', 'email', 'phone'] as const) {
+    if (cleaned[key] === DEFAULT_CONTENT[key]) cleaned[key] = '';
+  }
+  return cleaned;
+}
+
+/** Empty fields of the current type replaced by the example. */
+export function withSample(content: Content): { content: Content; sample: boolean } {
+  const cleaned = content;
+  const fields = MAIN_FIELDS[cleaned.type];
+  const sample = fields.every((key) => cleaned[key] === '');
+  if (!sample) return { content: cleaned, sample };
+  const filled = { ...cleaned };
+  for (const key of fields) (filled as Record<string, unknown>)[key] = DEFAULT_CONTENT[key];
+  return { content: filled, sample };
+}
+
 export type ContentProblem = 'empty' | 'link' | 'email' | 'phone' | 'ssid' | 'password';
 
 /** Wi-Fi fields escape \ ; , : and " with a backslash (the de-facto ZXing format). */

@@ -11,7 +11,18 @@ export interface Stat {
 }
 
 /** A hairline grid of labelled values. The lead cell takes a wider column on large screens. */
-export function Stats({ items, className, live }: { items: Stat[]; className?: string; live?: boolean }) {
+/** `muted` greys the values when they come from an example rather than the person's input. */
+export function Stats({
+  items,
+  className,
+  live,
+  muted,
+}: {
+  items: Stat[];
+  className?: string;
+  live?: boolean;
+  muted?: boolean;
+}) {
   const hasLead = items.some((item) => item.lead);
   return (
     <dl
@@ -39,6 +50,7 @@ export function Stats({ items, className, live }: { items: Stat[]; className?: s
             className={cn(
               'm-0 font-head font-bold break-words',
               item.lead ? 'text-[30px] leading-tight text-ac' : 'text-[18px]',
+              muted && (item.lead ? 'text-tx2' : 'text-mu'),
               item.mono && 'font-mono',
             )}
           >

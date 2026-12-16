@@ -3,7 +3,6 @@ import type en from './en';
 
 const zh: Mirror<typeof en> = {
   sequence: '序列',
-  placeholder: "貼上序列，例如 5'-ATGGCC-3' 或 AUGGCC",
   types: { dna: 'DNA', rna: 'RNA', empty: '空白' },
   length: '{{count}} 個鹼基 · GC {{gc}}%',
   direction: '輸入股方向',

@@ -11,7 +11,7 @@ import { type ApiFailure, getJson } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useServerConsent } from '@/lib/consent';
 import { readStored, writeStored } from '@/lib/storage';
-import { useStored } from '@/lib/useStored';
+import { useStored, useStoredText } from '@/lib/useStored';
 import { type CurrencyCode, RATE_CURRENCIES, type RatesResponse } from '@/shared/api';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
@@ -23,7 +23,6 @@ const CACHE_KEY = 'currency.rates';
 const CACHE_MS = 60 * 60 * 1000;
 const isCode = (value: unknown): value is CurrencyCode =>
   typeof value === 'string' && (RATE_CURRENCIES as readonly string[]).includes(value);
-const isString = (value: unknown): value is string => typeof value === 'string';
 
 interface CachedRates {
   fetched: number;
@@ -41,6 +40,9 @@ async function loadRates(): Promise<{ data: RatesResponse } | { failure: ApiFail
   return { data: result.data };
 }
 
+const SAMPLE_AMOUNT = '1,000';
+const SAMPLE_RATE = '32.40';
+
 export function CurrencyTool() {
   const { t, i18n } = useTranslation(['currency', 'common']);
   const lang = i18n.language;
@@ -51,10 +53,10 @@ export function CurrencyTool() {
       return null;
     }
   }, [lang]);
-  const [amountText, setAmountText] = useStored('currency.amount', '1,000', isString);
+  const [amountText, setAmountText] = useStoredText('currency.amount', SAMPLE_AMOUNT);
   const [from, setFrom] = useStored<CurrencyCode>('currency.from', 'USD', isCode);
   const [to, setTo] = useStored<CurrencyCode>('currency.to', 'TWD', isCode);
-  const [rateInput, setRateInput] = useStored('currency.rate', '32.40', isString);
+  const [rateInput, setRateInput] = useStoredText('currency.rate', SAMPLE_RATE);
   const consent = useServerConsent('rates');
   const [rates, setRates] = useState<RatesResponse | null>(null);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
@@ -81,9 +83,14 @@ export function CurrencyTool() {
     if (live && liveRate) setRateInput(rateText(liveRate));
   }, [live, liveRate, setRateInput]);
 
-  const amount = parseAmount(amountText);
-  const rate = parseRate(rateInput);
+  // Empty fields work on greyed examples, shown as placeholders. The example rate only fits USD → TWD.
+  const amountSample = amountText.trim() === '';
+  const rateSample = rateInput.trim() === '';
+  const sampleRate = from === 'USD' && to === 'TWD' ? SAMPLE_RATE : '';
+  const amount = parseAmount(amountSample ? SAMPLE_AMOUNT : amountText);
+  const rate = parseRate(rateSample ? sampleRate : rateInput);
   const result = amount !== null && rate !== null ? formatMoney(amount * rate, to, lang) : '—';
+  const resultSample = amountSample || rateSample;
   const updated = rates
     ? new Date(rates.updated * 1000).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' })
     : '';
@@ -91,7 +98,7 @@ export function CurrencyTool() {
   const swap = () => {
     setFrom(to);
     setTo(from);
-    if (rate) setRateInput(rateText(1 / rate));
+    if (rate && !rateSample) setRateInput(rateText(1 / rate));
   };
   const currencyOptions = RATE_CURRENCIES.map((code) => (
     <option key={code} value={code} title={names?.of(code) ?? code}>
@@ -125,6 +132,7 @@ export function CurrencyTool() {
                   aria-label={t('amount')}
                   aria-invalid={amount === null}
                   value={amountText}
+                  placeholder={SAMPLE_AMOUNT}
                   onChange={(event) => setAmountText(event.target.value)}
                   className="h-[52px] text-[22px]"
                 />
@@ -148,7 +156,10 @@ export function CurrencyTool() {
                 <output
                   aria-labelledby="currency-to"
                   aria-live="polite"
-                  className="flex h-[52px] items-center truncate rounded-[10px] bg-sf2 px-3 font-mono text-[22px] font-semibold"
+                  className={cn(
+                    'flex h-[52px] items-center truncate rounded-[10px] bg-sf2 px-3 font-mono text-[22px] font-semibold',
+                    resultSample && 'text-mu',
+                  )}
                 >
                   {result}
                 </output>
@@ -178,6 +189,7 @@ export function CurrencyTool() {
                 aria-label={t('rateField', { from, to })}
                 aria-invalid={rate === null}
                 value={rateInput}
+                placeholder={sampleRate}
                 onChange={(event) => {
                   setRateInput(event.target.value);
                   setManual(true);
@@ -293,7 +305,7 @@ export function CurrencyTool() {
                 <dt>
                   {value.toLocaleString(lang)} {from}
                 </dt>
-                <dd className="m-0 font-semibold">
+                <dd className={cn('m-0 font-semibold', rateSample && 'text-mu')}>
                   {rate ? `${formatMoney(value * rate, to, lang)} ${to}` : '—'}
                 </dd>
               </div>

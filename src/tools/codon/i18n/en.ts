@@ -6,7 +6,6 @@ const en = {
     add: 'Custom group',
     title: 'New highlight group',
     name: 'Group name',
-    namePlaceholder: 'e.g. Aromatic',
     color: 'Colour',
     colors: { violet: 'Violet', teal: 'Teal', rose: 'Rose', lime: 'Lime', sky: 'Sky' },
     aminos: 'Amino acids',

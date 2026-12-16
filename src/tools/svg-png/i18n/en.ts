@@ -1,7 +1,6 @@
 const en = {
   source: 'SVG',
   open: 'Open .svg',
-  placeholder: 'Paste SVG code, or drop an .svg file here',
   preview: 'Preview',
   size: '{{width}} × {{height}} px',
   output: 'PNG output',

@@ -3,7 +3,6 @@ const en = {
   entries: 'Entries · {{count}}',
   entriesLabel: 'Entries',
   sort: 'Sort',
-  placeholder: 'One entry per line',
   hint: 'One entry per line. Kept on this device.',
   spin: 'Spin',
   spinning: 'Spinning…',

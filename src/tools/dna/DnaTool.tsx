@@ -22,12 +22,16 @@ function baseStyle(base: string) {
   return { background: `var(--base-${key}-bg)`, color: `var(--base-${key}-fg)` };
 }
 
+const SAMPLE = "5'-ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG-3'";
+
 export function DnaTool() {
   const { t } = useTranslation(['dna', 'common']);
-  const [input, setInput] = useState("5'-ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG-3'");
+  const [input, setInput] = useState('');
+  // Empty input works on a greyed example, shown as the placeholder.
+  const isSample = input.trim() === '';
   const [direction, setDirection] = useState<'53' | '35'>('53');
   const [group, setGroup] = useState<'none' | 'codons'>('codons');
-  const parsed = useMemo(() => parseSequence(input), [input]);
+  const parsed = useMemo(() => parseSequence(isSample ? SAMPLE : input), [input, isSample]);
   const out = useMemo(() => convertSequence(parsed, direction), [parsed, direction]);
   const rna = parsed.kind === 'rna';
   const show = (value: string) => (group === 'codons' ? groupCodons(value) : value);
@@ -118,7 +122,7 @@ export function DnaTool() {
           id="dna-input"
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder={t('placeholder')}
+          placeholder={SAMPLE}
           spellCheck={false}
           className="min-h-20 bg-bg font-mono text-[16px] tracking-wide break-all"
         />
@@ -171,7 +175,12 @@ export function DnaTool() {
                 <span className="text-[14px] font-semibold">{row.label}</span>
                 <span className="font-mono text-[11px] text-mu">{row.dir}</span>
               </dt>
-              <dd className="m-0 font-mono text-[15px] tracking-wide break-all max-sm:order-3 max-sm:col-span-2">
+              <dd
+                className={cn(
+                  'm-0 font-mono text-[15px] tracking-wide break-all max-sm:order-3 max-sm:col-span-2',
+                  isSample && 'text-mu',
+                )}
+              >
                 {row.value || '—'}
               </dd>
               <dd className="m-0">
@@ -180,7 +189,7 @@ export function DnaTool() {
                   iconOnly
                   label={t('copyRow', { name: row.label })}
                   value={row.copy}
-                  disabled={!row.copy}
+                  disabled={isSample || !row.copy}
                 />
               </dd>
             </div>
@@ -197,7 +206,10 @@ export function DnaTool() {
               {Array.from({ length: FIGURE_BASES }, (_, i) => (
                 <span
                   key={`t${i}`}
-                  className="flex h-7 items-center justify-center rounded-[6px] text-[14px] font-semibold"
+                  className={cn(
+                    'flex h-7 items-center justify-center rounded-[6px] text-[14px] font-semibold',
+                    isSample && 'opacity-50',
+                  )}
                   style={top[i] ? baseStyle(top[i]) : undefined}
                 >
                   {top[i] ?? ''}
@@ -206,7 +218,11 @@ export function DnaTool() {
               <span className="text-right text-mu">3′</span>
               <span />
               {Array.from({ length: FIGURE_BASES }, (_, i) => (
-                <span key={`b${i}`} aria-hidden="true" className="flex h-4 justify-center gap-[3px]">
+                <span
+                  key={`b${i}`}
+                  aria-hidden="true"
+                  className={cn('flex h-4 justify-center gap-[3px]', isSample && 'opacity-50')}
+                >
                   {top[i] &&
                     Array.from({ length: /[GC]/.test(top[i]) ? 3 : 2 }, (_, k) => (
                       <span key={k} className="h-full w-px bg-bd2" />
@@ -218,7 +234,10 @@ export function DnaTool() {
               {Array.from({ length: FIGURE_BASES }, (_, i) => (
                 <span
                   key={`c${i}`}
-                  className="flex h-7 items-center justify-center rounded-[6px] text-[14px] font-semibold"
+                  className={cn(
+                    'flex h-7 items-center justify-center rounded-[6px] text-[14px] font-semibold',
+                    isSample && 'opacity-50',
+                  )}
                   style={bottom[i] ? baseStyle(bottom[i]) : undefined}
                 >
                   {bottom[i] ?? ''}

@@ -1,6 +1,5 @@
 const en = {
   sequence: 'Sequence',
-  placeholder: "Paste a sequence, e.g. 5'-ATGGCC-3' or AUGGCC",
   types: { dna: 'DNA', rna: 'RNA', empty: 'Empty' },
   length: '{{count}} bases · GC {{gc}}%',
   direction: 'Input strand is',

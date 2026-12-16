@@ -17,7 +17,6 @@ const en = {
   backgrounds: { solid: 'Solid', clear: 'Transparent' },
   source: 'Source',
   open: 'Open .mmd',
-  placeholder: 'Write or paste Mermaid code',
   preview: 'Preview',
   status: { rendering: 'Rendering…', ok: 'Rendered on this device', stale: 'Showing last good version' },
   zoomIn: 'Zoom in',

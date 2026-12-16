@@ -11,7 +11,7 @@ import { useToast } from '@/components/ui/Toast';
 import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { baseName, saveBlob, saveText } from '@/lib/download';
-import { useStored } from '@/lib/useStored';
+import { useStored, useStoredText } from '@/lib/useStored';
 import { rasterise } from '@/tools/svg-png/svg';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
@@ -32,7 +32,6 @@ const SCALES = ['2', '1', '4'] as const;
 type Scale = (typeof SCALES)[number];
 type Background = 'solid' | 'clear';
 
-const isString = (value: unknown): value is string => typeof value === 'string';
 const isTheme = (value: unknown): value is DiagramTheme => THEMES.includes(value as DiagramTheme);
 const isTemplate = (value: unknown): value is TemplateId => TEMPLATE_IDS.includes(value as TemplateId);
 const isBackground = (value: unknown): value is Background => value === 'solid' || value === 'clear';
@@ -43,8 +42,11 @@ type Failure = Extract<RenderResult, { ok: false }>;
 export function MermaidTool() {
   const { t } = useTranslation(['mermaid', 'common']);
   const toast = useToast();
-  const [source, setSource] = useStored('mermaid.source', TEMPLATES.flowchart, isString);
+  const [typed, setSource] = useStoredText('mermaid.source', ...Object.values(TEMPLATES));
   const [template, setTemplate] = useStored<TemplateId>('mermaid.template', 'flowchart', isTemplate);
+  // An empty editor previews the chosen template greyed out; it is also the editor's placeholder.
+  const isSample = typed.trim() === '';
+  const source = isSample ? TEMPLATES[template] : typed;
   const [theme, setTheme] = useStored<DiagramTheme>('mermaid.theme', 'default', isTheme);
   const [background, setBackground] = useStored<Background>('mermaid.background', 'solid', isBackground);
   const [scale, setScale] = useStored<Scale>('mermaid.scale', '2', isScale);
@@ -94,7 +96,7 @@ export function MermaidTool() {
 
   const fill = background === 'solid' ? THEME_BACKGROUND[theme] : null;
   const prepared = useMemo(() => (svg ? prepareExport(svg, fill) : null), [svg, fill]);
-  const lines = lineCount(source);
+  const lines = lineCount(typed);
 
   const openFile = async (file: File | undefined) => {
     if (!file) return;
@@ -109,9 +111,9 @@ export function MermaidTool() {
   };
 
   const pickTemplate = (id: TemplateId) => {
-    const previous = source;
+    const previous = typed;
     setTemplate(id);
-    if (previous === TEMPLATES[id]) return;
+    if (isSample || previous === TEMPLATES[id]) return;
     setSource(TEMPLATES[id]);
     toast(t('templateReplaced', { name: t(`templates.${id}`) }), () => setSource(previous));
   };
@@ -217,10 +219,10 @@ export function MermaidTool() {
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <Button onClick={downloadSource} aria-label={t('downloadSource')} disabled={!source.trim()}>
+            <Button onClick={downloadSource} aria-label={t('downloadSource')} disabled={isSample}>
               .mmd
             </Button>
-            <Button onClick={downloadSvg} aria-label={t('downloadSvg')} disabled={!prepared}>
+            <Button onClick={downloadSvg} aria-label={t('downloadSvg')} disabled={!prepared || isSample}>
               .svg
             </Button>
             <span className="inline-flex">
@@ -229,7 +231,7 @@ export function MermaidTool() {
                 icon="download"
                 iconSize={16}
                 onClick={downloadPng}
-                disabled={!prepared}
+                disabled={!prepared || isSample}
                 aria-label={t('downloadPngFull')}
                 className="rounded-r-none"
               >
@@ -315,12 +317,12 @@ export function MermaidTool() {
               </div>
               <textarea
                 id="mermaid-source"
-                value={source}
+                value={typed}
                 onChange={(event) => setSource(event.target.value)}
                 onScroll={(event) => {
                   if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop;
                 }}
-                placeholder={t('placeholder')}
+                placeholder={TEMPLATES[template]}
                 spellCheck={false}
                 aria-invalid={failure ? true : undefined}
                 aria-describedby={failure ? 'mermaid-error' : undefined}
@@ -400,7 +402,7 @@ export function MermaidTool() {
                     aria-label={t('diagram')}
                     className={cn(
                       'm-auto transition-opacity [&>svg]:block [&>svg]:h-full [&>svg]:w-full',
-                      failure && 'opacity-45',
+                      (failure || isSample) && 'opacity-45',
                     )}
                     style={{ width: prepared.width * zoom, height: prepared.height * zoom }}
                     // Mermaid runs with securityLevel "strict", which sanitises labels and drops scripts.

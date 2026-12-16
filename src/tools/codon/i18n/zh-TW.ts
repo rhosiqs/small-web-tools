@@ -9,7 +9,6 @@ const zh: Mirror<typeof en> = {
     add: '自訂分組',
     title: '新增標示分組',
     name: '分組名稱',
-    namePlaceholder: '例如：芳香族',
     color: '顏色',
     colors: { violet: '紫', teal: '青', rose: '玫瑰', lime: '萊姆', sky: '天藍' },
     aminos: '胺基酸',

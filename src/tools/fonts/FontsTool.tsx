@@ -70,6 +70,8 @@ function usePreviewFamily(family: FontFamilyInfo): string | null | undefined {
   return state;
 }
 
+const SAMPLE_TEXT = 'Small tools, big help 123';
+
 export function FontsTool() {
   const { t } = useTranslation(['fonts', 'common']);
   const consent = useServerConsent('fonts');
@@ -77,7 +79,7 @@ export function FontsTool() {
   const [result, setResult] = useState<FontsResponse | null>(null);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [busy, setBusy] = useState(false);
-  const [sample, setSample] = useState(() => t('defaultSample'));
+  const [sample, setSample] = useState('');
   const valid = !text.trim() || looksLikeSite(text);
 
   const scan = async (value = text) => {
@@ -219,6 +221,7 @@ export function FontsTool() {
               <Input
                 id="font-sample"
                 value={sample}
+                placeholder={SAMPLE_TEXT}
                 onChange={(event) => setSample(event.target.value)}
                 className="h-9 w-72 text-[14px] max-sm:w-44"
               />
@@ -233,7 +236,12 @@ export function FontsTool() {
           ) : (
             <ul className="m-0 grid list-none gap-px overflow-hidden rounded-[16px] border border-bd bg-bd p-0">
               {result.families.map((family) => (
-                <FamilyRow key={family.family} family={family} sample={sample} pageHost={host} />
+                <FamilyRow
+                  key={family.family}
+                  family={family}
+                  sample={sample || SAMPLE_TEXT}
+                  pageHost={host}
+                />
               ))}
             </ul>
           )}

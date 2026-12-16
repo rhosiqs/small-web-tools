@@ -16,17 +16,22 @@ registerStrings('number', en, zh);
 
 const FROM = ['dec', 'roman'] as const;
 
+const SAMPLE = 2026n;
+
 export function NumberTool() {
   const { t, i18n } = useTranslation('number');
   // ?from=roman comes from the old Roman Numeral Converter links.
   const [from] = useMode(FROM, 'dec', 'from');
   const [base, setBase] = useState<Base>(from);
-  const [input, setInput] = useState(from === 'roman' ? 'MMXXVI' : '2026');
-  const lastValid = useRef<bigint>(2026n);
+  const [input, setInput] = useState('');
+  const lastValid = useRef<bigint>(SAMPLE);
+  // Empty input works on a greyed example, shown as the placeholder.
+  const sample = plainNumber(base, SAMPLE);
+  const isSample = input.trim() === '';
 
   let value: bigint | null = null;
   try {
-    value = parseNumber(base, input);
+    value = parseNumber(base, isSample ? sample : input);
     lastValid.current = value;
   } catch {
     value = null;
@@ -36,7 +41,7 @@ export function NumberTool() {
   const name = t(`names.${base}`);
 
   const pickBase = (next: Base) => {
-    const plain = value !== null ? plainNumber(next, value) : '';
+    const plain = value !== null && !isSample ? plainNumber(next, value) : '';
     setBase(next);
     setInput(plain);
   };
@@ -69,6 +74,7 @@ export function NumberTool() {
               aria-describedby={describedBy}
               aria-invalid={invalid}
               value={input}
+              placeholder={sample}
               onChange={(event) => setInput(event.target.value)}
               inputMode={base === 'dec' ? 'numeric' : 'text'}
               autoComplete="off"
@@ -96,7 +102,7 @@ export function NumberTool() {
                 )}
               >
                 <dt className="text-[13px] text-tx2">{t(`names.${id}`)}</dt>
-                <dd className="m-0 font-mono text-[17px] font-medium break-all">
+                <dd className={cn('m-0 font-mono text-[17px] font-medium break-all', isSample && 'text-mu')}>
                   {formatted ?? <span className="text-[14px] text-mu">— {t('romanRange')}</span>}
                 </dd>
                 <dd className="m-0">
@@ -105,7 +111,7 @@ export function NumberTool() {
                     iconOnly
                     label={t('copyValue', { name: t(`names.${id}`) })}
                     value={formatted ?? ''}
-                    disabled={!formatted}
+                    disabled={isSample || !formatted}
                   />
                 </dd>
               </div>

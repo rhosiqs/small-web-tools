@@ -50,11 +50,11 @@ Hidden content goes here.
 `;
 
 export const CODE_SAMPLE = `export function toBase64(text: string) {
-  // UTF-8 first, so 中文 and emoji survive
+  // UTF-8 first, so accents and emoji survive
   const bytes = new TextEncoder().encode(text);
   let binary = '';
   for (const b of bytes) binary += String.fromCharCode(b);
   return btoa(binary);
 }
 
-toBase64('Hello, 世界');  // "SGVsbG8sIOS4lueVjA=="`;
+toBase64('Héllo, world');  // "SMOpbGxvLCB3b3JsZA=="`;

@@ -13,7 +13,6 @@ import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { baseName, safeFileName, saveBlob, saveText } from '@/lib/download';
 import { formatSize, prettyName } from '@/lib/format';
-import { aviPoster } from './avi';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 import { clock, inspectMedia, type MediaInfo } from './inspect';
@@ -680,7 +679,8 @@ function AviPreview({ item }: { item: Item }) {
   useEffect(() => {
     let url: string | null = null;
     let live = true;
-    void aviPoster(item.file)
+    void import('./avi')
+      .then(({ aviPoster }) => aviPoster(item.file))
       .then((blob) => {
         if (!blob || !live) return;
         url = URL.createObjectURL(blob);

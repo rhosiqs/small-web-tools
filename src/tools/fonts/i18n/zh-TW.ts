@@ -19,7 +19,6 @@ const zh: Mirror<typeof en> = {
   fileCount_one: '{{count}} 個字型檔',
   fileCount_other: '{{count}} 個字型檔',
   previewText: '預覽文字',
-  defaultSample: '小工具，大幫助 Small tools 123',
   copyCss: '複製 CSS',
   roles: { headings: '標題', body: '內文', code: '程式碼' },
   variable: '可變字型',

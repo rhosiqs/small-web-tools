@@ -21,7 +21,6 @@ const zh: Mirror<typeof en> = {
     task: '待辦',
     table: '表格',
   },
-  placeholderText: '文字',
   chars_one: '{{count, number}} 個字元',
   chars_other: '{{count, number}} 個字元',
   addBlock: '加入區塊',
@@ -46,7 +45,6 @@ const zh: Mirror<typeof en> = {
     tip: '小提示',
     warning: '警告',
   },
-  blockSample: '你的文字',
   preview: '預覽',
   githubRemoves: 'GitHub 會移除：{{items}}',
   githubKeepsAll: 'GitHub 會保留這些 HTML',
@@ -78,7 +76,6 @@ const zh: Mirror<typeof en> = {
     copied: '已複製圖片',
     copyFailed: '這個瀏覽器無法複製圖片，請改用下載。',
     exportFailed: '無法產生圖片。試著縮小字級或減少程式碼。',
-    placeholder: '在這裡貼上程式碼',
   },
 };
 

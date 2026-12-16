@@ -20,7 +20,6 @@ const zh: Mirror<typeof en> = {
   backgrounds: { solid: '實色', clear: '透明' },
   source: '原始碼',
   open: '開啟 .mmd',
-  placeholder: '輸入或貼上 Mermaid 程式碼',
   preview: '預覽',
   status: { rendering: '繪製中…', ok: '在本機繪製', stale: '顯示上一個可用版本' },
   zoomIn: '放大',

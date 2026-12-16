@@ -16,7 +16,6 @@ const en = {
   fileCount_one: '{{count}} font file',
   fileCount_other: '{{count}} font files',
   previewText: 'Preview text',
-  defaultSample: 'Small tools, big help 123',
   copyCss: 'Copy CSS',
   roles: { headings: 'Headings', body: 'Body text', code: 'Code' },
   variable: 'variable',

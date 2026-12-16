@@ -64,7 +64,6 @@ const en = {
   logoNotImage: 'That file isn’t an image.',
   caption: 'Caption',
   captionText: 'Text',
-  captionPlaceholder: 'e.g. SCAN ME',
   captionPosition: 'Position',
   positions: { below: 'Below the code', above: 'Above the code' },
   advanced: 'Advanced',
