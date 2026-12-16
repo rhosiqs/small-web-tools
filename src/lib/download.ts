@@ -17,7 +17,9 @@ export function saveText(text: string, fileName: string, type = 'text/plain;char
 
 /** Replaces characters that are not safe in file names on common systems. */
 export function safeFileName(name: string, fallback = 'download'): string {
-  const cleaned = Array.from(name, (char) => (char.charCodeAt(0) < 32 || '\\/:*?"<>|'.includes(char) ? '-' : char))
+  const cleaned = Array.from(name, (char) =>
+    char.charCodeAt(0) < 32 || '\\/:*?"<>|'.includes(char) ? '-' : char,
+  )
     .join('')
     .replace(/-+/g, '-')
     .replace(/\s+/g, ' ')

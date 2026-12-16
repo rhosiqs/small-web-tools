@@ -18,7 +18,7 @@ registerStrings('encode', en, zh);
 export const CODECS = ['base64', 'url', 'unicode', 'hex'] as const;
 
 export function EncodeTool() {
-  const { t } = useTranslation('encode');
+  const { t } = useTranslation(['encode', 'common']);
   const [codec, setCodec] = useMode<Codec>(CODECS, 'base64');
   const [direction, setDirection] = useState<Direction>('encode');
   const [input, setInput] = useState('Hello, 世界! Small tools, big help.');

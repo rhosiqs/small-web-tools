@@ -2,7 +2,9 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useCallback } from 'react';
 
 export function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | undefined {
-  return typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
+  return typeof value === 'string' && (allowed as readonly string[]).includes(value)
+    ? (value as T)
+    : undefined;
 }
 
 /** A tool mode kept in the URL (?mode=...), so each mode can be linked and old URLs can land on it. */
@@ -14,7 +16,10 @@ export function useMode<T extends string>(modes: readonly T[], fallback: T, key 
     (next: T) => {
       void navigate({
         to: '.',
-        search: (previous: Record<string, unknown>) => ({ ...previous, [key]: next === fallback ? undefined : next }),
+        search: (previous: Record<string, unknown>) => ({
+          ...previous,
+          [key]: next === fallback ? undefined : next,
+        }),
         replace: true,
       } as never);
     },

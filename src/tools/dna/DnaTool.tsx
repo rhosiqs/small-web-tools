@@ -23,7 +23,7 @@ function baseStyle(base: string) {
 }
 
 export function DnaTool() {
-  const { t } = useTranslation('dna');
+  const { t } = useTranslation(['dna', 'common']);
   const [input, setInput] = useState("5'-ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG-3'");
   const [direction, setDirection] = useState<'53' | '35'>('53');
   const [group, setGroup] = useState<'none' | 'codons'>('codons');

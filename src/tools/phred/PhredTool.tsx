@@ -14,8 +14,8 @@ import {
   formatAccuracy,
   formatProbability,
   type Offset,
-  type PhredInput,
   PhredError,
+  type PhredInput,
   type QualitySummary,
   readQuality,
 } from './phred';
@@ -52,7 +52,7 @@ export function PhredTool() {
     else if (next === 'p') setInput(String(Number(p.toPrecision(3))));
     else setInput(fastqChar(q, offset) ?? '');
   };
-  const useQ = (value: number) => {
+  const pickQ = (value: number) => {
     setKind('q');
     setInput(String(value));
   };
@@ -145,7 +145,7 @@ export function PhredTool() {
                 key={mark}
                 type="button"
                 aria-pressed={!invalid && rounded === mark}
-                onClick={() => useQ(mark)}
+                onClick={() => pickQ(mark)}
                 className={cn(
                   'h-9 cursor-pointer rounded-full border px-3 text-[14px]',
                   !invalid && rounded === mark ? 'border-pr bg-pr text-prf' : 'border-bd2 bg-sf hover:bg-sf2',
@@ -213,7 +213,7 @@ export function PhredTool() {
                     <button
                       type="button"
                       aria-label={t('use', { q: value })}
-                      onClick={() => useQ(value)}
+                      onClick={() => pickQ(value)}
                       className="h-[35px] w-full cursor-pointer px-4 text-left font-semibold"
                     >
                       {value}

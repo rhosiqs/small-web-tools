@@ -1,4 +1,11 @@
-import { createRootRoute, type ErrorComponentProps, Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import {
+  createRootRoute,
+  type ErrorComponentProps,
+  Link,
+  Outlet,
+  useNavigate,
+  useRouterState,
+} from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CommandPalette } from '@/components/layout/CommandPalette';

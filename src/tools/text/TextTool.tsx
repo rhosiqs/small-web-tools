@@ -28,7 +28,7 @@ export function countWords(text: string): number {
 }
 
 export function TextTool() {
-  const { t } = useTranslation('text');
+  const { t } = useTranslation(['text', 'common']);
   // ?mode=slash comes from the old Slashes Converter links.
   const [initial] = useMode(['slash', 'case'] as const, 'case');
   const [op, setOp] = useState<Op>(initial === 'slash' ? 'toForward' : 'title');

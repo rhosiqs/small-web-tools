@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CodonRouteImport } from './routes/codon'
 import { Route as DnaRouteImport } from './routes/dna'
 import { Route as EncodeRouteImport } from './routes/encode'
 import { Route as NumberRouteImport } from './routes/number'
@@ -20,6 +21,11 @@ import { Route as WordsRouteImport } from './routes/words'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodonRoute = CodonRouteImport.update({
+  id: '/codon',
+  path: '/codon',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DnaRoute = DnaRouteImport.update({
@@ -55,6 +61,7 @@ const WordsRoute = WordsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/codon': typeof CodonRoute
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/number': typeof NumberRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/codon': typeof CodonRoute
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/number': typeof NumberRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/codon': typeof CodonRoute
   '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/number': typeof NumberRoute
@@ -84,12 +93,28 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/dna' | '/encode' | '/number' | '/phred' | '/text' | '/words'
+    | '/'
+    | '/codon'
+    | '/dna'
+    | '/encode'
+    | '/number'
+    | '/phred'
+    | '/text'
+    | '/words'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dna' | '/encode' | '/number' | '/phred' | '/text' | '/words'
+  to:
+    | '/'
+    | '/codon'
+    | '/dna'
+    | '/encode'
+    | '/number'
+    | '/phred'
+    | '/text'
+    | '/words'
   id:
     | '__root__'
     | '/'
+    | '/codon'
     | '/dna'
     | '/encode'
     | '/number'
@@ -100,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CodonRoute: typeof CodonRoute
   DnaRoute: typeof DnaRoute
   EncodeRoute: typeof EncodeRoute
   NumberRoute: typeof NumberRoute
@@ -115,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/codon': {
+      id: '/codon'
+      path: '/codon'
+      fullPath: '/codon'
+      preLoaderRoute: typeof CodonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dna': {
@@ -164,6 +197,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CodonRoute: CodonRoute,
   DnaRoute: DnaRoute,
   EncodeRoute: EncodeRoute,
   NumberRoute: NumberRoute,

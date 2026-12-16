@@ -16,7 +16,7 @@ const SPEEDS = { slow: 200, average: 238, fast: 300 } as const;
 const SPEAKING_WPM = 150;
 
 export function WordsTool() {
-  const { t, i18n } = useTranslation('words');
+  const { t, i18n } = useTranslation(['words', 'common']);
   const [input, setInput] = useState(() => t('sample'));
   const [speed, setSpeed] = useState<keyof typeof SPEEDS>('average');
   const stats = useMemo(() => textStats(input), [input]);
