@@ -112,7 +112,7 @@ jobs:
     # Forks never get the Cloudflare secrets.
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -158,3 +158,11 @@ jobs:
             node -e 'const b=JSON.parse(require("fs").readFileSync("/tmp/body.json","utf8")); if (b.error) process.exit(1);' || failed=1
           done
           exit $failed
+      - name: Install Chromium for the live check
+        if: steps.upload.outputs.url != ''
+        run: npx playwright install --with-deps chromium
+      - name: Live check - Font Extractor on real sites through the preview
+        if: steps.upload.outputs.url != ''
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
+        run: npx playwright test --config playwright.live.config.ts
