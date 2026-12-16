@@ -96,6 +96,6 @@ export default {
   },
   contact: {
     title: 'Contact',
-    body: 'Questions or a privacy concern: write to <mail>{{email}}</mail> or open an issue on <github>GitHub</github>. Changes to this page are listed in the repository’s PRIVACY.md.',
+    body: 'Questions or a privacy concern: write to <mail>{{email}}</mail> or open an issue on <github>GitHub</github>. The date above shows the latest change; earlier versions are in the project’s history on GitHub.',
   },
 };

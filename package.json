@@ -18,13 +18,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
-    "check:i18n": "node --no-warnings scripts/check-i18n.mjs",
+    "check:i18n": "node --no-warnings scripts/check-i18n.mjs && node --no-warnings scripts/gen-legal.mjs --check",
     "check:bundle": "node scripts/check-bundle.mjs",
     "verify": "npm run lint && npm run typecheck && npm run check:i18n && npm run test && npm run build && npm run check:bundle",
     "deploy": "wrangler deploy",
     "predev": "node scripts/gen-namespaces.mjs",
     "prebuild": "node scripts/gen-namespaces.mjs",
-    "pretypecheck": "node scripts/gen-namespaces.mjs"
+    "pretypecheck": "node scripts/gen-namespaces.mjs",
+    "docs:legal": "node --no-warnings scripts/gen-legal.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",

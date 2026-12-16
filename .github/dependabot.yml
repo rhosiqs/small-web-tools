@@ -8,15 +8,15 @@ updates:
     groups:
       # Packages that must move together, or the install fails.
       react:
-        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
       tanstack-router:
-        patterns: ['@tanstack/react-router', '@tanstack/router-plugin']
+        patterns: ["@tanstack/react-router", "@tanstack/router-plugin"]
       mediabunny:
-        patterns: [mediabunny, '@mediabunny/*']
+        patterns: [mediabunny, "@mediabunny/*"]
       zxcvbn:
-        patterns: ['@zxcvbn-ts/*']
+        patterns: ["@zxcvbn-ts/*"]
       playwright:
-        patterns: ['@playwright/test', '@axe-core/playwright']
+        patterns: ["@playwright/test", "@axe-core/playwright"]
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions

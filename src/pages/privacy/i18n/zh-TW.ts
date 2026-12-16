@@ -97,7 +97,7 @@ const zh: Mirror<typeof en> = {
   },
   contact: {
     title: '聯絡',
-    body: '有問題或隱私疑慮，請寫信到 <mail>{{email}}</mail>，或在 <github>GitHub</github> 開 issue。此頁的變更記錄在儲存庫的 PRIVACY.zh-TW.md。',
+    body: '有問題或隱私疑慮，請寫信到 <mail>{{email}}</mail>，或在 <github>GitHub</github> 開 issue。頁首日期為最近一次變更，先前的版本都保存在 GitHub 上的專案記錄中。',
   },
 };
 

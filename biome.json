@@ -10,6 +10,8 @@
       "**",
       "!src/routeTree.gen.ts",
       "!src/i18n/toolNamespaces.ts",
+      "!PRIVACY*.md",
+      "!TERMS*.md",
       "!dist",
       "!node_modules",
       "!.wrangler",
