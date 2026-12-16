@@ -35,36 +35,6 @@ export function groupOf(amino: AminoCode): GroupId {
   return 'aci';
 }
 
-/**
- * One drawing step below the alpha carbon. Text is a condensed group; `benzene` draws a ring;
- * `ring` labels a heteroaromatic ring by name to keep the figure small.
- */
-export type SideStep = { text: string } | { benzene: true } | { ring: 'imidazole' | 'indole' };
-
-/** Side chains drawn top to bottom, as charged at pH 7. Proline closes its ring back to the nitrogen. */
-export const SIDE_CHAINS: Readonly<Record<Amino, readonly SideStep[]>> = {
-  Gly: [{ text: 'H' }],
-  Ala: [{ text: 'CH₃' }],
-  Val: [{ text: 'CH(CH₃)₂' }],
-  Leu: [{ text: 'CH₂' }, { text: 'CH(CH₃)₂' }],
-  Ile: [{ text: 'CH–CH₃' }, { text: 'CH₂' }, { text: 'CH₃' }],
-  Met: [{ text: 'CH₂' }, { text: 'CH₂' }, { text: 'S' }, { text: 'CH₃' }],
-  Phe: [{ text: 'CH₂' }, { benzene: true }],
-  Trp: [{ text: 'CH₂' }, { ring: 'indole' }],
-  Pro: [{ text: 'CH₂' }, { text: 'CH₂' }, { text: 'CH₂' }],
-  Ser: [{ text: 'CH₂' }, { text: 'OH' }],
-  Thr: [{ text: 'CH–OH' }, { text: 'CH₃' }],
-  Cys: [{ text: 'CH₂' }, { text: 'SH' }],
-  Tyr: [{ text: 'CH₂' }, { benzene: true }, { text: 'OH' }],
-  Asn: [{ text: 'CH₂' }, { text: 'C(=O)NH₂' }],
-  Gln: [{ text: 'CH₂' }, { text: 'CH₂' }, { text: 'C(=O)NH₂' }],
-  Lys: [{ text: 'CH₂' }, { text: 'CH₂' }, { text: 'CH₂' }, { text: 'CH₂' }, { text: 'NH₃⁺' }],
-  Arg: [{ text: 'CH₂' }, { text: 'CH₂' }, { text: 'CH₂' }, { text: 'NH' }, { text: 'C(NH₂)₂⁺' }],
-  His: [{ text: 'CH₂' }, { ring: 'imidazole' }],
-  Asp: [{ text: 'CH₂' }, { text: 'COO⁻' }],
-  Glu: [{ text: 'CH₂' }, { text: 'CH₂' }, { text: 'COO⁻' }],
-};
-
 export interface CustomGroup {
   id: string;
   name: string;
