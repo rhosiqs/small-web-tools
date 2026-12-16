@@ -17,6 +17,7 @@ import { Route as DateRouteImport } from './routes/date'
 import { Route as DnaRouteImport } from './routes/dna'
 import { Route as DocMetaRouteImport } from './routes/doc-meta'
 import { Route as EncodeRouteImport } from './routes/encode'
+import { Route as FolderRouteImport } from './routes/folder'
 import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as ImageMetaRouteImport } from './routes/image-meta'
 import { Route as IpRouteImport } from './routes/ip'
@@ -71,6 +72,11 @@ const DocMetaRoute = DocMetaRouteImport.update({
 const EncodeRoute = EncodeRouteImport.update({
   id: '/encode',
   path: '/encode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FolderRoute = FolderRouteImport.update({
+  id: '/folder',
+  path: '/folder',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FontsRoute = FontsRouteImport.update({
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/dna': typeof DnaRoute
   '/doc-meta': typeof DocMetaRoute
   '/encode': typeof EncodeRoute
+  '/folder': typeof FolderRoute
   '/fonts': typeof FontsRoute
   '/image-meta': typeof ImageMetaRoute
   '/ip': typeof IpRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/dna': typeof DnaRoute
   '/doc-meta': typeof DocMetaRoute
   '/encode': typeof EncodeRoute
+  '/folder': typeof FolderRoute
   '/fonts': typeof FontsRoute
   '/image-meta': typeof ImageMetaRoute
   '/ip': typeof IpRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/dna': typeof DnaRoute
   '/doc-meta': typeof DocMetaRoute
   '/encode': typeof EncodeRoute
+  '/folder': typeof FolderRoute
   '/fonts': typeof FontsRoute
   '/image-meta': typeof ImageMetaRoute
   '/ip': typeof IpRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/dna'
     | '/doc-meta'
     | '/encode'
+    | '/folder'
     | '/fonts'
     | '/image-meta'
     | '/ip'
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/dna'
     | '/doc-meta'
     | '/encode'
+    | '/folder'
     | '/fonts'
     | '/image-meta'
     | '/ip'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/dna'
     | '/doc-meta'
     | '/encode'
+    | '/folder'
     | '/fonts'
     | '/image-meta'
     | '/ip'
@@ -312,6 +324,7 @@ export interface RootRouteChildren {
   DnaRoute: typeof DnaRoute
   DocMetaRoute: typeof DocMetaRoute
   EncodeRoute: typeof EncodeRoute
+  FolderRoute: typeof FolderRoute
   FontsRoute: typeof FontsRoute
   ImageMetaRoute: typeof ImageMetaRoute
   IpRoute: typeof IpRoute
@@ -385,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/encode'
       fullPath: '/encode'
       preLoaderRoute: typeof EncodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/folder': {
+      id: '/folder'
+      path: '/folder'
+      fullPath: '/folder'
+      preLoaderRoute: typeof FolderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fonts': {
@@ -504,6 +524,7 @@ const rootRouteChildren: RootRouteChildren = {
   DnaRoute: DnaRoute,
   DocMetaRoute: DocMetaRoute,
   EncodeRoute: EncodeRoute,
+  FolderRoute: FolderRoute,
   FontsRoute: FontsRoute,
   ImageMetaRoute: ImageMetaRoute,
   IpRoute: IpRoute,

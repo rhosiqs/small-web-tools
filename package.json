@@ -45,6 +45,7 @@
     "hast-util-to-jsx-runtime": "2.3.7",
     "hast-util-to-string": "3.0.1",
     "i18next": "27.2.13",
+    "ignore": "7.0.18",
     "ipaddr.js": "2.5.0",
     "mediabunny": "1.66.8",
     "mermaid": "12.4.1",
