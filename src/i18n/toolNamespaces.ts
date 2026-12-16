@@ -6,6 +6,7 @@ import type currency from '@/tools/currency/i18n/en';
 import type date from '@/tools/date/i18n/en';
 import type dna from '@/tools/dna/i18n/en';
 import type encode from '@/tools/encode/i18n/en';
+import type ip from '@/tools/ip/i18n/en';
 import type number from '@/tools/number/i18n/en';
 import type password from '@/tools/password/i18n/en';
 import type phred from '@/tools/phred/i18n/en';
@@ -20,6 +21,7 @@ export type ToolNamespaces = {
   date: typeof date;
   dna: typeof dna;
   encode: typeof encode;
+  ip: typeof ip;
   number: typeof number;
   password: typeof password;
   phred: typeof phred;
