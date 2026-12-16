@@ -12,6 +12,7 @@ import type number from '@/tools/number/i18n/en';
 import type password from '@/tools/password/i18n/en';
 import type phred from '@/tools/phred/i18n/en';
 import type random from '@/tools/random/i18n/en';
+import type svgPng from '@/tools/svg-png/i18n/en';
 import type text from '@/tools/text/i18n/en';
 import type words from '@/tools/words/i18n/en';
 
@@ -28,6 +29,7 @@ export type ToolNamespaces = {
   password: typeof password;
   phred: typeof phred;
   random: typeof random;
+  'svg-png': typeof svgPng;
   text: typeof text;
   words: typeof words;
 };

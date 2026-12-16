@@ -22,6 +22,7 @@ import { Route as NumberRouteImport } from './routes/number'
 import { Route as PasswordRouteImport } from './routes/password'
 import { Route as PhredRouteImport } from './routes/phred'
 import { Route as RandomRouteImport } from './routes/random'
+import { Route as SvgPngRouteImport } from './routes/svg-png'
 import { Route as TextRouteImport } from './routes/text'
 import { Route as WordsRouteImport } from './routes/words'
 
@@ -90,6 +91,11 @@ const RandomRoute = RandomRouteImport.update({
   path: '/random',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SvgPngRoute = SvgPngRouteImport.update({
+  id: '/svg-png',
+  path: '/svg-png',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TextRoute = TextRouteImport.update({
   id: '/text',
   path: '/text',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
   '/random': typeof RandomRoute
+  '/svg-png': typeof SvgPngRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
   '/random': typeof RandomRoute
+  '/svg-png': typeof SvgPngRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
   '/random': typeof RandomRoute
+  '/svg-png': typeof SvgPngRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/password'
     | '/phred'
     | '/random'
+    | '/svg-png'
     | '/text'
     | '/words'
   fileRoutesByTo: FileRoutesByTo
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/password'
     | '/phred'
     | '/random'
+    | '/svg-png'
     | '/text'
     | '/words'
   id:
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/password'
     | '/phred'
     | '/random'
+    | '/svg-png'
     | '/text'
     | '/words'
   fileRoutesById: FileRoutesById
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   PasswordRoute: typeof PasswordRoute
   PhredRoute: typeof PhredRoute
   RandomRoute: typeof RandomRoute
+  SvgPngRoute: typeof SvgPngRoute
   TextRoute: typeof TextRoute
   WordsRoute: typeof WordsRoute
 }
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RandomRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/svg-png': {
+      id: '/svg-png'
+      path: '/svg-png'
+      fullPath: '/svg-png'
+      preLoaderRoute: typeof SvgPngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/text': {
       id: '/text'
       path: '/text'
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   PasswordRoute: PasswordRoute,
   PhredRoute: PhredRoute,
   RandomRoute: RandomRoute,
+  SvgPngRoute: SvgPngRoute,
   TextRoute: TextRoute,
   WordsRoute: WordsRoute,
 }
