@@ -161,6 +161,9 @@
 
 @layer base {
   html {
+    /* Reserve the scrollbar's space on every page so centred content never shifts
+       between pages that scroll and pages that don't. */
+    scrollbar-gutter: stable;
     background: var(--bg);
     color: var(--tx);
     font-family: var(--font-sans);
