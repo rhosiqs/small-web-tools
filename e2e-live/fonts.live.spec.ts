@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 // Runs only in CI against the deployed preview Worker: real sites, real font hosts, real CSP.
-// Each site reports what it found; the run fails only if no site yields a working preview.
+// Each site must find fonts, copy CSS, and preview them (or say the font host blocks it).
 
 const SITES = [
   'stripe.com',
@@ -22,14 +22,27 @@ interface Report {
   css: boolean;
   error?: string;
 }
-const reports: Report[] = [];
-
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+// A fresh preview version can take a moment before it answers quickly.
+test.beforeAll(async ({ request }) => {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const response = await request.get('/fonts', { timeout: 20_000 }).catch(() => null);
+    if (response?.ok()) return;
+    await new Promise((done) => setTimeout(done, 5000));
+  }
+});
+
+function record(r: Report) {
+  const line = `| ${r.site} | ${r.families.length} (${r.families.slice(0, 4).join(', ')}) | ${r.loaded} | ${r.blocked} | ${r.css ? 'yes' : 'no'} | ${r.hosts.slice(0, 2).join(' / ')} | ${r.error ?? ''} |`;
+  console.log(`RESULT ${line}`);
+  if (process.env.GITHUB_STEP_SUMMARY)
+    writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`, { flag: 'a' });
+}
 
 for (const site of SITES) {
   test(`Font Extractor on ${site}`, async ({ page }) => {
     const report: Report = { site, families: [], hosts: [], loaded: 0, blocked: 0, css: false };
-    reports.push(report);
     const cspErrors: string[] = [];
     page.on('console', (message) => {
       if (/Content Security Policy/i.test(message.text())) cspErrors.push(message.text());
@@ -42,7 +55,8 @@ for (const site of SITES) {
     const failure = page.locator('[role="alert"]');
     if (await failure.count()) {
       report.error = (await failure.first().innerText()).slice(0, 200);
-      return;
+      record(report);
+      throw new Error(`${site}: ${report.error}`);
     }
     const rows = page.locator('main li');
     report.families = await rows.locator('h3').allInnerTexts();
@@ -60,24 +74,14 @@ for (const site of SITES) {
       report.css = copied.includes('@font-face');
     }
     if (cspErrors.length) report.error = `CSP: ${cspErrors[0]?.slice(0, 200)}`;
+    record(report);
+    expect(report.families.length, 'families found').toBeGreaterThan(0);
+    expect(report.css, 'Copy CSS gives @font-face rules').toBe(true);
+    expect(cspErrors, 'no CSP violations').toEqual([]);
+    // Every family either previews or says its host blocked it; none is left hanging.
+    expect(report.loaded > 0 || report.blocked === report.families.length).toBe(true);
   });
 }
-
-test.afterAll(() => {
-  const lines = reports.map(
-    (r) =>
-      `| ${r.site} | ${r.families.length} (${r.families.slice(0, 4).join(', ')}) | ${r.loaded} | ${r.blocked} | ${r.css ? 'yes' : 'no'} | ${r.hosts.slice(0, 2).join(' / ')} | ${r.error ?? ''} |`,
-  );
-  const table = [
-    '| Site | Families | Previews loaded | Previews blocked | Copy CSS | Source | Error |',
-    '| --- | --- | --- | --- | --- | --- | --- |',
-    ...lines,
-  ].join('\n');
-  console.log(table);
-  if (process.env.GITHUB_STEP_SUMMARY)
-    writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${table}\n`, { flag: 'a' });
-  expect(reports.some((r) => r.families.length > 0 && r.loaded > 0 && r.css)).toBe(true);
-});
 
 // Diagnostic, logged only: scan limits per site, and whether a blocked preview is the font host's CORS policy.
 test('diagnose', async ({ request }) => {
