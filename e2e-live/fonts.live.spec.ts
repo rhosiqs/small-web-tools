@@ -78,3 +78,33 @@ test.afterAll(() => {
     writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${table}\n`, { flag: 'a' });
   expect(reports.some((r) => r.families.length > 0 && r.loaded > 0 && r.css)).toBe(true);
 });
+
+// Diagnostic: how sites that come back empty declare their fonts (logged, never fails).
+test('diagnose font declarations', async ({ request }) => {
+  for (const site of ['https://github.com/', 'https://stripe.com/']) {
+    const html = await (await request.get(site, { headers: { accept: 'text/html' } })).text();
+    const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]);
+    const sheets = links.filter((l) => /rel=["']?stylesheet/i.test(l));
+    const preloads = links.filter((l) => /as=["']?font/i.test(l));
+    console.log(`DIAG ${site} html=${html.length} sheets=${sheets.length} fontPreloads=${preloads.length}`);
+    for (const p of preloads.slice(0, 5)) console.log(`DIAG preload ${p.slice(0, 220)}`);
+    let index = 0;
+    for (const link of sheets) {
+      index += 1;
+      const href = /href=["']([^"']+)/i.exec(link)?.[1];
+      if (!href) continue;
+      const url = new URL(href, site).toString();
+      const css = await (await request.get(url)).text().catch(() => '');
+      const faces = (css.match(/@font-face/g) ?? []).length;
+      console.log(`DIAG sheet#${index} bytes=${css.length} faces=${faces} ${url.slice(0, 140)}`);
+    }
+    for (const site2 of [site]) {
+      const api = await request.get(`/api/fonts?url=${encodeURIComponent(site2)}`);
+      console.log(`DIAG api ${site2} ${(await api.text()).slice(0, 600)}`);
+    }
+  }
+  const font = await request
+    .get('https://b.stripecdn.com/', { headers: { origin: process.env.PREVIEW_URL ?? '' } })
+    .catch(() => null);
+  console.log(`DIAG stripecdn root status=${font?.status()}`);
+});
