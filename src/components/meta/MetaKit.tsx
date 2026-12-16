@@ -178,7 +178,12 @@ export function SummaryCard({ top, cells }: { top: ReactNode; cells: [string, st
         {cells.map(([label, value], index) => (
           <div
             key={label}
-            className={cn('min-w-0 border-bd border-t px-3 py-2', index % 2 === 1 && 'border-l')}
+            className={cn(
+              'min-w-0 border-bd border-t px-3 py-2',
+              index % 2 === 1 && 'border-l',
+              // An odd last cell spans the row, so the grid never ends ragged.
+              index === cells.length - 1 && index % 2 === 0 && 'col-span-2',
+            )}
           >
             <dt className="text-[12.5px] text-mu">{label}</dt>
             <dd className="m-0 truncate text-[14.5px] font-semibold" title={value}>

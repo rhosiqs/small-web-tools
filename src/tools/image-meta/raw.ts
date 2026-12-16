@@ -17,6 +17,8 @@ export interface RawParts {
   kind: RawKind;
   blocks: MetaBlock[];
   preview: Uint8Array | null;
+  /** CR3 only: the Canon maker note, stored as its own TIFF (CMT3). */
+  canonNote?: Uint8Array;
 }
 
 const CANON_UUID = '85c0b687820f11e08111f4ce462b6a48';
@@ -113,6 +115,7 @@ function cr3(bytes: Uint8Array): RawParts {
   const blocks: MetaBlock[] = [];
   let preview: Uint8Array | null = null;
   let thumbnail: Uint8Array | null = null;
+  let canonNote: Uint8Array | undefined;
   for (const top of boxes(bytes, 0, bytes.length)) {
     if (top.type === 'moov') {
       for (const inner of boxes(bytes, top.body, top.end)) {
@@ -121,6 +124,7 @@ function cr3(bytes: Uint8Array): RawParts {
           const data = bytes.subarray(item.body, item.end);
           if (item.type === 'CMT1') blocks.push({ bytes: data, kind: 'tiff' });
           if (item.type === 'CMT2') blocks.push({ bytes: rehome(data, EXIF_POINTER), kind: 'tiff' });
+          if (item.type === 'CMT3') canonNote = data;
           if (item.type === 'CMT4') blocks.push({ bytes: rehome(data, GPS_POINTER), kind: 'tiff' });
           if (item.type === 'THMB') thumbnail = jpegIn(bytes, item.body, item.end);
         }
@@ -132,7 +136,7 @@ function cr3(bytes: Uint8Array): RawParts {
       }
     }
   }
-  return { kind: 'cr3', blocks, preview: preview ?? thumbnail };
+  return { kind: 'cr3', blocks, preview: preview ?? thumbnail, canonNote };
 }
 
 function raf(bytes: Uint8Array): RawParts {

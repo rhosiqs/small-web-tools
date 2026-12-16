@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { fresh, watch } from './helpers';
 
@@ -160,4 +161,62 @@ test('Date Calculator uses the site calendar, by mouse, keyboard or typing', asy
   await start.blur();
   await expect(start).toHaveValue('2026-02-02');
   expectClean();
+});
+
+test('custom colours use the site colour picker, not the system dialog', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/qr');
+  await expect(page.locator('input[type="color"]')).toHaveCount(0);
+  await page.getByRole('textbox', { name: 'Link or text' }).fill('example.com');
+  const trigger = page.getByRole('button', { name: 'Custom colour' }).first();
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Custom colour' });
+  await expect(dialog).toBeVisible();
+  const hex = dialog.getByRole('textbox', { name: 'Hex colour' });
+  await hex.fill('#123456');
+  await expect(trigger.locator('span').first()).toHaveCSS('background-color', 'rgb(18, 52, 86)');
+  // Keyboard on the colour area changes the colour too.
+  await dialog.getByRole('slider', { name: 'Saturation and brightness' }).focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(hex).not.toHaveValue('#123456');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  await page.goto('/svg-png');
+  await expect(page.locator('input[type="color"]')).toHaveCount(0);
+  expectClean();
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`colour picker passes axe when open (${theme})`, async ({ page }) => {
+    await fresh(page, 'zh-TW', theme);
+    await page.goto('/qr');
+    await page.locator('button[aria-haspopup="dialog"]').first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      axe.violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html}`).join(', ')}`,
+      ),
+    ).toEqual([]);
+  });
+}
+
+test('the colour picker stays inside a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fresh(page);
+  await page.goto('/qr');
+  const trigger = page.getByRole('button', { name: 'Custom colour' }).first();
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const box = await page.getByRole('dialog').boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });

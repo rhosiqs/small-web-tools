@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColourPicker } from '@/components/ui/ColourPicker';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { cn } from '@/lib/cn';
 
@@ -61,27 +62,25 @@ export function Swatches({ label, value, colours, onChange, disabled, aside }: S
             />
           );
         })}
-        <label
-          title={t('customColour')}
-          className={cn(
-            'relative size-8 cursor-pointer overflow-hidden rounded-full border border-bd2',
-            custom ? 'shadow-[0_0_0_2px_var(--sf),0_0_0_4px_var(--ac)]' : '',
-          )}
-          style={{
-            background: custom
-              ? value
-              : 'conic-gradient(#f43f5e, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #f43f5e)',
-          }}
-        >
-          <span className="sr-only">{t('customColour')}</span>
-          <input
-            type="color"
-            disabled={disabled}
-            value={value}
-            onChange={(event) => onChange(event.target.value.toUpperCase())}
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-          />
-        </label>
+        <ColourPicker
+          value={value}
+          onChange={onChange}
+          label={t('customColour')}
+          disabled={disabled}
+          trigger={
+            <span
+              className={cn(
+                'block size-8 rounded-full border border-bd2',
+                custom ? 'shadow-[0_0_0_2px_var(--sf),0_0_0_4px_var(--ac)]' : '',
+              )}
+              style={{
+                background: custom
+                  ? value
+                  : 'conic-gradient(#f43f5e, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #f43f5e)',
+              }}
+            />
+          }
+        />
       </div>
     </div>
   );

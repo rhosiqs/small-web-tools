@@ -19,7 +19,7 @@ for (const lang of ['en', 'zh-TW'] as const) {
         /\b(common|tools|meta|tool)\.[a-z]+\.[a-zA-Z]+/,
       );
       const axe = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
       const summary = axe.violations.map(
         (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,

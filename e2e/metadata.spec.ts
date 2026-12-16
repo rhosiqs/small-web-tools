@@ -91,6 +91,7 @@ test('Image Metadata reads camera RAW files and shows their preview', async ({ p
   await expect.poll(() => preview.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBe(320);
   await expect(page.getByRole('img', { name: /Histogram/ })).toBeVisible();
   await expect(page.getByText('From the embedded preview')).toBeVisible();
+  await expect(page.getByText('12,345')).toBeVisible();
   expectClean();
 });
 

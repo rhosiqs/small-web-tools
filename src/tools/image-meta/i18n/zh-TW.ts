@@ -16,6 +16,8 @@ const zh: Mirror<typeof en> = {
     exposure: '曝光',
     size: '尺寸',
     colour: '色彩',
+    shutter: '快門次數',
+    images: '拍攝張數（快門）',
   },
   noPreview: '這個瀏覽器無法預覽此格式',
   histogram: {
@@ -47,6 +49,8 @@ const zh: Mirror<typeof en> = {
   openMap: '在 OpenStreetMap 開啟',
   tags: {
     GPSPosition: 'GPS 位置',
+    ShutterCount: '快門次數',
+    ImageCount: '拍攝張數（快門）',
     GPSAltitude: 'GPS 高度',
     GPSTimeStamp: 'GPS 時間',
     GPSDateStamp: 'GPS 日期',

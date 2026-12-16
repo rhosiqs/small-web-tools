@@ -14,7 +14,7 @@ const zh: Mirror<typeof en> = {
   },
   header: {
     searchTools: '搜尋工具',
-    switchLang: 'Switch to English',
+    switchLang: 'EN（Switch to English）',
     otherLang: 'EN',
     themeToLight: '切換為淺色主題',
     themeToDark: '切換為深色主題',
@@ -176,6 +176,12 @@ const zh: Mirror<typeof en> = {
     prev: '上個月',
     next: '下個月',
     today: '今天',
+  },
+  colourPicker: {
+    area: '飽和度與亮度',
+    areaValue: '飽和度 {{s}}%，亮度 {{v}}%',
+    hue: '色相',
+    hex: '十六進位色碼',
   },
 };
 

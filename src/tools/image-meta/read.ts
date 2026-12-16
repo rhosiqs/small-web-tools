@@ -1,5 +1,6 @@
 /** Read image metadata with ExifReader (loaded on first use) and shape it into rows for display. */
-import { type RawKind, rawParts } from './raw';
+import { type RawKind, type RawParts, rawParts } from './raw';
+import { jpegExifTiff, type ShutterCount, shutterCount } from './shutter';
 import { detectFormat, type EditableFormat } from './strip';
 
 export type Group = 'gps' | 'cam' | 'exp' | 'opt' | 'oth';
@@ -36,6 +37,8 @@ export interface ImageInfo {
   raw: RawKind | null;
   /** The embedded preview JPEG of a RAW file, for browsers that cannot show the file itself. */
   preview: Uint8Array | null;
+  /** From the maker notes, only for models whose layout is known. */
+  shutter: ShutterCount | null;
 }
 
 const SKIP = new Set([
@@ -182,6 +185,23 @@ function merge(parts: Tags[]): Tags {
   return merged;
 }
 
+function countFor(bytes: Uint8Array, raw: RawParts | null, tags: Tags): ShutterCount | null {
+  const exif = tags.exif ?? {};
+  const make = describe(exif.Make);
+  const model = describe(exif.Model);
+  if (!make || !model) return null;
+  if (raw?.kind === 'cr3') return shutterCount({ make, model, fileType: 'cr3', canonTiff: raw.canonNote });
+  if (raw?.kind === 'raf') {
+    const jpeg = raw.blocks[0]?.bytes;
+    const tiff = jpeg ? jpegExifTiff(jpeg) : null;
+    return tiff ? shutterCount({ make, model, fileType: 'other', tiff }) : null;
+  }
+  if (raw?.kind === 'tiff') return shutterCount({ make, model, fileType: 'other', tiff: bytes });
+  if (raw) return null;
+  const tiff = jpegExifTiff(bytes);
+  return tiff ? shutterCount({ make, model, fileType: 'jpeg', tiff }) : null;
+}
+
 export async function readImage(bytes: Uint8Array): Promise<ImageInfo> {
   const { default: ExifReader } = await import('exifreader');
   const loader = ExifReader.load as unknown as Loader;
@@ -200,13 +220,25 @@ export async function readImage(bytes: Uint8Array): Promise<ImageInfo> {
     }
     return null;
   };
+  const shutter = countFor(bytes, raw, tags);
+  const rows = toRows(tags);
+  if (shutter) {
+    rows.push({
+      id: 'makerNotes/shutter',
+      group: 'cam',
+      name: shutter.kind === 'images' ? 'ImageCount' : 'ShutterCount',
+      value: String(shutter.value),
+      private: false,
+    });
+  }
   return {
-    rows: toRows(tags),
+    rows,
     summary: summarise(tags),
     format: detectFormat(bytes),
     width: dimension('Width'),
     height: dimension('Height'),
     raw: raw?.kind ?? null,
     preview: raw?.preview ?? null,
+    shutter,
   };
 }

@@ -11,7 +11,7 @@ const en = {
   },
   header: {
     searchTools: 'Search tools',
-    switchLang: 'Switch to Traditional Chinese',
+    switchLang: '中文 (Switch to Traditional Chinese)',
     otherLang: '中文',
     themeToLight: 'Switch to light theme',
     themeToDark: 'Switch to dark theme',
@@ -175,6 +175,12 @@ const en = {
     prev: 'Previous month',
     next: 'Next month',
     today: 'Today',
+  },
+  colourPicker: {
+    area: 'Saturation and brightness',
+    areaValue: 'Saturation {{s}}%, brightness {{v}}%',
+    hue: 'Hue',
+    hex: 'Hex colour',
   },
 };
 

@@ -27,7 +27,7 @@ const en = {
   common: 'Common scores',
   tapToUse: 'Tap to use',
   table: { q: 'Q', error: 'Error', accuracy: 'Accuracy' },
-  use: 'Use Q{{q}}',
+  use: 'Use Q {{q}}',
 };
 
 export default en;

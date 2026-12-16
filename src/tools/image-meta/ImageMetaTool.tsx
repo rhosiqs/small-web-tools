@@ -331,6 +331,14 @@ function Summary({ item }: { item: Item }) {
         [t('summary.exposure'), summary.exposure],
         [t('summary.size'), width && height ? t('dims', { width, height }) : ''],
         [t('summary.colour'), summary.colour],
+        ...(item.info.shutter
+          ? ([
+              [
+                t(item.info.shutter.kind === 'images' ? 'summary.images' : 'summary.shutter'),
+                new Intl.NumberFormat(i18n.language).format(item.info.shutter.value),
+              ],
+            ] as [string, string][])
+          : []),
       ]}
     />
   );

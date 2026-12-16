@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
+import { ColourPicker } from '@/components/ui/ColourPicker';
 import { Input } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/Segmented';
@@ -267,12 +268,20 @@ export function SvgPngTool() {
               }))}
             />
             {background === 'custom' && (
-              <input
-                type="color"
-                aria-label={t('backgroundColour')}
+              <ColourPicker
                 value={colour}
-                onChange={(event) => setColour(event.target.value)}
-                className="h-9 w-full cursor-pointer rounded-[8px] border border-bd2 bg-sf"
+                onChange={setColour}
+                label={t('backgroundColour')}
+                className="w-full"
+                trigger={
+                  <span className="flex h-9 w-full min-w-0 items-center gap-2 rounded-[8px] border border-bd2 bg-sf px-1.5">
+                    <span
+                      className="size-6 shrink-0 rounded-[6px] border border-bd"
+                      style={{ background: colour }}
+                    />
+                    <span className="font-mono text-[13.5px] text-tx2">{colour.toUpperCase()}</span>
+                  </span>
+                }
               />
             )}
           </div>

@@ -36,6 +36,16 @@ class Tiff:
             if isinstance(value, tuple) and value[0] == 'ifd':
                 packed.append((tag, LONG, 1, struct.pack('<I', self.ifd(value[1]))))
                 continue
+            if isinstance(value, tuple) and value[0] == 'built':
+                # value = ('built', size, build(offset) -> bytes): data that must know where it lands
+                if len(self.buf) % 2:
+                    self.buf += b'\x00'
+                where = len(self.buf)
+                data = value[2](where)
+                assert len(data) == value[1]
+                self.buf += data
+                packed.append((tag, UNDEF, len(data), struct.pack('<I', where)))
+                continue
             if isinstance(value, tuple) and value[0] == 'blob':
                 packed.append((tag, LONG, 1, struct.pack('<I', self.append(value[1]))))
                 continue
@@ -87,10 +97,15 @@ thumb = jpeg(160, 120, (200, 120, 60))
 cmt1 = Tiff().root(ifd0('Canon', 'Canon EOS R6'))
 cmt2 = Tiff().root(EXIF)
 cmt4 = Tiff().root(GPS)
+# CMT3: Canon maker note as its own TIFF; CameraInfo (0x000d) holds ShutterCount at 0x0af1 for the R5/R6.
+camera_info = bytearray(0x1000)
+camera_info[0:2] = b'\xcc\xbb'
+struct.pack_into('<I', camera_info, 0x0af1, 12345)
+cmt3 = Tiff().root([(0x0007, ASCII, 'Firmware Version 1.8.1'), (0x000D, UNDEF, bytes(camera_info))])
 thmb = box(b'THMB', struct.pack('>BBBBHHIHH', 0, 0, 0, 0, 160, 120, len(thumb), 1, 0) + thumb)
 canon = uuid_box('85c0b687820f11e08111f4ce462b6a48',
                  box(b'CNCV', b'CanonCR3_001/01.09.00/00.00.00') + box(b'CMT1', cmt1) + box(b'CMT2', cmt2)
-                 + box(b'CMT4', cmt4) + thmb)
+                 + box(b'CMT3', cmt3) + box(b'CMT4', cmt4) + thmb)
 prvw = uuid_box('eaf42b5e1c984b88b9fbb7dc406e4d16', struct.pack('>Q', 1)
                 + box(b'PRVW', struct.pack('>IHHHHI', 0, 1, 320, 213, 1, len(preview)) + preview))
 cr3 = (box(b'ftyp', b'crx ' + struct.pack('>I', 1) + b'crx isom') + box(b'moov', canon) + prvw
@@ -99,8 +114,10 @@ open(f'{OUT}/canon.cr3', 'wb').write(cr3)
 
 # NEF-style TIFF: preview JPEG in a SubIFD, Exif and GPS pointers in IFD0.
 nef = Tiff()
+nikon_note = Tiff().root([(0x0001, UNDEF, b'0211'), (0x00A7, LONG, 54321)])
+nikon_note = b'Nikon\x00\x02\x11\x00\x00' + nikon_note
 nef_bytes = nef.root(ifd0('NIKON CORPORATION', 'NIKON Z 6') + [
-    (0x8769, LONG, ('ifd', EXIF)), (0x8825, LONG, ('ifd', GPS)),
+    (0x8769, LONG, ('ifd', EXIF + [(0x927C, UNDEF, nikon_note)])), (0x8825, LONG, ('ifd', GPS)),
     (0x014A, LONG, ('ifd', [(0x0103, SHORT, 6), (0x0201, LONG, ('blob', preview)), (0x0202, LONG, len(preview))])),
 ])
 open(f'{OUT}/nikon.nef', 'wb').write(nef_bytes)
@@ -112,7 +129,9 @@ orf = Tiff(b'IIRO').root(ifd0('OLYMPUS CORPORATION', 'E-M1MarkII') + [
 open(f'{OUT}/olympus.orf', 'wb').write(orf)
 
 # RAF: Fujifilm header pointing at an embedded JPEG that carries the EXIF.
-exif_tiff = Tiff().root(ifd0('FUJIFILM', 'X-T5') + [(0x8769, LONG, ('ifd', EXIF)), (0x8825, LONG, ('ifd', GPS))])
+fuji_ifd = struct.pack('<H', 2) + struct.pack('<HHI4s', 0x0000, 7, 4, b'0130') + struct.pack('<HHIHH', 0x1438, 3, 1, 0x8000 | 777, 0) + struct.pack('<I', 0)
+fuji_note = b'FUJIFILM' + struct.pack('<I', 12) + fuji_ifd
+exif_tiff = Tiff().root(ifd0('FUJIFILM', 'X-T5') + [(0x8769, LONG, ('ifd', EXIF + [(0x927C, UNDEF, fuji_note)])), (0x8825, LONG, ('ifd', GPS))])
 app1 = b'Exif\x00\x00' + exif_tiff
 base = jpeg(320, 213, (60, 120, 200))
 emb = base[:2] + b'\xff\xe1' + struct.pack('>H', len(app1) + 2) + app1 + base[2:]
@@ -122,4 +141,21 @@ header = header.ljust(148, b'\x00')
 struct.pack_into('>II', header, 84, len(header), len(emb))
 raf = bytes(header) + emb + b'\x00' * 64
 open(f'{OUT}/fuji.raf', 'wb').write(raf)
+# Sony ARW-style TIFF: 0x9050 is enciphered (c = b^3 mod 249); ShutterCount at 0x3a for the ILCE-7M3.
+ENC = bytes([(b * b * b) % 249 if b < 249 else b for b in range(256)])
+def sony_note(at):
+    ifd_at = at + 12
+    data_at = ifd_at + 2 + 12 + 4
+    plain = bytearray(0x200)
+    struct.pack_into('<I', plain, 0x3a, 23456)
+    ifd = struct.pack('<H', 1) + struct.pack('<HHII', 0x9050, 7, 0x200, data_at) + struct.pack('<I', 0)
+    return b'SONY DSC \x00\x00\x00' + ifd + bytes(ENC[b] for b in plain)
+sony_size = 12 + 2 + 12 + 4 + 0x200
+arw = Tiff().root(ifd0('SONY', 'ILCE-7M3') + [
+    (0x8769, LONG, ('ifd', EXIF + [(0x927C, UNDEF, ('built', sony_size, sony_note))])),
+    (0x8825, LONG, ('ifd', GPS)),
+    (0x014A, LONG, ('ifd', [(0x0103, SHORT, 6), (0x0201, LONG, ('blob', preview)), (0x0202, LONG, len(preview))])),
+])
+open(f'{OUT}/sony.arw', 'wb').write(arw)
+
 print('ok', len(cr3), len(nef_bytes), len(orf), len(raf))

@@ -13,6 +13,8 @@ const en = {
     exposure: 'Exposure',
     size: 'Size',
     colour: 'Colour',
+    shutter: 'Shutter count',
+    images: 'Image count (shutter)',
   },
   noPreview: 'No preview for this format in this browser',
   histogram: {
@@ -46,6 +48,8 @@ const en = {
   openMap: 'Open in OpenStreetMap',
   tags: {
     GPSPosition: 'GPS position',
+    ShutterCount: 'Shutter count',
+    ImageCount: 'Image count (shutter)',
     GPSAltitude: 'GPS altitude',
     GPSTimeStamp: 'GPS time',
     GPSDateStamp: 'GPS date',

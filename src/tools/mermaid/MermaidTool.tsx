@@ -370,7 +370,7 @@ export function MermaidTool() {
                 <button
                   type="button"
                   onClick={() => setZoom(1)}
-                  aria-label={t('zoomReset')}
+                  aria-label={t('zoomReset', { percent: Math.round(zoom * 100) })}
                   className="w-12 rounded-[8px] py-1 text-center font-mono text-[13px] text-mu tabular-nums hover:bg-sf2"
                 >
                   {Math.round(zoom * 100)}%

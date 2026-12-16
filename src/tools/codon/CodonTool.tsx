@@ -330,7 +330,10 @@ export function CodonTool() {
                           <button
                             type="button"
                             aria-pressed={amino === selectedAmino}
-                            aria-label={t('aminoAria', { amino: t(`aminos.${amino}`) })}
+                            aria-label={t('aminoAria', {
+                              short: amino === 'Stop' ? t('groups.stop') : amino,
+                              amino: t(`aminos.${amino}`),
+                            })}
                             onClick={() => setTyped(amino === selectedAmino ? '' : runFirst)}
                             className={cn(
                               'flex size-full cursor-pointer items-center justify-center rounded-[8px] font-sans font-semibold whitespace-nowrap hover:bg-sf2',

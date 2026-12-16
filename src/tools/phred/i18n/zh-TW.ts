@@ -25,7 +25,7 @@ const zh: Mirror<typeof en> = {
   common: '常見分數',
   tapToUse: '點一下即可使用',
   table: { q: 'Q', error: '錯誤率', accuracy: '準確度' },
-  use: '使用 Q{{q}}',
+  use: '使用 Q {{q}}',
 };
 
 export default zh;

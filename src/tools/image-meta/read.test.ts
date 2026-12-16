@@ -66,4 +66,25 @@ describe('camera RAW files', () => {
       expect(Array.from(info.preview?.subarray(0, 3) ?? [])).toEqual([0xff, 0xd8, 0xff]);
     });
   }
+
+  // ExifTool 13.65 reads the same counts from these files (Canon CameraInfo, Nikon 0x00a7,
+  // Sony enciphered 0x9050, FujiFilm ImageCount).
+  const counts: [string, number, 'shutter' | 'images'][] = [
+    ['canon.cr3', 12345, 'shutter'],
+    ['nikon.nef', 54321, 'shutter'],
+    ['sony.arw', 23456, 'shutter'],
+    ['fuji.raf', 777, 'images'],
+  ];
+  for (const [name, value, kind] of counts) {
+    it(`reads the shutter count from ${name}`, async () => {
+      const info = await readImage(fixture(`raw/${name}`));
+      expect(info.shutter).toEqual({ value, kind });
+    });
+  }
+
+  it('shows no shutter count where the model layout is unknown', async () => {
+    const info = await readImage(fixture('raw/olympus.orf'));
+    expect(info.shutter).toBeNull();
+    expect((await readImage(fixture('photo.jpg'))).shutter).toBeNull();
+  });
 });
