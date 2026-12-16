@@ -41,11 +41,11 @@ export function SvgPngTool() {
   const cleaned = useMemo(() => cleanSvg(source), [source]);
   const ok = typeof cleaned !== 'string';
   const ratio = ok ? cleaned.height / cleaned.width : 1;
+  // A data: URL needs no revoking, so it survives React's double-run of effects in development.
   const previewUrl = useMemo(
-    () => (ok ? URL.createObjectURL(new Blob([cleaned.svg], { type: 'image/svg+xml' })) : null),
+    () => (ok ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cleaned.svg)}` : null),
     [cleaned, ok],
   );
-  useEffect(() => () => void (previewUrl && URL.revokeObjectURL(previewUrl)), [previewUrl]);
 
   // A new drawing resets the output to 4× its own size (capped), like the design default.
   const intrinsic = ok ? `${cleaned.width}x${cleaned.height}` : '';

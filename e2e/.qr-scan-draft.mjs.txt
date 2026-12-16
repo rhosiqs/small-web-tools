@@ -1,0 +1,40 @@
+import { readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { readBarcodes, prepareZXingModule } from '/home/user/small-web-tools/node_modules/zxing-wasm/dist/es/reader/index.js';
+prepareZXingModule({ overrides: { wasmBinary: readFileSync('/home/user/small-web-tools/node_modules/zxing-wasm/dist/reader/zxing_reader.wasm').buffer } });
+
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+const p = await ctx.newPage();
+p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+await p.goto('http://localhost:5173/qr', { waitUntil: 'networkidle' });
+const decode = async (label) => {
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Download PNG' }).click()]);
+  const file = `/tmp/qrscan/${label}.png`;
+  await dl.saveAs(file);
+  const results = await readBarcodes(new Blob([readFileSync(file)], { type: 'image/png' }), { tryHarder: false });
+  console.log(label.padEnd(28), results.map((r) => `${r.format}:${r.text}`).join(' | ') || 'NOT DECODED');
+};
+for (const preset of ['Classic', 'Soft', 'Dots', 'Branded']) {
+  await p.getByRole('button', { name: preset, exact: true }).first().click();
+  await decode(`preset-${preset}`);
+}
+await p.locator('input[type=file]').first().setInputFiles({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" rx="3" fill="#C2410C"/></svg>') });
+await p.waitForTimeout(300);
+await p.getByLabel(/Logo size/).fill('30');
+await decode('branded-logo30');
+await p.getByRole('button', { name: 'Dots', exact: true }).first().click();
+await decode('dots-logo30');
+await p.getByRole('radio', { name: 'Wi-Fi' }).click();
+await p.getByLabel('Password').fill('sunny;morning:42');
+await decode('wifi');
+await p.getByRole('button', { name: 'Barcode' }).click();
+await p.waitForTimeout(1500);
+for (const [format, value] of [['code128', 'SWT-2026-0001'], ['ean13', '400638133393'], ['ean8', '9638507'], ['upca', '03600029145'], ['code39', 'ABC-123'], ['itf', '12345678']]) {
+  await p.getByLabel('Format').selectOption(format);
+  await p.getByLabel('Value', { exact: true }).fill(value);
+  await p.waitForTimeout(600);
+  await decode(`bar-${format}`);
+}
+await p.screenshot({ path: '/tmp/qrscan/barcode.png' });
+await b.close();

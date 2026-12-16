@@ -23,6 +23,7 @@ import { Route as MermaidRouteImport } from './routes/mermaid'
 import { Route as NumberRouteImport } from './routes/number'
 import { Route as PasswordRouteImport } from './routes/password'
 import { Route as PhredRouteImport } from './routes/phred'
+import { Route as QrRouteImport } from './routes/qr'
 import { Route as RandomRouteImport } from './routes/random'
 import { Route as SvgPngRouteImport } from './routes/svg-png'
 import { Route as TextRouteImport } from './routes/text'
@@ -98,6 +99,11 @@ const PhredRoute = PhredRouteImport.update({
   path: '/phred',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QrRoute = QrRouteImport.update({
+  id: '/qr',
+  path: '/qr',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RandomRoute = RandomRouteImport.update({
   id: '/random',
   path: '/random',
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
+  '/qr': typeof QrRoute
   '/random': typeof RandomRoute
   '/svg-png': typeof SvgPngRoute
   '/text': typeof TextRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
+  '/qr': typeof QrRoute
   '/random': typeof RandomRoute
   '/svg-png': typeof SvgPngRoute
   '/text': typeof TextRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
   '/phred': typeof PhredRoute
+  '/qr': typeof QrRoute
   '/random': typeof RandomRoute
   '/svg-png': typeof SvgPngRoute
   '/text': typeof TextRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/number'
     | '/password'
     | '/phred'
+    | '/qr'
     | '/random'
     | '/svg-png'
     | '/text'
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/number'
     | '/password'
     | '/phred'
+    | '/qr'
     | '/random'
     | '/svg-png'
     | '/text'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/number'
     | '/password'
     | '/phred'
+    | '/qr'
     | '/random'
     | '/svg-png'
     | '/text'
@@ -258,6 +270,7 @@ export interface RootRouteChildren {
   NumberRoute: typeof NumberRoute
   PasswordRoute: typeof PasswordRoute
   PhredRoute: typeof PhredRoute
+  QrRoute: typeof QrRoute
   RandomRoute: typeof RandomRoute
   SvgPngRoute: typeof SvgPngRoute
   TextRoute: typeof TextRoute
@@ -364,6 +377,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PhredRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/qr': {
+      id: '/qr'
+      path: '/qr'
+      fullPath: '/qr'
+      preLoaderRoute: typeof QrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/random': {
       id: '/random'
       path: '/random'
@@ -410,6 +430,7 @@ const rootRouteChildren: RootRouteChildren = {
   NumberRoute: NumberRoute,
   PasswordRoute: PasswordRoute,
   PhredRoute: PhredRoute,
+  QrRoute: QrRoute,
   RandomRoute: RandomRoute,
   SvgPngRoute: SvgPngRoute,
   TextRoute: TextRoute,
