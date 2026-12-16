@@ -81,7 +81,9 @@ export function PrivacyPage() {
                 </th>
                 {COLUMNS.map((column) => (
                   <td key={column} className="px-2 py-2.5 leading-relaxed text-tx2 last:pr-5 max-lg:p-0">
-                    <span className="font-semibold text-mu lg:hidden">{t('flows.label', { name: t(`flows.${column}`) })}</span>
+                    <span className="font-semibold text-mu lg:hidden">
+                      {t('flows.label', { name: t(`flows.${column}`) })}
+                    </span>
                     {t(`flows.rows.${row}.${column}`)}
                   </td>
                 ))}

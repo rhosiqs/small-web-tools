@@ -68,4 +68,9 @@ describe('renderMarkdown', () => {
     expect(pre && codeLanguage(pre)).toBe('bash');
     expect(pre && codeText(pre)).toBe('npm install');
   });
+  it('names task-list checkboxes after their item', () => {
+    const { html } = render('- [x] Ship v1\n- [ ] Write docs');
+    expect(html).toContain('aria-label="Ship v1"');
+    expect(html).toContain('aria-label="Write docs"');
+  });
 });

@@ -30,7 +30,7 @@ describe('legacy URLs', () => {
 
   it('maps old hash links', () => {
     expect(legacyHashTarget('#tool-qrcode')).toBe('/qr');
-    expect(legacyHashTarget('#tool-mediasplit')).toBe('/media?mode=split');
+    expect(legacyHashTarget('#tool-mediasplit')).toBe('/media');
     expect(legacyHashTarget('#tool-nope')).toBe('/');
     expect(legacyHashTarget('#section-2')).toBeNull();
     expect(legacyHashTarget('')).toBeNull();

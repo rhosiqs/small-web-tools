@@ -9,6 +9,7 @@
     "includes": [
       "**",
       "!src/routeTree.gen.ts",
+      "!src/i18n/toolNamespaces.ts",
       "!dist",
       "!node_modules",
       "!.wrangler",

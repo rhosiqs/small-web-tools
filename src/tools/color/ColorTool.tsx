@@ -176,13 +176,15 @@ export function ColorTool() {
               >
                 <dt className="text-[13px] font-semibold text-mu uppercase">{format}</dt>
                 <dd className="m-0 truncate font-mono text-[16px] font-medium">{formats[format]}</dd>
-                <span className="text-[13px] text-mu max-sm:hidden">{t(`notes.${format}`)}</span>
-                <CopyButton
-                  value={formats[format]}
-                  variant="ghost"
-                  iconOnly
-                  label={t('copyFormat', { format: format.toUpperCase() })}
-                />
+                <dd className="m-0 text-[13px] text-mu max-sm:hidden">{t(`notes.${format}`)}</dd>
+                <dd className="m-0">
+                  <CopyButton
+                    value={formats[format]}
+                    variant="ghost"
+                    iconOnly
+                    label={t('copyFormat', { format: format.toUpperCase() })}
+                  />
+                </dd>
               </div>
             ))}
           </dl>

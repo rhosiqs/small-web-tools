@@ -120,6 +120,20 @@ function images(options: RenderOptions, counter: { blocked: number }) {
   };
 }
 
+/** Task-list checkboxes get their item's text as a name, so screen readers say what is ticked. */
+function taskLabels() {
+  return (tree: Root) => {
+    visit(tree, 'element', (node: Element) => {
+      if (node.tagName !== 'li') return;
+      const box = node.children.find(
+        (child): child is Element =>
+          child.type === 'element' && child.tagName === 'input' && child.properties.type === 'checkbox',
+      );
+      if (box) box.properties.ariaLabel = hastText(node).trim();
+    });
+  };
+}
+
 export function renderMarkdown(source: string, options: RenderOptions): Rendered {
   const removed: string[] = [];
   const counter = { blocked: 0 };
@@ -131,6 +145,7 @@ export function renderMarkdown(source: string, options: RenderOptions): Rendered
     .use(collectRemoved(removed))
     .use(rehypeSanitize, schema)
     .use(alerts)
+    .use(taskLabels)
     .use(images(options, counter));
   const tree = processor.runSync(processor.parse(source)) as Root;
   return { tree, html: toHtml(tree), removed, blockedImages: counter.blocked };

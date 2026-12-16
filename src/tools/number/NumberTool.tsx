@@ -99,13 +99,15 @@ export function NumberTool() {
                 <dd className="m-0 font-mono text-[17px] font-medium break-all">
                   {formatted ?? <span className="text-[14px] text-mu">— {t('romanRange')}</span>}
                 </dd>
-                <CopyButton
-                  variant="ghost"
-                  iconOnly
-                  label={t('copyValue', { name: t(`names.${id}`) })}
-                  value={formatted ?? ''}
-                  disabled={!formatted}
-                />
+                <dd className="m-0">
+                  <CopyButton
+                    variant="ghost"
+                    iconOnly
+                    label={t('copyValue', { name: t(`names.${id}`) })}
+                    value={formatted ?? ''}
+                    disabled={!formatted}
+                  />
+                </dd>
               </div>
             );
           })}

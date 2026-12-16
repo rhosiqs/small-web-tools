@@ -174,13 +174,15 @@ export function DnaTool() {
               <dd className="m-0 font-mono text-[15px] tracking-wide break-all max-sm:order-3 max-sm:col-span-2">
                 {row.value || '—'}
               </dd>
-              <CopyButton
-                variant="ghost"
-                iconOnly
-                label={t('copyRow', { name: row.label })}
-                value={row.copy}
-                disabled={!row.copy}
-              />
+              <dd className="m-0">
+                <CopyButton
+                  variant="ghost"
+                  iconOnly
+                  label={t('copyRow', { name: row.label })}
+                  value={row.copy}
+                  disabled={!row.copy}
+                />
+              </dd>
             </div>
           ))}
         </dl>

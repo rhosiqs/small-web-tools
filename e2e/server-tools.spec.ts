@@ -1,0 +1,76 @@
+import { expect, test } from '@playwright/test';
+import { fresh, watch } from './helpers';
+
+// Server-backed tools ask before sending anything, and work against a mocked API.
+// Nothing here calls the real providers.
+
+test('Currency asks first, then converts with live rates', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  let calls = 0;
+  await page.route('**/api/rates', (route) => {
+    calls += 1;
+    return route.fulfill({
+      json: {
+        base: 'USD',
+        updated: 1_765_843_200,
+        rates: { USD: 1, EUR: 0.9, TWD: 32, JPY: 150, GBP: 0.8 },
+        source: { name: 'ExchangeRate-API', url: 'https://www.exchangerate-api.com' },
+      },
+    });
+  });
+  await page.goto('/currency');
+  await page.waitForLoadState('networkidle');
+  expect(calls).toBe(0);
+  await page.getByRole('button', { name: 'Allow and fetch' }).click();
+  await expect.poll(() => calls).toBe(1);
+  await expect(page.getByText('Using today’s rates')).toBeVisible();
+  expectClean();
+});
+
+test('IP Lookup asks first and sends only the typed address', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  const asked: string[] = [];
+  await page.route('**/api/ip**', (route) => {
+    asked.push(new URL(route.request().url()).search);
+    return route.fulfill({
+      json: {
+        ip: '8.8.8.8',
+        version: 4,
+        range: 'public',
+        location: {
+          city: 'Mountain View',
+          country: 'United States',
+          countryCode: 'US',
+          latitude: 37.4,
+          longitude: -122.1,
+        },
+        network: { asn: 15169, isp: 'Google LLC' },
+        source: 'ipwho.is',
+      },
+    });
+  });
+  await page.goto('/ip');
+  await page.getByRole('textbox').first().fill('8.8.8.8');
+  await page.waitForTimeout(300);
+  expect(asked).toEqual([]);
+  await page.getByRole('button', { name: 'Allow and look up' }).click();
+  await expect(page.getByText('Mountain View').first()).toBeVisible();
+  expect(asked.every((query) => query.includes('8.8.8.8'))).toBe(true);
+  // The map is a second opt-in: no OpenStreetMap frame until asked.
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expectClean();
+});
+
+test('Privacy page turns a remembered permission off', async ({ page }) => {
+  await fresh(page);
+  await page.addInitScript(() => localStorage.setItem('swt.consent.rates', 'true'));
+  await page.goto('/privacy');
+  const row = page.getByRole('listitem').filter({ hasText: 'Currency Converter' });
+  await expect(row.getByText('Allowed')).toBeVisible();
+  await row.getByRole('button', { name: 'Turn off' }).click();
+  await expect(row.getByText('Asks first')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear everything saved' }).click();
+  await expect(page.getByText('Everything this site saved here is gone.')).toBeVisible();
+});
