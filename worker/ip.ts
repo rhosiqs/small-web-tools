@@ -1,6 +1,6 @@
 import ipaddr from 'ipaddr.js';
 import type { IpResponse } from '../src/shared/api';
-import { fail, json, readLimited } from './http';
+import { fail, json, readLimited, USER_AGENT, upstreamFail } from './http';
 
 export function classify(input: string): { ip: string; version: 4 | 6; range: string } | null {
   const text = input.trim();
@@ -116,13 +116,13 @@ export async function handleIp(request: Request, fetcher: typeof fetch = fetch):
   let upstream: Response;
   try {
     upstream = await fetcher(`https://ipwho.is/${encodeURIComponent(base.ip)}`, {
-      headers: { accept: 'application/json' },
+      headers: { accept: 'application/json', 'user-agent': USER_AGENT },
       signal: AbortSignal.timeout(8000),
     });
   } catch {
-    return fail('upstream', 502);
+    return upstreamFail(0);
   }
-  if (!upstream.ok) return fail('upstream', 502);
+  if (!upstream.ok) return upstreamFail(upstream.status);
   const text = await readLimited(upstream, 64 * 1024);
   if (text === null) return fail('upstream', 502);
   let payload: IpWhoPayload;

@@ -1,5 +1,5 @@
 import { type CurrencyCode, RATE_CURRENCIES, type RatesResponse } from '../src/shared/api';
-import { fail, json, readLimited } from './http';
+import { fail, json, readLimited, USER_AGENT, upstreamFail } from './http';
 
 const PROVIDER = 'https://open.er-api.com/v6/latest/USD';
 const SOURCE = { name: 'ExchangeRate-API', url: 'https://www.exchangerate-api.com' };
@@ -29,14 +29,14 @@ export async function handleRates(fetcher: typeof fetch = fetch, now = Date.now(
   let upstream: Response;
   try {
     upstream = await fetcher(PROVIDER, {
-      headers: { accept: 'application/json' },
+      headers: { accept: 'application/json', 'user-agent': USER_AGENT },
       signal: AbortSignal.timeout(8000),
       cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
     } as RequestInit);
   } catch {
-    return fail('upstream', 502);
+    return upstreamFail(0);
   }
-  if (!upstream.ok) return fail('upstream', 502);
+  if (!upstream.ok) return upstreamFail(upstream.status);
   const text = await readLimited(upstream, 256 * 1024);
   if (text === null) return fail('upstream', 502);
   let picked: RatesResponse | null = null;

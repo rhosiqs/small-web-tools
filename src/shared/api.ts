@@ -84,4 +84,6 @@ export interface FontsResponse {
 export interface ApiError {
   error: 'bad-request' | 'rate-limited' | 'upstream' | 'blocked' | 'not-found' | 'too-large';
   retryAfter?: number;
+  /** For `upstream`: the provider's HTTP status, or 0 when it could not be reached. Helps diagnose outages. */
+  upstreamStatus?: number;
 }

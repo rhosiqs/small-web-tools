@@ -17,6 +17,13 @@ export function json(
   });
 }
 
+/** Identifies our requests to providers; some refuse requests that carry no User-Agent at all. */
+export const USER_AGENT = 'SmallWebTools/1.0 (+https://github.com/rhosiqs/small-web-tools)';
+
+export function upstreamFail(upstreamStatus: number) {
+  return json({ error: 'upstream', upstreamStatus } satisfies ApiError, { status: 502 });
+}
+
 export function fail(error: ApiError['error'], status: number, retryAfter?: number) {
   const body: ApiError = retryAfter ? { error, retryAfter } : { error };
   return json(body, { status, headers: retryAfter ? { 'retry-after': String(retryAfter) } : {} });
