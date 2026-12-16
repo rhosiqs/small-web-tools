@@ -21,7 +21,10 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "verify": "npm run lint && npm run typecheck && npm run check:i18n && npm run test && npm run build && npm run check:bundle",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "predev": "node scripts/gen-namespaces.mjs",
+    "prebuild": "node scripts/gen-namespaces.mjs",
+    "pretypecheck": "node scripts/gen-namespaces.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",

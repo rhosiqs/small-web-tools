@@ -10,33 +10,73 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EncodeRouteImport } from './routes/encode'
+import { Route as NumberRouteImport } from './routes/number'
+import { Route as TextRouteImport } from './routes/text'
+import { Route as WordsRouteImport } from './routes/words'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EncodeRoute = EncodeRouteImport.update({
+  id: '/encode',
+  path: '/encode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NumberRoute = NumberRouteImport.update({
+  id: '/number',
+  path: '/number',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TextRoute = TextRouteImport.update({
+  id: '/text',
+  path: '/text',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WordsRoute = WordsRouteImport.update({
+  id: '/words',
+  path: '/words',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/encode': typeof EncodeRoute
+  '/number': typeof NumberRoute
+  '/text': typeof TextRoute
+  '/words': typeof WordsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/encode': typeof EncodeRoute
+  '/number': typeof NumberRoute
+  '/text': typeof TextRoute
+  '/words': typeof WordsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/encode': typeof EncodeRoute
+  '/number': typeof NumberRoute
+  '/text': typeof TextRoute
+  '/words': typeof WordsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/encode' | '/number' | '/text' | '/words'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/encode' | '/number' | '/text' | '/words'
+  id: '__root__' | '/' | '/encode' | '/number' | '/text' | '/words'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EncodeRoute: typeof EncodeRoute
+  NumberRoute: typeof NumberRoute
+  TextRoute: typeof TextRoute
+  WordsRoute: typeof WordsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +88,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/encode': {
+      id: '/encode'
+      path: '/encode'
+      fullPath: '/encode'
+      preLoaderRoute: typeof EncodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/number': {
+      id: '/number'
+      path: '/number'
+      fullPath: '/number'
+      preLoaderRoute: typeof NumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/text': {
+      id: '/text'
+      path: '/text'
+      fullPath: '/text'
+      preLoaderRoute: typeof TextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/words': {
+      id: '/words'
+      path: '/words'
+      fullPath: '/words'
+      preLoaderRoute: typeof WordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EncodeRoute: EncodeRoute,
+  NumberRoute: NumberRoute,
+  TextRoute: TextRoute,
+  WordsRoute: WordsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
