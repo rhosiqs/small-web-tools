@@ -1,0 +1,237 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: reading styles are grouped by element, not by specificity */
+/* Rendered Markdown, close to GitHub's reading layout but in the site's tokens. */
+.md-body {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--tx);
+  overflow-wrap: anywhere;
+}
+.md-body > :first-child {
+  margin-top: 0;
+}
+.md-body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-head);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 1.2em 0 0.5em;
+}
+.md-body h1 {
+  font-size: 28px;
+}
+.md-body h2 {
+  font-size: 21px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bd);
+}
+.md-body h3 {
+  font-size: 18px;
+}
+.md-body :is(h4, h5, h6) {
+  font-size: 15px;
+}
+.md-body p,
+.md-body ul,
+.md-body ol,
+.md-body table,
+.md-body blockquote,
+.md-body details,
+.md-body .md-code,
+.md-body .md-alert {
+  margin: 0 0 14px;
+}
+.md-body :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.md-body ul {
+  list-style: disc;
+}
+.md-body ol {
+  list-style: decimal;
+}
+.md-body li + li {
+  margin-top: 2px;
+}
+.md-body li.task-list-item {
+  list-style: none;
+  margin-left: -1.3em;
+}
+.md-body li.task-list-item input {
+  margin: 0 6px 0 0;
+  vertical-align: -1px;
+  accent-color: var(--ac);
+}
+.md-body a {
+  color: var(--ac);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.md-body :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+.md-body kbd {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px solid var(--bd2);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 1px 6px;
+  background: var(--sf);
+}
+.md-body mark {
+  background: #fde68a;
+  color: #1c1b18;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.md-body blockquote {
+  padding: 2px 14px;
+  border-left: 3px solid var(--bd2);
+  color: var(--tx2);
+}
+.md-body hr {
+  border: 0;
+  border-top: 1px solid var(--bd);
+  margin: 20px 0;
+}
+.md-body table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: 14px;
+}
+.md-body :is(th, td) {
+  border: 1px solid var(--bd);
+  padding: 8px 12px;
+  text-align: left;
+}
+.md-body th {
+  font-weight: 600;
+  color: var(--tx2);
+  background: var(--sf2);
+}
+.md-body img {
+  max-width: 100%;
+  vertical-align: middle;
+}
+.md-body details {
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.md-body summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.md-body details[open] > summary {
+  margin-bottom: 8px;
+}
+.md-body [align="center"] {
+  text-align: center;
+}
+.md-body [align="right"] {
+  text-align: right;
+}
+.md-img-blocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mu);
+  background: var(--sf2);
+  border: 1px dashed var(--bd2);
+  border-radius: 6px;
+  padding: 1px 8px;
+  margin: 2px;
+  vertical-align: middle;
+}
+.md-code {
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--sf2);
+}
+.md-code-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px 2px 12px;
+  border-bottom: 1px solid var(--bd);
+  font-size: 12.5px;
+  color: var(--mu);
+}
+.md-code-bar > span {
+  flex: 1;
+}
+.md-code-bar button {
+  height: 28px;
+  font-size: 12.5px;
+}
+.md-code pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  font-variant-ligatures: none;
+}
+.md-code pre span[style] {
+  color: var(--l);
+}
+.dark .md-code pre span[style] {
+  color: var(--d);
+}
+.md-alert {
+  border-left: 3px solid var(--alert);
+  padding: 8px 14px;
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in oklab, var(--alert) 7%, transparent);
+}
+.md-alert > :last-child {
+  margin-bottom: 0;
+}
+.md-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--alert);
+  margin: 0 0 4px !important;
+}
+.md-alert-note {
+  --alert: #0969da;
+}
+.md-alert-tip {
+  --alert: #1a7f37;
+}
+.md-alert-important {
+  --alert: #8250df;
+}
+.md-alert-warning {
+  --alert: #9a6700;
+}
+.md-alert-caution {
+  --alert: #cf222e;
+}
+.dark .md-alert-note {
+  --alert: #4493f8;
+}
+.dark .md-alert-tip {
+  --alert: #3fb950;
+}
+.dark .md-alert-important {
+  --alert: #ab7df8;
+}
+.dark .md-alert-warning {
+  --alert: #d29922;
+}
+.dark .md-alert-caution {
+  --alert: #f85149;
+}
