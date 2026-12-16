@@ -19,7 +19,8 @@ place these rules live; other documents link here.
 - Semantic Versioning, tags `vMAJOR.MINOR.PATCH` on `main` only. v1.0.0 is the rebuild.
 - MINOR when a feature ships or behaviour changes noticeably; PATCH for fixes; MAJOR only when
   Terry asks. Tag the merge commit after each merge that warrants a release. The build reads the
-  version with `git describe`, so the footer always shows the deployed version.
+  version with `git describe`, and pushing the tag redeploys,
+  so the footer shows the released version.
 
 ## Stop and ask Terry only for
 

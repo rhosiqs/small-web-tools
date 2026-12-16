@@ -7,7 +7,8 @@ import { defineConfig } from 'vitest/config';
 function appVersion(): string {
   if (process.env.APP_VERSION) return process.env.APP_VERSION;
   try {
-    return execSync('git describe --tags --match "v[0-9]*.[0-9]*.[0-9]*" --abbrev=0', {
+    // Exactly "v1.2.3" on a release tag; "v1.2.3-4-gabc1234" for commits after it.
+    return execSync('git describe --tags --match "v[0-9]*.[0-9]*.[0-9]*"', {
       stdio: ['ignore', 'pipe', 'ignore'],
     })
       .toString()
