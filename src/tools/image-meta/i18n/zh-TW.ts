@@ -18,6 +18,12 @@ const zh: Mirror<typeof en> = {
     colour: '色彩',
   },
   noPreview: '這個瀏覽器無法預覽此格式',
+  histogram: {
+    label: '亮度與紅、綠、藍色的直方圖',
+    shadows: '死黑',
+    highlights: '過曝',
+    fromPreview: '依內嵌預覽圖計算',
+  },
   privacy: {
     found_one: '發現 {{count}} 項隱私資料',
     found_other: '發現 {{count}} 項隱私資料',

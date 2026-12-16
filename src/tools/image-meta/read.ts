@@ -186,10 +186,8 @@ export async function readImage(bytes: Uint8Array): Promise<ImageInfo> {
   const { default: ExifReader } = await import('exifreader');
   const loader = ExifReader.load as unknown as Loader;
   const raw = rawParts(bytes);
-  const tags =
-    raw && raw.blocks.length
-      ? merge(raw.blocks.map((block) => load(loader, block.bytes)))
-      : load(loader, bytes);
+  const blocks = raw?.blocks ?? [];
+  const tags = blocks.length ? merge(blocks.map((block) => load(loader, block.bytes))) : load(loader, bytes);
   const all = tags as unknown as Record<string, Record<string, { value?: unknown }> | undefined>;
   const dimension = (key: 'Width' | 'Height') => {
     // A RAW file's own image headers describe previews, so only EXIF tells the sensor size.

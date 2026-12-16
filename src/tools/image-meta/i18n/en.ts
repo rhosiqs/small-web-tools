@@ -15,6 +15,12 @@ const en = {
     colour: 'Colour',
   },
   noPreview: 'No preview for this format in this browser',
+  histogram: {
+    label: 'Histogram of brightness and red, green and blue',
+    shadows: 'Crushed blacks',
+    highlights: 'Blown highlights',
+    fromPreview: 'From the embedded preview',
+  },
   privacy: {
     found_one: '{{count}} private detail found',
     found_other: '{{count}} private details found',

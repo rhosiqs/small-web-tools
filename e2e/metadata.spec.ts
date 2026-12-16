@@ -14,6 +14,8 @@ test('Image Metadata removes location but keeps the camera', async ({ page }) =>
   await page.goto('/image-meta');
   await page.locator('input[type=file]').first().setInputFiles('e2e/fixtures/gps.jpg');
   await expect(page.getByText('Pixel Phone').first()).toBeVisible();
+  await expect(page.getByRole('img', { name: /Histogram/ })).toBeVisible();
+  await expect(page.getByText(/Crushed blacks .* Blown highlights/)).toBeVisible();
   await page.getByRole('button', { name: 'Remove private info' }).click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -87,6 +89,8 @@ test('Image Metadata reads camera RAW files and shows their preview', async ({ p
   await expect(page.getByText('Nothing private')).toHaveCount(0);
   const preview = page.locator('img').first();
   await expect.poll(() => preview.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBe(320);
+  await expect(page.getByRole('img', { name: /Histogram/ })).toBeVisible();
+  await expect(page.getByText('From the embedded preview')).toBeVisible();
   expectClean();
 });
 

@@ -20,6 +20,7 @@ import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { baseName, safeFileName, saveBlob, saveText } from '@/lib/download';
 import { extensionOf, formatSize, prettyName } from '@/lib/format';
+import { type Histogram, histogramOfBlob, histogramPath, histogramPeak } from './histogram';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 import { GROUPS, type ImageInfo, type Row, readImage } from './read';
@@ -317,7 +318,12 @@ function Summary({ item }: { item: Item }) {
     : '';
   return (
     <SummaryCard
-      top={<Picture url={item.url} className="block h-[200px] w-full" iconSize={26} />}
+      top={
+        <>
+          <Picture url={item.url} className="block h-[200px] w-full" iconSize={26} />
+          <Tones item={item} />
+        </>
+      }
       cells={[
         [t('summary.camera'), summary.camera],
         [t('summary.lens'), summary.lens],
@@ -327,6 +333,71 @@ function Summary({ item }: { item: Item }) {
         [t('summary.colour'), summary.colour],
       ]}
     />
+  );
+}
+
+const W = 256;
+const H = 56;
+
+/** Brightness and RGB histogram under the preview, with how much of the picture is clipped. */
+function Tones({ item }: { item: Item }) {
+  const { t, i18n } = useTranslation('image-meta');
+  const [histogram, setHistogram] = useState<Histogram | null>(null);
+  useEffect(() => {
+    let live = true;
+    setHistogram(null);
+    const source = item.info.preview
+      ? new Blob([item.info.preview as BlobPart], { type: 'image/jpeg' })
+      : item.file;
+    void histogramOfBlob(source).then((result) => {
+      if (live) setHistogram(result);
+    });
+    return () => {
+      live = false;
+    };
+  }, [item]);
+  if (!histogram?.pixels) return null;
+  const peak = histogramPeak(histogram.red, histogram.green, histogram.blue, histogram.luma);
+  const percent = new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 1 });
+  const clipped = (share: number) => (
+    <b className={cn('font-semibold', share >= 0.01 ? 'text-warn' : 'text-tx2')}>{percent.format(share)}</b>
+  );
+  return (
+    <div className="border-bd border-t px-3 pt-2.5 pb-2">
+      <svg
+        role="img"
+        aria-label={t('histogram.label')}
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="block h-14 w-full"
+      >
+        <path d={histogramPath(histogram.luma, peak, W, H)} className="fill-mu/30" />
+        {(
+          [
+            [histogram.red, '#E5484D'],
+            [histogram.green, '#30A46C'],
+            [histogram.blue, '#3E63DD'],
+          ] as const
+        ).map(([bins, colour]) => (
+          <path
+            key={colour}
+            d={histogramPath(bins, peak, W, H, false)}
+            fill="none"
+            stroke={colour}
+            strokeWidth={1.25}
+            strokeOpacity={0.85}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      <p className="m-0 mt-1.5 flex flex-wrap justify-between gap-x-3 text-[12.5px] text-mu">
+        <span>
+          {t('histogram.shadows')} {clipped(histogram.shadows)} · {t('histogram.highlights')}{' '}
+          {clipped(histogram.highlights)}
+        </span>
+        {item.info.preview && <span>{t('histogram.fromPreview')}</span>}
+      </p>
+    </div>
   );
 }
 
