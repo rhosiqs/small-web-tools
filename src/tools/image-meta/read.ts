@@ -182,16 +182,3 @@ export async function readImage(bytes: Uint8Array): Promise<ImageInfo> {
     height: dimension('Height'),
   };
 }
-
-/** "BodySerialNumber" → "Body serial number". */
-export function prettyName(name: string): string {
-  const spaced = name
-    .replace(/([a-z\d])([A-Z])/g, '$1 $2')
-    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-    .replace(/[_-]+/g, ' ')
-    .trim();
-  return (
-    spaced.charAt(0).toUpperCase() +
-    spaced.slice(1).replace(/ ([A-Z])([a-z])/g, (_, a, b) => ` ${a.toLowerCase()}${b}`)
-  );
-}

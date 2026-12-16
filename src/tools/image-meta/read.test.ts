@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseExifDate, prettyName, readImage } from './read';
+import { parseExifDate, readImage } from './read';
 
 const fixture = (name: string) =>
   new Uint8Array(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
@@ -37,10 +37,5 @@ describe('helpers', () => {
   it('parses EXIF dates with offsets', () => {
     expect(parseExifDate('2026:11:03 16:42:10', '+08:00')?.toISOString()).toBe('2026-11-03T08:42:10.000Z');
     expect(parseExifDate('nope')).toBeNull();
-  });
-  it('prettifies tag names', () => {
-    expect(prettyName('BodySerialNumber')).toBe('Body serial number');
-    expect(prettyName('FNumber')).toBe('F number');
-    expect(prettyName('ISOSpeedRatings')).toBe('ISO speed ratings');
   });
 });
