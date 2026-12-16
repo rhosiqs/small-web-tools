@@ -1,0 +1,37 @@
+const en = {
+  source: 'SVG',
+  open: 'Open .svg',
+  preview: 'Preview',
+  size: '{{width}} × {{height}} px',
+  output: 'PNG output',
+  scale: 'Scale',
+  width: 'Width',
+  height: 'Height',
+  lockRatio: 'Keep proportions',
+  background: 'Background',
+  backgrounds: { clear: 'Transparent', white: 'White', custom: 'Colour' },
+  backgroundColour: 'Background colour',
+  fileName: 'File name',
+  megapixels: '{{mp}} megapixels · max {{max}} px per side',
+  download: 'Download PNG',
+  copyImage: 'Copy image',
+  copied: 'Image copied',
+  copyFailed: 'This browser can’t copy images. Download instead.',
+  removed_one: 'Removed {{count}} unsafe item ({{kinds}}) before preview.',
+  removed_other: 'Removed {{count}} unsafe items ({{kinds}}) before preview.',
+  kinds: {
+    script: 'a script',
+    handler: 'an event handler',
+    foreign: 'embedded HTML',
+    external: 'an outside link',
+    embed: 'an embedded object',
+  },
+  errors: {
+    empty: 'Paste SVG code or open a file.',
+    parse: 'This isn’t valid SVG. Check that every tag is closed.',
+    'not-svg': 'The code doesn’t start with an <svg> element.',
+    render: 'The browser couldn’t draw this SVG.',
+  },
+};
+
+export default en;

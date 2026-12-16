@@ -1,80 +1,31 @@
 ---
+
 name: add-tool
-description: Add a new routed tool to small-web-tools — registry entry, icon, tool-page contract, serverless boundary, and the documentation and verification each one requires. Use when a task adds, renames, or removes a tool route.
+description: Add, rename or remove a tool in small-web-tools: registry entry, route, strings in both languages, icon, privacy and tests. Use whenever a task adds a new tool page or changes a tool's URL.
 ---
 
 # Adding a tool
 
-`src/toolRegistry.js` is the only route metadata source. A tool exists once it
-has an entry there; everything else follows from that entry.
+Removing a tool or changing a public URL needs Terry's approval first (see AGENTS.md).
 
-## 1. The component
-
-Build it under `src/components/` — a single `<ToolName>.jsx`, or a tool-specific
-subdirectory once it grows supporting modules. Start with one routed component
-and extract helpers when complexity warrants it. Add focused tests for any
-non-trivial domain logic (parsing, conversion, validation), not for markup.
-
-Follow the shared tool-page contract: `Card` with `variant="tool"`, exactly one
-`ToolHeader`, and the primitives in `src/components/ui/`. Extend a shared
-primitive when the same control pattern will be reused rather than reimplementing
-it locally.
-
-## 2. The registry entry
-
-Add exactly one entry to `src/toolRegistry.js`, copying the shape of a
-neighbouring entry — the registry defines every `ToolRoute` field and wraps your
-dynamic `loader` in `React.lazy()`, so read it rather than working from a list
-that can drift.
-
-Two fields carry rules that are not obvious from the surrounding code:
-
-- `id` uses the `tool-<kebab-case>` convention and must be unique across every
-  canonical ID *and* alias in `PUBLIC_ROUTE_IDS`. When a tool is renamed, keep
-  the previous ID in `aliases` so existing links keep resolving.
-- `navigationVisible` decides whether the tool appears in the catalog, in search,
-  and needs an icon. A tool that is reachable by URL but deliberately absent from
-  the catalog sets it to `false`.
-
-## 3. The icon
-
-For a catalog tool (`navigationVisible: true`), register an icon in
-`src/toolIcons.jsx` under the same `iconKey`. Use an SVG or icon component, not
-an emoji, and do not put a background behind the small navigation icon — it is
-rendered against the navigation surface and a background breaks the row.
-
-## 4. What not to touch
-
-Nothing goes into `src/App.jsx`. `NAVIGATION_ROUTES`, `PUBLIC_ROUTE_IDS`, and
-`STATIC_LAYOUT_IDS` are all derived from the registry, and `renderActiveTool()`
-resolves the lazy component through `getToolRoute()`. Adding a route import or a
-route-selection branch there creates a second source of truth.
-
-## 5. If the browser is not enough
-
-Prefer processing entirely in the browser. When a tool genuinely needs a server
-boundary, add a Cloudflare Pages Function under `functions/api/` and put reusable
-policy code in `functions/_shared/`. Declare every new server or third-party data
-flow in both `config/network-services.json` and `PRIVACY.md` — the documentation
-check reads the first and the privacy policy is user-facing.
-
-Vite mirrors only `/api/iplookup`. Use the Cloudflare Pages local runtime for
-anything else, as `CONTRIBUTING.md` describes, and add a Vite mirror only if the
-endpoint genuinely needs one for development.
-
-## 6. Documentation
-
-Update `ARCHITECTURE.md`: add the route to the Route Inventory and update the
-Repository Map and any affected API or runtime section. `ARCHITECTURE.zh-TW.md`
-is its maintained companion and needs the same change. Update other user-facing
-documentation only when the task calls for it.
-
-## 7. Verify
-
-Run `npm run verify`, then confirm by hand:
-
-- the canonical path and every alias resolve to the tool
-- the lazy component actually renders (a broken `loader` path fails only at
-  runtime)
-- catalog, search, and icon behavior match `navigationVisible`
-- the page holds up at desktop and mobile widths
+1. **Registry.** Add one entry to `TOOLS` in `src/tools/registry.ts` (id, path, category, icon,
+   runs). Its position is its place on the home grid, grouped by category.
+2. **Name and search words.** Add `tools.<id>.name` and `.keywords` to `src/i18n/common/en.ts`
+   and `zh-TW.ts`. Search matches both languages.
+3. **Icon.** Use an existing name from `src/components/ui/icons.ts`, or add a 24 px, 2 px stroke
+   path there.
+4. **Code.** Create `src/tools/<id>/`:
+   - `<Name>Tool.tsx` wrapped in `<ToolPage id="<id>">` (modes as `tabs` with `useMode`);
+   - pure logic in plain `.ts` files with `*.test.ts` beside them;
+   - `i18n/en.ts` and `i18n/zh-TW.ts` (`Mirror<typeof en>`), registered at module load with
+     `registerStrings('<id>', en, zh)`.
+     Reuse `src/components/ui/` and, for file tools, `DropZone` and the metadata kit.
+5. **Route.** `src/routes/<id>.tsx` with `createFileRoute`. Keep it tiny: anything it imports
+   lands in the entry chunk. Then run `node scripts/gen-namespaces.mjs` (dev and build do it too).
+6. **Old URLs.** If the tool replaces an old one, map the old slug in `src/shared/legacy.ts`.
+7. **Server use.** If data leaves the browser: Worker endpoint in `worker/` with a rate limit,
+   `useServerConsent`, a row on the Privacy page (both languages), `PRIVACY.md` and
+   `PRIVACY.zh-TW.md`, and the CSP in `public/_headers`. This changes the privacy promise, so
+   ask Terry first.
+8. **Check.** `npm run verify`, `npx playwright test` (the page sweep picks the tool up from the
+   registry), then look at it at 1440 × 900 and on a phone, light and dark, both languages.

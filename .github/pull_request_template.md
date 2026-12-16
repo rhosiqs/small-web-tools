@@ -1,16 +1,9 @@
-## Summary
+## What changes for people using the site
 
-Describe the change and its user-visible effect.
+## Why
 
-## Verification
+## Checks
 
-- [ ] `npm run verify`
-- [ ] Relevant browser journeys
-
-## Translation impact
-
-- [ ] No user-facing text changed, or matching `en-US` and `zh-TW` keys were added
-- [ ] Interpolation/plural variables match across locales
-- [ ] Labels, placeholders, errors, notifications, and assistive text were reviewed
-- [ ] Both locales were checked at desktop and mobile widths
-- [ ] Locale-sensitive numbers, dates, sorting, or content behavior were reviewed
+- [ ] `npm run verify` and `npx playwright test` pass
+- [ ] Visible change: desktop and phone screenshots below, both languages where text changed
+- [ ] Data leaving the browser changed? Then Privacy page, PRIVACY.md, PRIVACY.zh-TW.md and `public/_headers` are updated

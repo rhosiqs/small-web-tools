@@ -1,66 +1,168 @@
 name: CI
 
+# One workflow for every change. "Verify" is the required status check on main.
+# On main and on release tags, a green Verify deploys to Cloudflare; on pull requests from this repository,
+# it uploads a preview version and links it in the job summary.
+
 on:
-  push:
-    branches:
-      - main
-      - develop
   pull_request:
-    branches:
-      - main
-      - develop
+  push:
+    branches: [main]
+    # A release tag redeploys the same commit so the footer shows the new version.
+    tags: ["v*.*.*"]
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.ref }}
+  # Never cancel a deploy half-way; superseded pull request runs can go.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+
+env:
+  # No Wrangler usage telemetry from CI.
+  WRANGLER_SEND_METRICS: false
 
 jobs:
   verify:
     name: Verify
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
+    timeout-minutes: 25
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
-          # Full history so the app version resolves from the newest Git tag.
+          # Tags are needed: the build reads the version with `git describe`.
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
+          node-version-file: .nvmrc
+          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Verify
+      - name: Lint, types, translations, unit tests, build, bundle budget
         run: npm run verify
 
-      - name: Security audit
-        run: npm run audit
+      - name: Dependency audit (shipped code)
+        run: npm audit --omit=dev --audit-level=high
 
-      - name: Install Playwright Chromium
+      - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
 
-      # `npm run verify` already built dist/; call Playwright directly so the
-      # `pretest:e2e` hook does not build it a second time.
-      - name: End-to-end tests
+      - name: Browser tests (production build, production headers)
         run: npx playwright test
 
-      - name: Upload Playwright report
-        uses: actions/upload-artifact@v7
+      - name: Keep the Playwright report when tests fail
         if: failure()
+        uses: actions/upload-artifact@v7
         with:
-          name: playwright-report-${{ github.sha }}
+          name: playwright-report
           path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: ignore
+            playwright-report
+            test-results
           retention-days: 7
+
+      - name: Keep the build for deploy
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 3
+
+  deploy:
+    name: Deploy
+    needs: verify
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Deploy the Worker and site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set. See CONTRIBUTING.md, section Deploy."
+            exit 1
+          fi
+          npx wrangler deploy --message "${GITHUB_SHA::7}"
+
+  preview:
+    name: Preview
+    needs: verify
+    # Forks never get the Cloudflare secrets.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Upload a preview version
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ALIAS: pr-${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "No Cloudflare token yet; skipping the preview." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Preview versions need an existing Worker. The very first run creates it on workers.dev
+          # only; the public domain stays where it is until it is moved by hand.
+          if ! npx wrangler deployments list > /dev/null 2>&1; then
+            echo "First run: creating the Worker on workers.dev." >> "$GITHUB_STEP_SUMMARY"
+            npx wrangler deploy --message "first deploy from $ALIAS"
+          fi
+          npx wrangler versions upload --preview-alias "$ALIAS" --message "$ALIAS" | tee upload.log
+          url=$(grep -oE 'https://[^ ]+\.workers\.dev' upload.log | tail -1)
+          echo "Preview: ${url:-see the log above}" >> "$GITHUB_STEP_SUMMARY"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Check the preview's server routes
+        if: steps.upload.outputs.url != ''
+        env:
+          URL: ${{ steps.upload.outputs.url }}
+        run: |
+          # Real requests through the deployed Worker: each must answer JSON without an error field.
+          failed=0
+          for path in "/api/ip" "/api/ip?ip=8.8.8.8" "/api/ip?ip=2001:4860:4860::8888" "/api/rates" "/api/fonts?url=https://example.com"; do
+            curl -sS --retry 3 --retry-delay 5 -o /tmp/body.json "$URL$path" || true
+            echo "$path -> $(head -c 300 /tmp/body.json)"
+            node -e 'const b=JSON.parse(require("fs").readFileSync("/tmp/body.json","utf8")); if (b.error) process.exit(1);' || failed=1
+          done
+          exit $failed
+      - name: Install Chromium for the live check
+        if: steps.upload.outputs.url != ''
+        run: npx playwright install --with-deps chromium
+      - name: Live check - Font Extractor on real sites through the preview
+        if: steps.upload.outputs.url != ''
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
+        run: npx playwright test --config playwright.live.config.ts

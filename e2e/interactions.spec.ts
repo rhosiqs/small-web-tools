@@ -1,0 +1,292 @@
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { fresh, watch } from './helpers';
+
+// Reference tables: a click anywhere on a row uses that row, not only the first cell.
+test('Number Converter rows are clickable across the whole row', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/number');
+  const row = page.locator('tbody tr').nth(12);
+  await row.locator('td').last().click();
+  await expect(page.locator('input').first()).toHaveValue('12');
+});
+
+test('Phred table rows are clickable across the whole row', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/phred');
+  const row = page.locator('tbody tr', { hasText: '0.001' });
+  await row.locator('td').nth(2).click();
+  await expect(row).toHaveClass(/bg-acs/);
+  await expect(page.locator('input').first()).toHaveValue('30');
+});
+
+test('Password suggestions copy when the row is clicked', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fresh(page);
+  await page.goto('/password');
+  const item = page.locator('li', { has: page.getByRole('button', { name: /copy/i }) }).first();
+  const value = (await item.locator('span').first().innerText()).trim();
+  await item.locator('span').first().click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(value);
+});
+
+test('Codon Table: a codon or an amino acid selects every synonymous codon', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/codon');
+  await page.getByRole('button', { name: 'Codon GCA: Alanine' }).click();
+  await expect(page).toHaveURL(/codon=GCA/);
+  await expect(page.getByRole('heading', { name: 'Alanine' })).toBeVisible();
+  // Each amino-acid label, including those whose run ends on the last row, selects that amino acid.
+  for (const [label, first, name] of [
+    ['Ser', 'UCU', 'Serine'],
+    ['Tyr', 'UAU', 'Tyrosine'],
+    ['Gly', 'GGU', 'Glycine'],
+    ['Trp', 'UGG', 'Tryptophan'],
+  ] as const) {
+    await page
+      .getByRole('button', { name: `Show every codon for ${name}` })
+      .first()
+      .click();
+    await expect(page, label).toHaveURL(new RegExp(`codon=${first}`));
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+  }
+  // Clicking the selected amino acid again clears the selection.
+  await page.getByRole('button', { name: 'Show every codon for Tryptophan' }).click();
+  await expect(page).not.toHaveURL(/codon=/);
+  expectClean();
+});
+
+test('Home shows favourites only, with no recently used list', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/qr');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Recently used' })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('swt.recent'))).toBeNull();
+});
+
+test('Media File Tool reads AVI and edits it without re-encoding', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/media');
+  await page.locator('input[type=file]').first().setInputFiles('e2e/fixtures/mjpeg-pcm.avi');
+  await expect(page.getByText('320 × 240').first()).toBeVisible();
+  await expect(page.getByText('MJPEG').first()).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Remove tags' }).click();
+  await expect(page.getByText('private note')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove all tags' }).click();
+  const [clean] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download' }).click(),
+  ]);
+  const bytes = readFileSync(await clean.path());
+  expect(clean.suggestedFilename()).toMatch(/\.avi$/);
+  expect(bytes.toString('latin1')).not.toContain('private note');
+
+  await page.getByRole('tab', { name: 'Split audio and video' }).click();
+  const [audio] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save' }).first().click(),
+  ]);
+  expect(audio.suggestedFilename()).toMatch(/-audio\.wav$/);
+  expect(
+    readFileSync(await audio.path())
+      .subarray(0, 4)
+      .toString(),
+  ).toBe('RIFF');
+  expectClean();
+});
+
+test('a static copy without the server says so instead of a generic error', async ({ page }) => {
+  await fresh(page);
+  await page.route('**/api/ip**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><html></html>' }),
+  );
+  await page.goto('/ip');
+  await page.getByRole('button', { name: 'Look up' }).click();
+  await expect(page.getByText('only works on the live site')).toBeVisible();
+});
+
+// Examples are greyed placeholders: inputs start empty, so typing never means deleting first,
+// and nothing can be copied or downloaded until the person types their own content.
+test('examples are placeholders, not prefilled values', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/qr');
+  const link = page.getByLabel('Link or text');
+  await expect(link).toHaveValue('');
+  await expect(link).toHaveAttribute('placeholder', /^https:/);
+  await expect(page.getByRole('button', { name: 'Download PNG' })).toBeDisabled();
+  await link.fill('https://example.com');
+  await expect(page.getByRole('button', { name: 'Download PNG' })).toBeEnabled();
+  await fresh(page, 'zh-TW');
+  for (const path of ['/encode', '/text', '/words', '/markdown', '/mermaid', '/random']) {
+    await page.goto(path);
+    const box = page.locator('textarea').first();
+    await expect(box, path).toHaveValue('');
+    expect(await box.getAttribute('placeholder'), path).not.toMatch(/[\u4e00-\u9fff]/);
+  }
+});
+
+// The site's own calendar replaces the browser's date picker; typing still works.
+test('Date Calculator uses the site calendar, by mouse, keyboard or typing', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/date');
+  const start = page.getByLabel('Start date');
+  await start.fill('2026-01-05');
+  const end = page.getByLabel('End date');
+  await end.fill('2026-01-15');
+  await expect(page.getByText('10 days').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Choose a date' }).first().click();
+  await expect(page.getByText('January 2026')).toBeVisible();
+  // Focus starts on the chosen day; three days right, one week down, Enter picks it.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(start).toHaveValue('2026-01-15');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Choose a date' }).first().click();
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await page.getByRole('button', { name: 'Monday, February 2, 2026' }).click();
+  await expect(start).toHaveValue('2026-02-02');
+
+  await start.fill('2026-02-30');
+  await expect(start).toHaveAttribute('aria-invalid', 'true');
+  await start.blur();
+  // An impossible date stays as typed, with a message, so it can be fixed rather than lost.
+  await expect(start).toHaveValue('2026-02-30');
+  await expect(page.getByRole('alert')).toHaveText('Enter two valid dates.');
+  expectClean();
+});
+
+test('custom colours use the site colour picker, not the system dialog', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/qr');
+  await expect(page.locator('input[type="color"]')).toHaveCount(0);
+  await page.getByRole('textbox', { name: 'Link or text' }).fill('example.com');
+  const trigger = page.getByRole('button', { name: 'Custom colour' }).first();
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Custom colour' });
+  await expect(dialog).toBeVisible();
+  const hex = dialog.getByRole('textbox', { name: 'Hex colour' });
+  await hex.fill('#123456');
+  await expect(trigger.locator('span').first()).toHaveCSS('background-color', 'rgb(18, 52, 86)');
+  // Keyboard on the colour area changes the colour too.
+  await dialog.getByRole('slider', { name: 'Saturation and brightness' }).focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(hex).not.toHaveValue('#123456');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  await page.goto('/svg-png');
+  await expect(page.locator('input[type="color"]')).toHaveCount(0);
+  expectClean();
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`colour picker passes axe when open (${theme})`, async ({ page }) => {
+    await fresh(page, 'zh-TW', theme);
+    await page.goto('/qr');
+    await page.locator('button[aria-haspopup="dialog"]').first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      axe.violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html}`).join(', ')}`,
+      ),
+    ).toEqual([]);
+  });
+}
+
+test('the colour picker stays inside a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fresh(page);
+  await page.goto('/qr');
+  const trigger = page.getByRole('button', { name: 'Custom colour' }).first();
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const box = await page.getByRole('dialog').boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('Color Converter checks contrast against any background, with swap', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/color');
+  await page.getByRole('textbox', { name: 'Colour', exact: true }).fill('#777777');
+  const row = (name: string) => page.getByRole('row', { name: new RegExp(`^${name}`) });
+  await expect(page.getByText('4.47 : 1')).toBeVisible();
+  await expect(row('Normal text').getByText('Fail')).toHaveCount(2);
+  await expect(row('Large text').getByText('Pass')).toHaveCount(1);
+  await expect(row('Icons and borders').getByText('Pass')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Use #000000 as the background' }).click();
+  await expect(page.getByText('4.68 : 1')).toBeVisible();
+  await expect(row('Normal text').getByText('Pass')).toHaveCount(1);
+
+  await page.getByRole('button', { name: /^Background #/ }).click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Hex colour' }).fill('#FFFFFF');
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('4.47 : 1')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Swap' }).click();
+  await expect(page.getByRole('textbox', { name: 'Colour', exact: true })).toHaveValue('#FFFFFF');
+  await expect(page.getByRole('button', { name: /^Background #/ })).toContainText('#777777');
+  await expect(page.getByText('4.47 : 1')).toBeVisible();
+  expectClean();
+});
+
+test('hex typed into the wrong tool gets a one-click hint to the right one', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/number');
+  const number = page.getByRole('textbox', { name: 'Number' });
+  await number.fill('Hi');
+  await page.getByRole('button', { name: 'Turn the text into hex bytes' }).click();
+  await expect(page).toHaveURL(/\/encode\?mode=hex/);
+  await expect(page.getByLabel('Plain text')).toHaveValue('Hi');
+  await expect(page.locator('output')).toHaveText('48 69');
+
+  await page.getByLabel('Plain text').fill('255');
+  await expect(page.getByText('Encoding treats “255” as text')).toBeVisible();
+  await page.getByRole('button', { name: 'Convert it as a number' }).click();
+  await expect(page).toHaveURL(/\/number$/);
+  await expect(number).toHaveValue('255');
+  await expect(page.getByText('FF', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'HEX', exact: true }).click();
+  await number.fill('48 65 6C 6C 6F');
+  await page.getByRole('button', { name: 'Decode them as text' }).click();
+  await expect(page.locator('output')).toHaveText('Hello');
+
+  // The plain links work both ways and carry nothing unexpected.
+  await page.getByRole('button', { name: 'Number Converter →' }).click();
+  await expect(page).toHaveURL(/\/number$/);
+  await page.getByRole('button', { name: 'Encode / Decode →' }).click();
+  await expect(page).toHaveURL(/\/encode\?mode=hex/);
+  expectClean();
+});
+
+test('a blocked button says why when clicked', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/qr');
+  const download = page.getByRole('button', { name: 'Download PNG' });
+  await expect(download).toHaveAttribute('aria-disabled', 'true');
+  // Playwright treats aria-disabled as not clickable; people can still click it.
+  await download.click({ force: true });
+  await expect(page.getByText('Type something first.')).toBeVisible();
+});

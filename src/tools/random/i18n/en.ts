@@ -1,0 +1,27 @@
+const en = {
+  tabs: { wheel: 'Wheel', shuffle: 'Shuffle & groups' },
+  entries: 'Entries · {{count}}',
+  entriesLabel: 'Entries',
+  sort: 'Sort',
+  hint: 'One entry per line. Kept on this device.',
+  spin: 'Spin',
+  spinning: 'Spinning…',
+  result: 'Result',
+  resultEmpty: 'Spin the wheel to pick one.',
+  needTwo: 'Add at least two entries.',
+  removeWinner: 'Remove the winner after each spin',
+  history: 'History',
+  clearHistory: 'Clear history',
+  wheel: 'Wheel with {{count}} entries',
+  picked: 'Picked: {{name}}',
+  splitInto: 'Split into',
+  justShuffle: 'One list',
+  groupsOption_one: '{{count}} group',
+  groupsOption_other: '{{count}} groups',
+  shuffleAgain: 'Shuffle again',
+  order: 'Order',
+  group: 'Group {{n}}',
+  emptyShuffle: 'Add entries on the left to shuffle them.',
+};
+
+export default en;

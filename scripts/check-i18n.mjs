@@ -1,113 +1,91 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import process from 'node:process';
-import { fileURLToPath } from 'node:url';
-import jsonValidator from 'json-dup-key-validator';
+// Checks every string table pair (English source, zh-TW translation):
+//   - both files exist and have exactly the same keys (plural suffixes included)
+//   - no empty strings
+//   - the same {{placeholders}} and <tags> on both sides
+//   - zh-TW uses full-width punctuation next to Chinese characters
+// and flags English text written straight into JSX instead of going through t().
+// Run with: npm run check:i18n  (Node 22.18+ strips the TypeScript types itself.)
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LOCALES_DIR = path.join(ROOT, 'src', 'i18n', 'locales');
-const LOCALES = ['en-US', 'zh-TW'];
+const errors = [];
+const fail = (where, message) => errors.push(`${where}: ${message}`);
 
-function flatten(value, prefix = '', result = new Map()) {
-  if (Array.isArray(value)) {
-    value.forEach((item, index) => flatten(item, `${prefix}.${index}`, result));
-  } else if (value && typeof value === 'object') {
-    Object.entries(value).forEach(([key, child]) => {
-      flatten(child, prefix ? `${prefix}.${key}` : key, result);
+const tables = [['src/i18n/common', 'common']];
+for (const root of ['src/tools', 'src/pages']) {
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    const dir = join(root, entry.name, 'i18n');
+    if (entry.isDirectory() && existsSync(dir)) tables.push([dir, entry.name]);
+  }
+}
+
+const load = async (file) => (await import(pathToFileURL(file).href)).default;
+
+function flatten(value, prefix = '', out = new Map()) {
+  for (const [key, child] of Object.entries(value)) {
+    const path = prefix ? `${prefix}.${key}` : key;
+    if (typeof child === 'string') out.set(path, child);
+    else if (child && typeof child === 'object') flatten(child, path, out);
+    else out.set(path, child);
+  }
+  return out;
+}
+
+const tokens = (text) =>
+  [...text.matchAll(/\{\{\s*([\w.]+)[^}]*\}\}|<\/?([\w-]+)\s*\/?>/g)].map((m) => m[1] ?? `<${m[2]}>`).sort();
+
+const CJK = '\\u3400-\\u9fff\\uf900-\\ufaff';
+// Half-width punctuation touching a Chinese character, e.g. "檔案,資料" or "(預設)".
+const HALF_WIDTH = new RegExp(`[${CJK}][,;:!?()]|[,;:!?()][${CJK}]`);
+
+for (const [dir, ns] of tables) {
+  const enFile = join(dir, 'en.ts');
+  const zhFile = join(dir, 'zh-TW.ts');
+  if (!existsSync(enFile) || !existsSync(zhFile)) {
+    fail(dir, 'needs both en.ts and zh-TW.ts');
+    continue;
+  }
+  const en = flatten(await load(enFile));
+  const zh = flatten(await load(zhFile));
+  for (const key of en.keys()) if (!zh.has(key)) fail(ns, `zh-TW is missing "${key}"`);
+  for (const key of zh.keys()) if (!en.has(key)) fail(ns, `zh-TW has "${key}", which English does not`);
+  for (const [key, text] of en) {
+    const other = zh.get(key);
+    if (typeof text !== 'string' || text.trim() === '') fail(ns, `English "${key}" is empty or not a string`);
+    if (typeof other !== 'string') continue;
+    if (other === '' && text !== '') fail(ns, `zh-TW "${key}" is empty`);
+    // Plural keys may drop {{count}} in one language ("one item" / "一項").
+    const a = tokens(text).filter((t) => t !== 'count');
+    const b = tokens(other).filter((t) => t !== 'count');
+    if (a.join() !== b.join()) fail(ns, `"${key}" placeholders differ: en [${a}] vs zh-TW [${b}]`);
+    if (HALF_WIDTH.test(other.replace(/\{\{[^}]*\}\}|<[^>]*>/g, ''))) {
+      fail(ns, `zh-TW "${key}" uses half-width punctuation next to Chinese: ${other}`);
+    }
+  }
+}
+
+// Literal English between JSX tags, e.g. <span>Copy</span>. Allowed: symbols, numbers, and
+// lines marked with "i18n-ignore" (brand names, file formats).
+const jsxText = /(?<![=-])>\s*([A-Za-z][A-Za-z ]*[a-z][A-Za-z .,'!?]*)\s*</;
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === 'i18n' ? [] : walk(path);
+    return path.endsWith('.tsx') && !path.endsWith('.test.tsx') ? [path] : [];
+  });
+for (const file of walk('src')) {
+  readFileSync(file, 'utf8')
+    .split('\n')
+    .forEach((line, index) => {
+      if (line.includes('i18n-ignore') || line.trim().startsWith('//') || line.trim().startsWith('*')) return;
+      const match = jsxText.exec(line);
+      if (match) fail(`${relative('.', file)}:${index + 1}`, `untranslated text "${match[1].trim()}"`);
     });
-  } else {
-    result.set(prefix, value);
-  }
-  return result;
 }
 
-function interpolationVariables(value) {
-  if (typeof value !== 'string') return [];
-  return [...value.matchAll(/{{\s*([\w.-]+)\s*}}/g)].map((match) => match[1]).sort();
+if (errors.length) {
+  console.error(`i18n check failed (${errors.length}):\n${errors.map((e) => `  ${e}`).join('\n')}`);
+  process.exit(1);
 }
-
-export function validateNamespacePair(namespace, english, chinese) {
-  const errors = [];
-  const en = flatten(english);
-  const zh = flatten(chinese);
-  for (const key of en.keys()) if (!zh.has(key)) errors.push(`${namespace}: zh-TW is missing ${key}`);
-  for (const key of zh.keys()) if (!en.has(key)) errors.push(`${namespace}: zh-TW has unexpected ${key}`);
-  for (const [key, enValue] of en) {
-    const zhValue = zh.get(key);
-    if (typeof enValue === 'string' && !enValue.trim()) errors.push(`${namespace}: en-US ${key} is empty`);
-    if (typeof zhValue === 'string' && !zhValue.trim()) errors.push(`${namespace}: zh-TW ${key} is empty`);
-    if (zh.has(key) && JSON.stringify(interpolationVariables(enValue)) !== JSON.stringify(interpolationVariables(zhValue))) {
-      errors.push(`${namespace}: interpolation variables differ at ${key}`);
-    }
-  }
-  return errors;
-}
-
-function readJson(file) {
-  const source = fs.readFileSync(file, 'utf8');
-  const validationError = jsonValidator.validate(source, false);
-  if (validationError) throw new Error(`${path.relative(ROOT, file)}: ${validationError.message ?? validationError}`);
-  return jsonValidator.parse(source, false);
-}
-
-function getByPath(value, keyPath) {
-  return keyPath.split('.').reduce((current, key) => current?.[key], value);
-}
-
-export function checkI18n() {
-  const errors = [];
-  const namespaceFiles = fs.readdirSync(path.join(LOCALES_DIR, LOCALES[0]))
-    .filter((file) => file.endsWith('.json')).sort();
-  const resources = Object.fromEntries(LOCALES.map((locale) => [locale, {}]));
-
-  for (const locale of LOCALES) {
-    const files = fs.readdirSync(path.join(LOCALES_DIR, locale)).filter((file) => file.endsWith('.json')).sort();
-    if (JSON.stringify(files) !== JSON.stringify(namespaceFiles)) {
-      errors.push(`${locale}: namespace files differ from en-US`);
-    }
-    for (const file of files) {
-      const namespace = path.basename(file, '.json');
-      resources[locale][namespace] = readJson(path.join(LOCALES_DIR, locale, file));
-    }
-  }
-
-  for (const namespace of namespaceFiles.map((file) => path.basename(file, '.json'))) {
-    errors.push(...validateNamespacePair(namespace, resources['en-US'][namespace], resources['zh-TW'][namespace]));
-  }
-
-  const sourceFiles = [];
-  const visit = (directory) => {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const target = path.join(directory, entry.name);
-      if (entry.isDirectory()) visit(target);
-      else if (/\.[jt]sx?$/.test(entry.name)) sourceFiles.push(target);
-    }
-  };
-  visit(path.join(ROOT, 'src'));
-  const explicitKeyPattern = /\bt\(\s*['"]([\w-]+):([\w.-]+)['"]/g;
-  for (const file of sourceFiles) {
-    const source = fs.readFileSync(file, 'utf8');
-    for (const match of source.matchAll(explicitKeyPattern)) {
-      const [, namespace, key] = match;
-      if (!resources['en-US'][namespace] || getByPath(resources['en-US'][namespace], key) === undefined) {
-        errors.push(`${path.relative(ROOT, file)}: unknown translation ${namespace}:${key}`);
-      }
-    }
-  }
-  return errors;
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try {
-    const errors = checkI18n();
-    if (errors.length) {
-      console.error(errors.join('\n'));
-      process.exitCode = 1;
-    } else {
-      console.log('i18n resources are valid and synchronized.');
-    }
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
-  }
-}
+console.log(`i18n check passed: ${tables.length} string tables, en and zh-TW in step.`);
