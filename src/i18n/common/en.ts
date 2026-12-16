@@ -21,7 +21,6 @@ const en = {
     categories: 'Categories',
     all: 'All',
     favourites: 'Favourites',
-    recent: 'Recently used',
     results_one: '{{count}} result',
     results_other: '{{count}} results',
     noMatch: 'No tool matches “{{query}}”',
@@ -94,6 +93,7 @@ const en = {
     rateLimited: 'Too many requests. Try again in {{seconds}} s.',
     serverError: 'Our server could not finish this request.',
     networkError: 'Couldn’t reach our server.',
+    noServer: 'This copy of the site has no server, so this step only works on the live site.',
   },
   consent: {
     title: 'This step uses our server and a third party',

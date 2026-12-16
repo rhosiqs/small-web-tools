@@ -134,6 +134,12 @@ jobs:
             echo "No Cloudflare token yet; skipping the preview." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # Preview versions need an existing Worker. The very first run creates it on workers.dev
+          # only; the public domain stays where it is until it is moved by hand.
+          if ! npx wrangler deployments list > /dev/null 2>&1; then
+            echo "First run: creating the Worker on workers.dev." >> "$GITHUB_STEP_SUMMARY"
+            npx wrangler deploy --message "first deploy from $ALIAS"
+          fi
           npx wrangler versions upload --preview-alias "$ALIAS" --message "$ALIAS" | tee upload.log
           url=$(grep -oE 'https://[^ ]+\.workers\.dev' upload.log | tail -1)
           echo "Preview: ${url:-see the log above}" >> "$GITHUB_STEP_SUMMARY"

@@ -134,9 +134,11 @@ export function IpTool() {
       ? t('common:states.offline')
       : failure.kind === 'rate-limited'
         ? t('common:states.rateLimited', { seconds: failure.seconds })
-        : failure.kind === 'network'
-          ? t('common:states.networkError')
-          : t('common:states.serverError')
+        : failure.kind === 'no-server'
+          ? t('common:states.noServer')
+          : failure.kind === 'network'
+            ? t('common:states.networkError')
+            : t('common:states.serverError')
     : '';
 
   const osm = hasPoint ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=11/${lat}/${lon}` : '';

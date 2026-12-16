@@ -4,6 +4,8 @@ export type ApiFailure =
   | { kind: 'offline' }
   | { kind: 'rate-limited'; seconds: number }
   | { kind: 'network' }
+  /** The page answered instead of the API: a static preview with no server behind it. */
+  | { kind: 'no-server' }
   | { kind: 'server'; code?: ApiError['error'] };
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; failure: ApiFailure };
@@ -19,6 +21,8 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<Ap
     if ((error as Error).name === 'AbortError') throw error;
     return { ok: false, failure: { kind: 'network' } };
   }
+  if (response.ok && (response.headers.get('content-type') ?? '').includes('text/html'))
+    return { ok: false, failure: { kind: 'no-server' } };
   let body: unknown = null;
   try {
     body = await response.json();

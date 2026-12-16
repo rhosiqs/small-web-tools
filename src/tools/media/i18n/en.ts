@@ -2,7 +2,7 @@ const en = {
   files_one: 'Files · {{count}}',
   files_other: 'Files · {{count}}',
   add: 'Add',
-  emptyHint: 'MP4, MOV, MKV, WebM, MP3, WAV, FLAC, M4A, Ogg',
+  emptyHint: 'MP4, MOV, MKV, WebM, AVI, MP3, WAV, FLAC, M4A, Ogg',
   unreadable: '{{name}} isn’t an audio or video file this tool can read.',
   play: 'Play {{name}}',
   tabs: { info: 'Details', tags: 'Remove tags', split: 'Split audio and video' },
@@ -77,6 +77,10 @@ const en = {
   muting: 'Removing the sound…',
   cantDecode: 'This browser can’t decode this audio, so only “Keep original” is available.',
   failed: 'This file couldn’t be processed: {{reason}}',
+  aviAudioCodec: 'The sound in this AVI uses a format this tool can’t copy out (such as AAC).',
+  aviAudioOrder:
+    'This AVI stores its sound before the picture, so the sound can’t be removed without re-encoding.',
+  noPlayback: 'Browsers can’t play AVI files, so there is no preview.',
   waveform: 'Waveform',
 };
 

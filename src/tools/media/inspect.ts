@@ -37,6 +37,8 @@ export interface MediaInfo {
   video: VideoInfo | null;
   audio: AudioInfo | null;
   tags: TagRow[];
+  /** False when the browser can't play this container (AVI); the preview then shows a still or an icon. */
+  playable?: boolean;
 }
 
 /** Shown for a tag stored in a binary form this tool doesn't decode. */
@@ -310,6 +312,8 @@ function containerName(format: InputFormat): string {
 }
 
 export async function inspectMedia(file: Blob): Promise<MediaInfo> {
+  const { isAvi, inspectAvi } = await import('./avi');
+  if (await isAvi(file)) return inspectAvi(file);
   const input = await openInput(file);
   try {
     const format = await input.getFormat();

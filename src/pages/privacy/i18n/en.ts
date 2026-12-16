@@ -78,7 +78,7 @@ export default {
     body: 'Some choices are kept in this browser’s local storage so they are there next time. They never leave your device and are never put in a cookie.',
     items: {
       prefs: 'Language and theme',
-      tools: 'Favourite and recently used tools',
+      tools: 'Favourite tools',
       permissions: 'Server permissions you asked to remember',
       work: 'Tool settings and some last inputs, such as Markdown and Mermaid text, the last colour, the currency amount and rate, recent IP lookups and Folder Analyzer skip rules',
     },

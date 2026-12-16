@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router';
-import { type ReactNode, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CategoryTile } from '@/components/ui/CategoryTile';
 import { Icon } from '@/components/ui/Icon';
 import { type TabOption, Tabs } from '@/components/ui/Tabs';
 import { cn } from '@/lib/cn';
-import { useFavourites, useRecent } from '@/lib/personal';
+import { useFavourites } from '@/lib/personal';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { getTool, type ToolId } from '@/tools/registry';
 
@@ -45,10 +45,8 @@ export function ToolPage<T extends string>({ id, children, tabs, tab, onTab, cla
   const { t } = useTranslation();
   const tool = getTool(id);
   const { isFavourite, toggle } = useFavourites();
-  const { record } = useRecent();
   const title = t(`tools.${id}.name`);
   usePageTitle(title);
-  useEffect(() => record(id), [id, record]);
   if (!tool) return null;
   const fav = isFavourite(id);
   return (

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CategoryTile } from '@/components/ui/CategoryTile';
 import { Icon } from '@/components/ui/Icon';
 import { cn } from '@/lib/cn';
-import { useFavourites, useRecent } from '@/lib/personal';
+import { useFavourites } from '@/lib/personal';
 import { searchTools } from '@/lib/search';
 import { usePageTitle } from '@/lib/usePageTitle';
 import {
@@ -25,7 +25,6 @@ export function HomePage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const { favourites, isFavourite, toggle } = useFavourites();
-  const { recent } = useRecent();
 
   const searching = query.trim().length > 0;
   const list = useMemo(() => {
@@ -33,8 +32,7 @@ export function HomePage() {
     return filter === 'all' ? base : base.filter((tool) => tool.category === filter);
   }, [query, filter, searching]);
 
-  const recentOnly = recent.filter((id) => !favourites.includes(id)).slice(0, 4);
-  const showPersonal = !searching && filter === 'all' && (favourites.length > 0 || recentOnly.length > 0);
+  const showPersonal = !searching && filter === 'all' && favourites.length > 0;
   const fillers = (4 - (list.length % 4)) % 4;
 
   const chips: { id: Filter; label: string; count: number }[] = [
@@ -104,27 +102,11 @@ export function HomePage() {
 
       {showPersonal && (
         <section className="scrollbar-none -mr-4 flex items-center gap-2 overflow-x-auto pr-4 sm:mr-0 sm:pr-0">
-          {favourites.length > 0 && (
-            <>
-              <h2 className="sr-only">{t('home.favourites')}</h2>
-              <span aria-hidden="true" className="flex shrink-0 text-ac">
-                <Icon name="starFill" size={17} />
-              </span>
-              <PillList ids={favourites} />
-            </>
-          )}
-          {favourites.length > 0 && recentOnly.length > 0 && (
-            <span aria-hidden="true" className="mx-1.5 h-6 w-px shrink-0 bg-bd2" />
-          )}
-          {recentOnly.length > 0 && (
-            <>
-              <h2 className="sr-only">{t('home.recent')}</h2>
-              <span aria-hidden="true" className="flex shrink-0 text-mu">
-                <Icon name="clock" size={17} />
-              </span>
-              <PillList ids={recentOnly} />
-            </>
-          )}
+          <h2 className="sr-only">{t('home.favourites')}</h2>
+          <span aria-hidden="true" className="flex shrink-0 text-ac">
+            <Icon name="starFill" size={17} />
+          </span>
+          <PillList ids={favourites} />
         </section>
       )}
 

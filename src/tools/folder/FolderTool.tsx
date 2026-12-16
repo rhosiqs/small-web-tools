@@ -532,13 +532,20 @@ function Row({
   const dir = node.kind === 'dir';
   const share = parentSize ? node.size / parentSize : 0;
   return (
-    <tr className="border-bd border-t">
+    // A folder's whole row toggles it with a mouse; keyboard users use the buttons in the first cell.
+    <tr
+      className={cn('border-bd border-t', dir && 'cursor-pointer hover:bg-sf2')}
+      onClick={dir ? onToggle : undefined}
+    >
       <td className="py-1.5 pr-2" style={{ paddingLeft: 16 + depth * 20 }}>
         <div className="flex min-w-0 items-center gap-1.5">
           {dir ? (
             <button
               type="button"
-              onClick={onToggle}
+              onClick={(event) => {
+                event.stopPropagation();
+                onToggle();
+              }}
               aria-expanded={open}
               aria-label={open ? t('collapse', { name: node.name }) : t('expand', { name: node.name })}
               className="flex size-5 shrink-0 cursor-pointer items-center justify-center text-mu hover:text-tx"
@@ -560,7 +567,10 @@ function Row({
           {dir ? (
             <button
               type="button"
-              onClick={onToggle}
+              onClick={(event) => {
+                event.stopPropagation();
+                onToggle();
+              }}
               className="min-w-0 cursor-pointer truncate font-semibold"
             >
               {node.name}/

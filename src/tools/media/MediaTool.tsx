@@ -13,10 +13,19 @@ import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { baseName, safeFileName, saveBlob, saveText } from '@/lib/download';
 import { formatSize, prettyName } from '@/lib/format';
+import { aviPoster } from './avi';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 import { clock, inspectMedia, type MediaInfo } from './inspect';
-import { type AudioChoice, extractAudio, type Job, removeTags, silentVideo, waveform } from './process';
+import {
+  type AudioChoice,
+  extractAudio,
+  type Job,
+  removeTags,
+  silentVideo,
+  UnsupportedMedia,
+  waveform,
+} from './process';
 
 registerStrings('media', en, zh);
 
@@ -36,7 +45,7 @@ interface Running {
   job: Job | null;
 }
 
-const ACCEPT = 'audio/*,video/*,.mkv,.mov,.flac,.m4a,.opus,.ogg,.aac';
+const ACCEPT = 'audio/*,video/*,.mkv,.mov,.avi,.flac,.m4a,.opus,.ogg,.aac';
 let nextId = 1;
 
 export function MediaTool() {
@@ -101,7 +110,12 @@ export function MediaTool() {
       toast(t('common:toast.downloaded', { name }));
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
-      setErrors((all) => [t('failed', { reason }), ...all].slice(0, 3));
+      const known = /^(audio|audio before video)/.exec(reason)?.[1];
+      const message =
+        error instanceof UnsupportedMedia && known
+          ? t(known === 'audio' ? 'aviAudioCodec' : 'aviAudioOrder')
+          : t('failed', { reason });
+      setErrors((all) => [message, ...all].slice(0, 3));
     } finally {
       setRunning(null);
     }
@@ -317,7 +331,9 @@ function Header({ item, onJson, number }: { item: Item; onJson: () => void; numb
   ].filter(Boolean) as string[];
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 p-4 sm:grid-cols-[168px_minmax(0,1fr)_auto]">
-      {info.video ? (
+      {info.video && info.playable === false ? (
+        <AviPreview item={item} />
+      ) : info.video ? (
         <div className="relative col-span-2 aspect-video w-full overflow-hidden rounded-[12px] bg-[#1A1916] sm:col-span-1 sm:h-[94px]">
           <video
             key={item.url}
@@ -653,6 +669,43 @@ function SplitPanel({
           onCancel={() => running.job?.cancel()}
         />
       )}
+    </div>
+  );
+}
+
+/** Browsers can't play AVI: show the first frame when it is Motion JPEG, otherwise a video icon. */
+function AviPreview({ item }: { item: Item }) {
+  const { t } = useTranslation('media');
+  const [poster, setPoster] = useState<string | null>(null);
+  useEffect(() => {
+    let url: string | null = null;
+    let live = true;
+    void aviPoster(item.file)
+      .then((blob) => {
+        if (!blob || !live) return;
+        url = URL.createObjectURL(blob);
+        setPoster(url);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+      if (url) URL.revokeObjectURL(url);
+      setPoster(null);
+    };
+  }, [item.file]);
+  return (
+    <div
+      className="relative col-span-2 flex aspect-video w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#1A1916] text-white/70 sm:col-span-1 sm:h-[94px]"
+      title={t('noPlayback')}
+    >
+      {poster ? (
+        <img src={poster} alt="" className="size-full object-cover" />
+      ) : (
+        <Icon name="video" size={26} />
+      )}
+      <span className="absolute right-1.5 bottom-1.5 rounded-[5px] bg-black/60 px-1.5 py-px font-mono text-[11.5px] text-white">
+        {clock(item.info.duration, true)}
+      </span>
     </div>
   );
 }

@@ -36,7 +36,7 @@ Some results link to other sites: OpenStreetMap for photo and IP locations, Goog
 Some choices are kept in this browser’s local storage so they are there next time. They never leave your device and are never put in a cookie.
 
 - Language and theme
-- Favourite and recently used tools
+- Favourite tools
 - Server permissions you asked to remember
 - Tool settings and some last inputs, such as Markdown and Mermaid text, the last colour, the currency amount and rate, recent IP lookups and Folder Analyzer skip rules
 

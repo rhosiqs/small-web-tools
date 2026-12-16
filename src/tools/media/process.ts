@@ -46,6 +46,26 @@ function audioContainer(mb: Mediabunny, codec: string | null): [OutputFormat, st
 
 export class UnsupportedMedia extends Error {}
 
+/** A finished job, for work done in one step without Mediabunny (AVI). */
+function settled(work: Promise<{ blob: Blob; extension: string }>): Job {
+  let cancelled = false;
+  return {
+    done: work
+      .then((result) => (cancelled ? null : result))
+      .catch((error: unknown) => {
+        if (cancelled) return null;
+        throw error instanceof Error && error.name === 'AviUnsupported'
+          ? new UnsupportedMedia(error.message)
+          : error;
+      }),
+    cancel: () => {
+      cancelled = true;
+    },
+  };
+}
+
+const loadAvi = () => import('./avi');
+
 async function run(
   file: Blob,
   build: (
@@ -99,7 +119,10 @@ async function run(
 }
 
 /** Copies every stream into the same container with no descriptive tags. */
-export function removeTags(file: Blob, onProgress: (value: number) => void): Promise<Job> {
+export async function removeTags(file: Blob, onProgress: (value: number) => void): Promise<Job> {
+  const avi = await loadAvi();
+  if (await avi.isAvi(file))
+    return settled(avi.removeAviTags(file).then((blob) => ({ blob, extension: 'avi' })));
   return run(
     file,
     async (mb, input) => {
@@ -111,11 +134,38 @@ export function removeTags(file: Blob, onProgress: (value: number) => void): Pro
   );
 }
 
-export function extractAudio(
+export async function extractAudio(
   file: Blob,
   choice: AudioChoice,
   onProgress: (value: number) => void,
 ): Promise<Job> {
+  const avi = await loadAvi();
+  if (await avi.isAvi(file)) {
+    // Copy the audio out of the AVI first; MP3 or WAV conversion then runs on that file.
+    const copied = avi.extractAviAudio(file, (value) =>
+      onProgress(choice === 'original' ? value : value / 2),
+    );
+    if (choice === 'original') return settled(copied);
+    let inner: Job | null = null;
+    let cancelled = false;
+    return {
+      done: copied
+        .then(async ({ blob }) => {
+          if (cancelled) return null;
+          inner = await extractAudio(blob, choice, (value) => onProgress(0.5 + value / 2));
+          return inner.done;
+        })
+        .catch((error: unknown) => {
+          throw error instanceof Error && error.name === 'AviUnsupported'
+            ? new UnsupportedMedia(error.message)
+            : error;
+        }),
+      cancel: () => {
+        cancelled = true;
+        inner?.cancel();
+      },
+    };
+  }
   return run(
     file,
     async (mb, input) => {
@@ -146,7 +196,10 @@ export function extractAudio(
   );
 }
 
-export function silentVideo(file: Blob, onProgress: (value: number) => void): Promise<Job> {
+export async function silentVideo(file: Blob, onProgress: (value: number) => void): Promise<Job> {
+  const avi = await loadAvi();
+  if (await avi.isAvi(file))
+    return settled(avi.silentAvi(file, onProgress).then((blob) => ({ blob, extension: 'avi' })));
   return run(
     file,
     async (mb, input) => {
@@ -160,6 +213,8 @@ export function silentVideo(file: Blob, onProgress: (value: number) => void): Pr
 
 /** Peak levels (0–1) at `bins` evenly spaced points, or null when the audio can't be decoded here. */
 export async function waveform(file: Blob, duration: number, bins = 96): Promise<number[] | null> {
+  // An AVI would have to be read end to end first; the waveform is skipped there.
+  if (await (await loadAvi()).isAvi(file)) return null;
   const mb = await loadMediabunny();
   const input = await openInput(file);
   try {

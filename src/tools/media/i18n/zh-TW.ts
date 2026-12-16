@@ -5,7 +5,7 @@ const zh: Mirror<typeof en> = {
   files_one: '檔案 · {{count}}',
   files_other: '檔案 · {{count}}',
   add: '加入',
-  emptyHint: 'MP4、MOV、MKV、WebM、MP3、WAV、FLAC、M4A、Ogg',
+  emptyHint: 'MP4、MOV、MKV、WebM、AVI、MP3、WAV、FLAC、M4A、Ogg',
   unreadable: '{{name}} 不是這個工具能讀取的音訊或影片檔。',
   play: '播放 {{name}}',
   tabs: { info: '詳細資料', tags: '移除標籤', split: '分離音訊與影片' },
@@ -80,6 +80,9 @@ const zh: Mirror<typeof en> = {
   muting: '正在移除聲音…',
   cantDecode: '這個瀏覽器無法解碼這段音訊，所以只能選「保留原始格式」。',
   failed: '無法處理這個檔案：{{reason}}',
+  aviAudioCodec: '這個 AVI 的聲音格式（例如 AAC）無法直接取出。',
+  aviAudioOrder: '這個 AVI 把聲音放在畫面之前，不重新編碼就無法移除聲音。',
+  noPlayback: '瀏覽器無法播放 AVI 檔，因此沒有預覽。',
   waveform: '波形',
 };
 

@@ -79,7 +79,7 @@ const zh: Mirror<typeof en> = {
     body: '部分設定會存在這個瀏覽器的本機儲存空間，方便下次使用。這些資料不會離開你的裝置，也不會放進 Cookie。',
     items: {
       prefs: '語言和主題',
-      tools: '收藏和最近使用的工具',
+      tools: '收藏的工具',
       permissions: '你選擇記住的伺服器權限',
       work: '工具設定和部分最後輸入的內容，例如 Markdown 和 Mermaid 文字、最後的顏色、匯率換算的金額和匯率、最近的 IP 查詢，以及資料夾分析的略過規則',
     },

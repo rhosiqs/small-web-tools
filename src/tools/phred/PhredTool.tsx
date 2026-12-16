@@ -202,10 +202,12 @@ export function PhredTool() {
             {TABLE.map((value) => {
               const error = errorFromQ(value);
               return (
+                // Whole row clickable with a mouse; keyboard users use the button in the first cell.
                 <tr
                   key={value}
+                  onClick={() => pickQ(value)}
                   className={cn(
-                    'border-b border-bd last:border-0 hover:bg-sf2',
+                    'cursor-pointer border-b border-bd last:border-0 hover:bg-sf2',
                     !invalid && rounded === value && 'bg-acs',
                   )}
                 >
@@ -213,7 +215,10 @@ export function PhredTool() {
                     <button
                       type="button"
                       aria-label={t('use', { q: value })}
-                      onClick={() => pickQ(value)}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        pickQ(value);
+                      }}
                       className="h-[35px] w-full cursor-pointer px-4 text-left font-semibold"
                     >
                       {value}

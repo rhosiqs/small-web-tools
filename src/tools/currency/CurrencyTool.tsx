@@ -104,9 +104,11 @@ export function CurrencyTool() {
       ? t('common:states.offline')
       : failure.kind === 'rate-limited'
         ? t('common:states.rateLimited', { seconds: failure.seconds })
-        : failure.kind === 'network'
-          ? t('common:states.networkError')
-          : t('common:states.serverError')
+        : failure.kind === 'no-server'
+          ? t('common:states.noServer')
+          : failure.kind === 'network'
+            ? t('common:states.networkError')
+            : t('common:states.serverError')
     : '';
 
   return (

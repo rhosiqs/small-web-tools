@@ -104,11 +104,13 @@ export function FontsTool() {
       ? t('common:states.offline')
       : failure.kind === 'rate-limited'
         ? t('common:states.rateLimited', { seconds: failure.seconds })
-        : failure.kind === 'network'
-          ? t('common:states.networkError')
-          : failure.code && failure.code in en.errors
-            ? t(`errors.${failure.code as keyof typeof en.errors}`)
-            : t('common:states.serverError')
+        : failure.kind === 'no-server'
+          ? t('common:states.noServer')
+          : failure.kind === 'network'
+            ? t('common:states.networkError')
+            : failure.code && failure.code in en.errors
+              ? t(`errors.${failure.code as keyof typeof en.errors}`)
+              : t('common:states.serverError')
     : '';
 
   return (

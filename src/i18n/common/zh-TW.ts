@@ -24,7 +24,6 @@ const zh: Mirror<typeof en> = {
     categories: '分類',
     all: '全部',
     favourites: '我的最愛',
-    recent: '最近使用',
     results_one: '{{count}} 個結果',
     results_other: '{{count}} 個結果',
     noMatch: '找不到符合「{{query}}」的工具',
@@ -97,6 +96,7 @@ const zh: Mirror<typeof en> = {
     rateLimited: '請求太多次，請 {{seconds}} 秒後再試。',
     serverError: '我們的伺服器無法完成這個請求。',
     networkError: '無法連上我們的伺服器。',
+    noServer: '這個版本的網站沒有伺服器，這個步驟只能在正式網站使用。',
   },
   consent: {
     title: '這個步驟會使用我們的伺服器與第三方',

@@ -227,7 +227,16 @@ function Generator() {
         />
         <ul className="m-0 list-none p-0">
           {more.map((value, index) => (
-            <li key={index} className="flex min-h-11 items-center gap-2 border-t border-bd py-0.5 pr-2 pl-4">
+            // Clicking anywhere on the row copies, through the row's own copy button (keyboard reaches that button).
+            // biome-ignore lint/a11y/useKeyWithClickEvents: mouse shortcut for the copy button in the row
+            <li
+              key={index}
+              onClick={(event) => {
+                const button = event.currentTarget.querySelector('button');
+                if (button && !button.contains(event.target as Node)) button.click();
+              }}
+              className="flex min-h-11 cursor-pointer items-center gap-2 border-t border-bd py-0.5 pr-2 pl-4 hover:bg-sf2"
+            >
               <span className="min-w-0 flex-1 truncate font-mono text-[14px]">{value}</span>
               <CopyButton value={value} variant="ghost" iconOnly label={t('copyCandidate', { value })} />
             </li>

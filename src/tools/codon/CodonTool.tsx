@@ -312,6 +312,8 @@ export function CodonTool() {
                     );
                     const next = k < 3 ? aminoFor(first + second + BASES_RNA[k + 1]) : undefined;
                     if (next !== amino) {
+                      // Captured now: runStart changes before the click handler runs.
+                      const runFirst = first + second + BASES_RNA[runStart];
                       out.push(
                         <div
                           key={`${codon}-aa`}
@@ -329,9 +331,7 @@ export function CodonTool() {
                             type="button"
                             aria-pressed={amino === selectedAmino}
                             aria-label={t('aminoAria', { amino: t(`aminos.${amino}`) })}
-                            onClick={() =>
-                              setTyped(amino === selectedAmino ? '' : first + second + BASES_RNA[runStart])
-                            }
+                            onClick={() => setTyped(amino === selectedAmino ? '' : runFirst)}
                             className={cn(
                               'flex size-full cursor-pointer items-center justify-center rounded-[8px] font-sans font-semibold whitespace-nowrap hover:bg-sf2',
                               amino === selectedAmino && 'bg-acs ring-1 ring-ac',
