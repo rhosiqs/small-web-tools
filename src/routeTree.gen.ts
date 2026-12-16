@@ -21,6 +21,7 @@ import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as ImageMetaRouteImport } from './routes/image-meta'
 import { Route as IpRouteImport } from './routes/ip'
 import { Route as MarkdownRouteImport } from './routes/markdown'
+import { Route as MediaRouteImport } from './routes/media'
 import { Route as MermaidRouteImport } from './routes/mermaid'
 import { Route as NumberRouteImport } from './routes/number'
 import { Route as PasswordRouteImport } from './routes/password'
@@ -92,6 +93,11 @@ const MarkdownRoute = MarkdownRouteImport.update({
   path: '/markdown',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaRoute = MediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MermaidRoute = MermaidRouteImport.update({
   id: '/mermaid',
   path: '/mermaid',
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/image-meta': typeof ImageMetaRoute
   '/ip': typeof IpRoute
   '/markdown': typeof MarkdownRoute
+  '/media': typeof MediaRoute
   '/mermaid': typeof MermaidRoute
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByTo {
   '/image-meta': typeof ImageMetaRoute
   '/ip': typeof IpRoute
   '/markdown': typeof MarkdownRoute
+  '/media': typeof MediaRoute
   '/mermaid': typeof MermaidRoute
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/image-meta': typeof ImageMetaRoute
   '/ip': typeof IpRoute
   '/markdown': typeof MarkdownRoute
+  '/media': typeof MediaRoute
   '/mermaid': typeof MermaidRoute
   '/number': typeof NumberRoute
   '/password': typeof PasswordRoute
@@ -231,6 +240,7 @@ export interface FileRouteTypes {
     | '/image-meta'
     | '/ip'
     | '/markdown'
+    | '/media'
     | '/mermaid'
     | '/number'
     | '/password'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/image-meta'
     | '/ip'
     | '/markdown'
+    | '/media'
     | '/mermaid'
     | '/number'
     | '/password'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/image-meta'
     | '/ip'
     | '/markdown'
+    | '/media'
     | '/mermaid'
     | '/number'
     | '/password'
@@ -304,6 +316,7 @@ export interface RootRouteChildren {
   ImageMetaRoute: typeof ImageMetaRoute
   IpRoute: typeof IpRoute
   MarkdownRoute: typeof MarkdownRoute
+  MediaRoute: typeof MediaRoute
   MermaidRoute: typeof MermaidRoute
   NumberRoute: typeof NumberRoute
   PasswordRoute: typeof PasswordRoute
@@ -402,6 +415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarkdownRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/media': {
+      id: '/media'
+      path: '/media'
+      fullPath: '/media'
+      preLoaderRoute: typeof MediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mermaid': {
       id: '/mermaid'
       path: '/mermaid'
@@ -488,6 +508,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImageMetaRoute: ImageMetaRoute,
   IpRoute: IpRoute,
   MarkdownRoute: MarkdownRoute,
+  MediaRoute: MediaRoute,
   MermaidRoute: MermaidRoute,
   NumberRoute: NumberRoute,
   PasswordRoute: PasswordRoute,

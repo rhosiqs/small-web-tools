@@ -11,6 +11,7 @@ import type fonts from '@/tools/fonts/i18n/en';
 import type imageMeta from '@/tools/image-meta/i18n/en';
 import type ip from '@/tools/ip/i18n/en';
 import type markdown from '@/tools/markdown/i18n/en';
+import type media from '@/tools/media/i18n/en';
 import type mermaid from '@/tools/mermaid/i18n/en';
 import type number from '@/tools/number/i18n/en';
 import type password from '@/tools/password/i18n/en';
@@ -34,6 +35,7 @@ export type ToolNamespaces = {
   'image-meta': typeof imageMeta;
   ip: typeof ip;
   markdown: typeof markdown;
+  media: typeof media;
   mermaid: typeof mermaid;
   number: typeof number;
   password: typeof password;
