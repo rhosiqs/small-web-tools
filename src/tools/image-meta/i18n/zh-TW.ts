@@ -2,8 +2,8 @@ import type { Mirror } from '@/i18n/mirror';
 import type en from './en';
 
 const zh: Mirror<typeof en> = {
-  dropHint: 'JPG、PNG、WebP、HEIC、AVIF、TIFF',
-  dropMore: '拖入更多圖片或貼上 · 在這台裝置讀取，不會上傳',
+  dropHint: 'JPG、PNG、WebP、HEIC、AVIF、TIFF、相機 RAW（CR3、NEF、ARW、DNG、RAF…）',
+  dropMore: '拖入或貼上更多圖片',
   addImages: '加入圖片',
   unreadable: '{{name}} 無法讀取為圖片。',
   dims: '{{width}} × {{height}}',
@@ -23,6 +23,8 @@ const zh: Mirror<typeof en> = {
     found_other: '發現 {{count}} 項隱私資料',
     none: '沒有發現隱私資料',
     noneBody: '這個檔案裡沒有位置、序號、姓名或日期。',
+    unreadable: '無法讀取這個檔案的資訊',
+    unreadableBody: '這裡不支援這個格式，檔案裡可能仍有位置、序號、姓名或日期。請當作含有隱私資料。',
     body: '這個檔案含有{{list}}等資料。分享前請先移除。',
     kinds: {
       gps: '拍攝地點（GPS）',

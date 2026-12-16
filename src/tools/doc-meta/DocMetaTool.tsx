@@ -229,14 +229,6 @@ export function DocMetaTool() {
   return (
     <ToolPage id="doc-meta">
       <div className="flex flex-col gap-4">
-        <DropZone
-          compact
-          onFiles={(list) => void addFiles(list)}
-          accept={ACCEPT}
-          types={t('dropHint')}
-          line={t('dropMore')}
-          pickLabel={t('addDocs')}
-        />
         {errorList}
         <FileStrip
           files={files.items.map((item) => {
@@ -265,6 +257,16 @@ export function DocMetaTool() {
             setView('details');
           }}
           onRemove={files.remove}
+          add={
+            <DropZone
+              tile
+              onFiles={(list) => void addFiles(list)}
+              accept={ACCEPT}
+              types={t('dropHint')}
+              line={t('dropMore')}
+              pickLabel={t('addDocs')}
+            />
+          }
         />
         <MetaToolbar
           view={view}

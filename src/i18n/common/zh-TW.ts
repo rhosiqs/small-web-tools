@@ -115,6 +115,7 @@ const zh: Mirror<typeof en> = {
     reading: '讀取中…',
     removeFile: '移除 {{name}}',
     nothingPrivate: '沒有隱私資料',
+    unreadable: '無法讀取',
     privateCount_one: '{{count}} 項隱私',
     privateCount_other: '{{count}} 項隱私',
     cleaned: '已清除',

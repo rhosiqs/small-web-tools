@@ -15,7 +15,7 @@ export function Header({ onSearch }: { onSearch?: () => void }) {
   const { theme, toggle } = useTheme();
   const lang = currentLang();
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-bd bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
+    <header className="sticky top-0 z-30 h-14 border-b border-bd bg-bg">
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-8">
         <Link to="/" className="flex items-center gap-2.5 text-tx no-underline" aria-label={t('app.home')}>
           <Logo size={30} />

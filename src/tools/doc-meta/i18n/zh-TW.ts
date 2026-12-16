@@ -3,7 +3,7 @@ import type en from './en';
 
 const zh: Mirror<typeof en> = {
   dropHint: 'Word、Excel、PowerPoint、OpenDocument、PDF',
-  dropMore: '拖入更多文件 · 在這台裝置讀取，不會上傳',
+  dropMore: '把更多文件拖到這裡',
   addDocs: '加入文件',
   errors: {
     legacy: '{{name}} 是舊版 Office 格式（.doc、.xls、.ppt）。請先另存為 .docx、.xlsx 或 .pptx。',

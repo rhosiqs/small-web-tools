@@ -39,3 +39,31 @@ describe('helpers', () => {
     expect(parseExifDate('nope')).toBeNull();
   });
 });
+
+// Built by fixtures/raw/make_raw.py; ExifTool reads the same values from each file.
+describe('camera RAW files', () => {
+  const cases: [string, string, string][] = [
+    ['canon.cr3', 'cr3', 'Canon EOS R6'],
+    ['nikon.nef', 'tiff', 'NIKON CORPORATION NIKON Z 6'],
+    ['olympus.orf', 'orf', 'OLYMPUS CORPORATION E-M1MarkII'],
+    ['fuji.raf', 'raf', 'FUJIFILM X-T5'],
+  ];
+  for (const [name, kind, camera] of cases) {
+    it(`reads ${name}`, async () => {
+      const info = await readImage(fixture(`raw/${name}`));
+      expect(info.raw).toBe(kind);
+      expect(info.format).toBeNull();
+      expect(info.summary.camera).toBe(camera);
+      expect(info.summary.taken).not.toBeNull();
+      expect(info.summary.exposure).toBe('1/250 s · ISO 400');
+      const byName = Object.fromEntries(info.rows.map((row) => [row.name, row]));
+      expect(byName.BodySerialNumber?.value).toBe('012345678901');
+      expect(byName.BodySerialNumber?.private).toBe(true);
+      expect(byName.Artist?.private).toBe(true);
+      expect(byName.LensModel?.value).toBe('RF24-105mm F4 L IS USM');
+      expect(byName.GPSPosition?.value).toBe('25.033333° N, 121.550000° E');
+      // The embedded preview is a JPEG the browser can show.
+      expect(Array.from(info.preview?.subarray(0, 3) ?? [])).toEqual([0xff, 0xd8, 0xff]);
+    });
+  }
+});

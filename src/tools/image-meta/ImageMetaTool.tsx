@@ -44,7 +44,7 @@ interface Item {
   cleaned: Cleaned | null;
 }
 
-const ACCEPT = 'image/*,.heic,.heif,.avif,.tif,.tiff';
+const ACCEPT = 'image/*,.heic,.heif,.avif,.tif,.tiff,.cr3,.cr2,.nef,.nrw,.arw,.dng,.raf,.orf,.rw2,.pef,.srw';
 const EXTENSION: Record<string, string> = { jpeg: 'jpg', png: 'png', webp: 'webp' };
 const MIME: Record<string, string> = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const KIND_ORDER: PrivateKind[] = ['gps', 'serial', 'person', 'place', 'date', 'text'];
@@ -60,6 +60,9 @@ function kindOf(row: Row): PrivateKind {
   return 'text';
 }
 
+/** Nothing could be read from a file that this tool cannot fully parse: promise nothing about it. */
+const unreadable = (info: ImageInfo) => info.rows.length === 0 && !info.format;
+
 /** Rows that cleaning removed: present before, absent after re-reading the clean copy. */
 async function removedRows(before: Row[], clean: Uint8Array): Promise<Set<string>> {
   const after = await readImage(clean);
@@ -74,8 +77,8 @@ function Picture({ url, className, iconSize = 18 }: { url: string; className: st
     return (
       <span
         className={cn(
-          'flex flex-col items-center justify-center gap-2 bg-sf2 text-[13.5px] text-mu',
           className,
+          'flex flex-col items-center justify-center gap-2 bg-sf2 px-4 text-center text-[13.5px] text-mu',
         )}
       >
         <Icon name="image" size={iconSize} />
@@ -109,7 +112,9 @@ export function ImageMetaTool() {
         try {
           const bytes = new Uint8Array(await file.arrayBuffer());
           const info = await readImage(bytes);
-          add({ id: nextId++, file, bytes, url: URL.createObjectURL(file), info, cleaned: null });
+          // RAW files show their embedded preview JPEG; browsers cannot decode the RAW itself.
+          const picture = info.preview ? new Blob([info.preview as BlobPart], { type: 'image/jpeg' }) : file;
+          add({ id: nextId++, file, bytes, url: URL.createObjectURL(picture), info, cleaned: null });
         } catch {
           setErrors((all) => [t('unreadable', { name: file.name }), ...all].slice(0, 3));
         } finally {
@@ -220,14 +225,6 @@ export function ImageMetaTool() {
   return (
     <ToolPage id="image-meta">
       <div className="flex flex-col gap-4">
-        <DropZone
-          compact
-          onFiles={(list) => void addFiles(list)}
-          accept={ACCEPT}
-          types={t('dropHint')}
-          line={t('dropMore')}
-          pickLabel={t('addImages')}
-        />
         {errorList}
         <FileStrip
           files={files.items.map((item) => {
@@ -241,7 +238,7 @@ export function ImageMetaTool() {
               id: item.id,
               name: item.file.name,
               sub: [dims(item.info), formatSize(item.file.size, i18n.language)].filter(Boolean).join(' · '),
-              pill: pillFor(item.info.rows, Boolean(item.cleaned), lead),
+              pill: pillFor(item.info.rows, Boolean(item.cleaned), lead, unreadable(item.info)),
               thumb: <Picture url={item.url} className="size-12 rounded-[10px]" />,
             };
           })}
@@ -252,6 +249,16 @@ export function ImageMetaTool() {
             setView('details');
           }}
           onRemove={files.remove}
+          add={
+            <DropZone
+              tile
+              onFiles={(list) => void addFiles(list)}
+              accept={ACCEPT}
+              types={t('dropHint')}
+              line={t('dropMore')}
+              pickLabel={t('addImages')}
+            />
+          }
         />
         <MetaToolbar
           view={view}
@@ -286,6 +293,7 @@ export function ImageMetaTool() {
               tagName={tagName}
               removed={current.cleaned?.removed}
               mapLabel={t('openMap')}
+              emptyText={unreadable(current.info) ? t('privacy.unreadable') : undefined}
             />
           </div>
         ) : null}
@@ -340,11 +348,20 @@ function ImagePrivacy({
   return (
     <PrivacyCard
       privateCount={privateRows.length}
-      title={privateRows.length ? t('privacy.found', { count: privateRows.length }) : t('privacy.none')}
+      unreadable={unreadable(item.info)}
+      title={
+        privateRows.length
+          ? t('privacy.found', { count: privateRows.length })
+          : unreadable(item.info)
+            ? t('privacy.unreadable')
+            : t('privacy.none')
+      }
       body={
         privateRows.length
           ? t('privacy.body', { list: list.format(kinds.map((kind) => t(`privacy.kinds.${kind}`))) })
-          : t('privacy.noneBody')
+          : unreadable(item.info)
+            ? t('privacy.unreadableBody')
+            : t('privacy.noneBody')
       }
       cleaned={item.cleaned ? { mode: item.cleaned.mode, removed: item.cleaned.removed.size } : null}
       viewOnly={

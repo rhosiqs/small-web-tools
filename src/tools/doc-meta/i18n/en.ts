@@ -1,6 +1,6 @@
 const en = {
   dropHint: 'Word, Excel, PowerPoint, OpenDocument, PDF',
-  dropMore: 'Drop more documents · read on this device, never uploaded',
+  dropMore: 'Drop more documents here',
   addDocs: 'Add documents',
   errors: {
     legacy: '{{name}} is an old Office format (.doc, .xls, .ppt). Save it as .docx, .xlsx or .pptx first.',

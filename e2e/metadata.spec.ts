@@ -75,3 +75,33 @@ test('Documents Metadata removes people from Word files and PDFs', async ({ page
   expect(pdf.startsWith('%PDF-')).toBe(true);
   expectClean();
 });
+
+test('Image Metadata reads camera RAW files and shows their preview', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/image-meta');
+  await page.locator('input[type=file]').first().setInputFiles('src/tools/image-meta/fixtures/raw/canon.cr3');
+  await expect(page.getByText('Canon EOS R6').first()).toBeVisible();
+  await expect(page.getByText('012345678901')).toBeVisible();
+  await expect(page.getByText(/private details? found|private/i).first()).toBeVisible();
+  await expect(page.getByText('Nothing private')).toHaveCount(0);
+  const preview = page.locator('img').first();
+  await expect.poll(() => preview.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBe(320);
+  expectClean();
+});
+
+test('Image Metadata never calls an unreadable file safe', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/image-meta');
+  await page
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({
+      name: 'IMG_0001.CR3',
+      mimeType: 'application/octet-stream',
+      buffer: Buffer.alloc(4096, 7),
+    });
+  await expect(page.getByText('Couldn’t read this file’s details')).toHaveCount(2);
+  await expect(page.getByText('Couldn’t read', { exact: true })).toBeVisible();
+  await expect(page.getByText('Nothing private')).toHaveCount(0);
+});

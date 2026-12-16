@@ -2,7 +2,7 @@
  * Shared building blocks for the metadata tools (images, documents, media):
  * file strip, toolbar, summary grid, privacy card, tag table and compare table.
  */
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyResult } from '@/components/ui/Banner';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -32,16 +32,24 @@ export interface FileCardData {
   thumb: ReactNode;
 }
 
-/** Pill text for a file card: "GPS · 6 private", "Nothing private" or "Cleaned". */
+/** Pill text for a file card: "GPS · 6 private", "Nothing private", "Couldn't read" or "Cleaned". */
 export function usePrivatePill() {
   const { t } = useTranslation();
-  return (rows: MetaRow[], cleaned: boolean, lead: string): FileCardData['pill'] => {
+  return (rows: MetaRow[], cleaned: boolean, lead: string, unreadable = false): FileCardData['pill'] => {
     if (cleaned) return { tone: 'ok', text: t('meta.cleaned') };
+    if (unreadable) return { tone: 'warn', text: t('meta.unreadable') };
     const count = rows.filter((row) => row.private).length;
     if (!count) return { tone: 'ok', text: t('meta.nothingPrivate') };
     const text = t('meta.privateCount', { count });
     return { tone: 'warn', text: lead ? `${lead} · ${text}` : text };
   };
+}
+
+/** How many columns the add cell spans at 2 to 5 columns, so it closes the last row of the grid. */
+function closingSpans(count: number): CSSProperties {
+  const spans: Record<string, number> = {};
+  for (const columns of [2, 3, 4, 5]) spans[`--close-${columns}`] = columns - (count % columns);
+  return spans as CSSProperties;
 }
 
 export function FileStrip({
@@ -50,8 +58,11 @@ export function FileStrip({
   busy,
   onSelect,
   onRemove,
+  add,
 }: {
   files: FileCardData[];
+  /** The drop target for more files, shown as the last cell of the grid. */
+  add?: ReactNode;
   activeId: number | null;
   busy: boolean;
   onSelect: (id: number) => void;
@@ -59,14 +70,17 @@ export function FileStrip({
 }) {
   const { t } = useTranslation();
   return (
-    <ul className="m-0 flex list-none gap-2.5 overflow-x-auto p-0 pb-1">
+    <ul
+      className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+      style={closingSpans(files.length + (busy ? 1 : 0))}
+    >
       {files.map((file) => {
         const active = file.id === activeId;
         return (
           <li
             key={file.id}
             className={cn(
-              'group relative flex w-[236px] shrink-0 items-center gap-3 rounded-[14px] border bg-sf p-2.5',
+              'group relative flex min-w-0 items-center gap-3 rounded-[14px] border bg-sf p-2.5',
               active ? 'border-ac shadow-[0_0_0_1px_var(--color-ac)]' : 'border-bd',
             )}
           >
@@ -102,8 +116,13 @@ export function FileStrip({
         );
       })}
       {busy && (
-        <li className="flex w-[236px] shrink-0 items-center rounded-[14px] border border-dashed border-bd2 px-3 text-[13.5px] text-mu">
+        <li className="flex min-h-[76px] items-center rounded-[14px] border border-dashed border-bd2 px-3 text-[13.5px] text-mu">
           {t('meta.reading')}
+        </li>
+      )}
+      {add && (
+        <li className="min-w-0 sm:col-[span_var(--close-2)] md:col-[span_var(--close-3)] lg:col-[span_var(--close-4)] xl:col-[span_var(--close-5)]">
+          {add}
         </li>
       )}
     </ul>
@@ -174,6 +193,7 @@ export function SummaryCard({ top, cells }: { top: ReactNode; cells: [string, st
 
 export function PrivacyCard({
   privateCount,
+  unreadable = false,
   title,
   body,
   cleaned,
@@ -185,6 +205,8 @@ export function PrivacyCard({
   onDownload,
 }: {
   privateCount: number;
+  /** The file's metadata could not be read, so nothing can be promised about it. */
+  unreadable?: boolean;
   title: string;
   body: string;
   cleaned: { mode: 'private' | 'all'; removed: number } | null;
@@ -228,9 +250,9 @@ export function PrivacyCard({
     <Card className="flex flex-col gap-3">
       <div className="flex gap-2.5">
         <Icon
-          name={privateCount ? 'alert' : 'check'}
+          name={privateCount || unreadable ? 'alert' : 'check'}
           size={20}
-          className={cn('mt-0.5 shrink-0', privateCount ? 'text-warn' : 'text-ok')}
+          className={cn('mt-0.5 shrink-0', privateCount || unreadable ? 'text-warn' : 'text-ok')}
         />
         <div>
           <h2 className="m-0 font-head text-[16px] font-bold">{title}</h2>
@@ -264,8 +286,11 @@ export function TagTable<G extends string>({
   removed,
   mono = true,
   mapLabel,
+  emptyText,
 }: {
   rows: MetaRow[];
+  /** Replaces "no metadata tags" when the file could not be read at all. */
+  emptyText?: string;
   groups: readonly { value: G; label: string }[];
   tagName: (name: string) => string;
   removed?: Set<string>;
@@ -329,7 +354,7 @@ export function TagTable<G extends string>({
         </label>
       </div>
       {!rows.length ? (
-        <EmptyResult className="m-4">{t('meta.noTags')}</EmptyResult>
+        <EmptyResult className="m-4">{emptyText ?? t('meta.noTags')}</EmptyResult>
       ) : !visible.length ? (
         <EmptyResult className="m-4">{t('meta.noMatch', { query })}</EmptyResult>
       ) : (

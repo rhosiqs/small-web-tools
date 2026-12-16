@@ -11,6 +11,8 @@ interface DropZoneProps {
   /** One line naming the accepted types, e.g. "JPG, PNG, HEIC, WebP". */
   types: ReactNode;
   compact?: boolean;
+  /** Compact, shaped as one cell of a file grid (the last cell after the file cards). */
+  tile?: boolean;
   /** Compact bar only: replaces the generic "Drop more, or" line. */
   line?: ReactNode;
   /** Compact bar only: replaces the generic "Choose files" button label. */
@@ -30,6 +32,7 @@ export function DropZone({
   multiple = true,
   types,
   compact = false,
+  tile = false,
   line,
   pickLabel,
   className,
@@ -90,11 +93,34 @@ export function DropZone({
         {...handlers}
         className={cn(
           'flex items-center justify-center rounded-[14px] border border-dashed border-ac bg-acs px-4 font-semibold text-ac',
-          compact ? 'h-14' : 'min-h-44',
+          tile ? 'h-full min-h-[76px]' : compact ? 'h-14' : 'min-h-44',
           className,
         )}
       >
         {t('states.release', { count: multiple ? dragCount : 1 })}
+        {hidden}
+      </div>
+    );
+  }
+
+  if (tile) {
+    return (
+      <div {...handlers} className={cn('h-full', className)}>
+        <button
+          type="button"
+          onClick={pick}
+          className="flex h-full min-h-[76px] w-full cursor-pointer items-center gap-3 rounded-[14px] border border-dashed border-bd2 bg-sf px-3 py-2 text-left hover:border-ac hover:bg-sf2"
+        >
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-sf2 text-tx2">
+            <Icon name="upload" size={20} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[14px] font-semibold text-tx">
+              {pickLabel ?? (multiple ? t('actions.choose') : t('actions.chooseFile'))}
+            </span>
+            <span className="block truncate text-[12.5px] text-mu">{line ?? t('states.dropMore')}</span>
+          </span>
+        </button>
         {hidden}
       </div>
     );

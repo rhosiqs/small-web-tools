@@ -1,4 +1,5 @@
 /** Read image metadata with ExifReader (loaded on first use) and shape it into rows for display. */
+import { type RawKind, rawParts } from './raw';
 import { detectFormat, type EditableFormat } from './strip';
 
 export type Group = 'gps' | 'cam' | 'exp' | 'opt' | 'oth';
@@ -31,6 +32,10 @@ export interface ImageInfo {
   format: EditableFormat | null;
   width: number | null;
   height: number | null;
+  /** Camera RAW family, when the file is one. */
+  raw: RawKind | null;
+  /** The embedded preview JPEG of a RAW file, for browsers that cannot show the file itself. */
+  preview: Uint8Array | null;
 }
 
 const SKIP = new Set([
@@ -42,6 +47,7 @@ const SKIP = new Set([
   'FlashpixVersion',
   'InteroperabilityIndex',
   'InteroperabilityVersion',
+  'GPSVersionID',
   'ComponentsConfiguration',
   'GPSLatitude',
   'GPSLatitudeRef',
@@ -150,22 +156,44 @@ export function summarise(tags: Tags): Summary {
   return { camera, lens, taken, exposure, colour };
 }
 
+type Loader = (buffer: ArrayBuffer, options: { expanded: true }) => unknown;
+
+const bufferOf = (bytes: Uint8Array) =>
+  bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+
+function load(loader: Loader, bytes: Uint8Array): Tags {
+  try {
+    return loader(bufferOf(bytes), { expanded: true }) as Tags;
+  } catch {
+    // No readable metadata in this block.
+    return {};
+  }
+}
+
+/** Groups from several blocks merged; the first block that has a tag wins. */
+function merge(parts: Tags[]): Tags {
+  const merged: Tags = {};
+  for (const part of parts) {
+    for (const [group, tags] of Object.entries(part)) {
+      if (!tags || typeof tags !== 'object') continue;
+      merged[group] = { ...tags, ...merged[group] };
+    }
+  }
+  return merged;
+}
+
 export async function readImage(bytes: Uint8Array): Promise<ImageInfo> {
   const { default: ExifReader } = await import('exifreader');
-  let tags: Tags = {};
-  try {
-    tags = ExifReader.load(
-      bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
-      {
-        expanded: true,
-      },
-    ) as unknown as Tags;
-  } catch {
-    // No readable metadata: still show the file.
-  }
+  const loader = ExifReader.load as unknown as Loader;
+  const raw = rawParts(bytes);
+  const tags =
+    raw && raw.blocks.length
+      ? merge(raw.blocks.map((block) => load(loader, block.bytes)))
+      : load(loader, bytes);
   const all = tags as unknown as Record<string, Record<string, { value?: unknown }> | undefined>;
   const dimension = (key: 'Width' | 'Height') => {
-    for (const group of ['file', 'png', 'riff', 'exif']) {
+    // A RAW file's own image headers describe previews, so only EXIF tells the sensor size.
+    for (const group of raw ? ['exif'] : ['file', 'png', 'riff', 'exif']) {
       const tag =
         all[group]?.[`Image ${key}`] ??
         all[group]?.[`Image${key}`] ??
@@ -180,5 +208,7 @@ export async function readImage(bytes: Uint8Array): Promise<ImageInfo> {
     format: detectFormat(bytes),
     width: dimension('Width'),
     height: dimension('Height'),
+    raw: raw?.kind ?? null,
+    preview: raw?.preview ?? null,
   };
 }

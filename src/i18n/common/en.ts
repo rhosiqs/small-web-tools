@@ -112,6 +112,7 @@ const en = {
     reading: 'Reading…',
     removeFile: 'Remove {{name}}',
     nothingPrivate: 'Nothing private',
+    unreadable: 'Couldn’t read',
     privateCount_one: '{{count}} private',
     privateCount_other: '{{count}} private',
     cleaned: 'Cleaned',

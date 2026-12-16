@@ -1,6 +1,6 @@
 const en = {
-  dropHint: 'JPG, PNG, WebP, HEIC, AVIF, TIFF',
-  dropMore: 'Drop more images or paste · read on this device, never uploaded',
+  dropHint: 'JPG, PNG, WebP, HEIC, AVIF, TIFF, camera RAW (CR3, NEF, ARW, DNG, RAF…)',
+  dropMore: 'Drop or paste more images',
   addImages: 'Add images',
   unreadable: '{{name}} couldn’t be read as an image.',
   dims: '{{width}} × {{height}}',
@@ -20,6 +20,9 @@ const en = {
     found_other: '{{count}} private details found',
     none: 'Nothing private found',
     noneBody: 'No location, serial numbers, names or dates were found in this file.',
+    unreadable: 'Couldn’t read this file’s details',
+    unreadableBody:
+      'This format isn’t supported here, so it may still hold location, serial numbers, names or dates. Treat it as private.',
     body: 'This file holds details such as {{list}}. Remove them before sharing.',
     kinds: {
       gps: 'where it was taken (GPS)',
