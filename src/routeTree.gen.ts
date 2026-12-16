@@ -10,14 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DnaRouteImport } from './routes/dna'
 import { Route as EncodeRouteImport } from './routes/encode'
 import { Route as NumberRouteImport } from './routes/number'
+import { Route as PhredRouteImport } from './routes/phred'
 import { Route as TextRouteImport } from './routes/text'
 import { Route as WordsRouteImport } from './routes/words'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DnaRoute = DnaRouteImport.update({
+  id: '/dna',
+  path: '/dna',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncodeRoute = EncodeRouteImport.update({
@@ -28,6 +35,11 @@ const EncodeRoute = EncodeRouteImport.update({
 const NumberRoute = NumberRouteImport.update({
   id: '/number',
   path: '/number',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhredRoute = PhredRouteImport.update({
+  id: '/phred',
+  path: '/phred',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TextRoute = TextRouteImport.update({
@@ -43,38 +55,55 @@ const WordsRoute = WordsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/number': typeof NumberRoute
+  '/phred': typeof PhredRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/number': typeof NumberRoute
+  '/phred': typeof PhredRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dna': typeof DnaRoute
   '/encode': typeof EncodeRoute
   '/number': typeof NumberRoute
+  '/phred': typeof PhredRoute
   '/text': typeof TextRoute
   '/words': typeof WordsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/encode' | '/number' | '/text' | '/words'
+  fullPaths:
+    '/' | '/dna' | '/encode' | '/number' | '/phred' | '/text' | '/words'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/encode' | '/number' | '/text' | '/words'
-  id: '__root__' | '/' | '/encode' | '/number' | '/text' | '/words'
+  to: '/' | '/dna' | '/encode' | '/number' | '/phred' | '/text' | '/words'
+  id:
+    | '__root__'
+    | '/'
+    | '/dna'
+    | '/encode'
+    | '/number'
+    | '/phred'
+    | '/text'
+    | '/words'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DnaRoute: typeof DnaRoute
   EncodeRoute: typeof EncodeRoute
   NumberRoute: typeof NumberRoute
+  PhredRoute: typeof PhredRoute
   TextRoute: typeof TextRoute
   WordsRoute: typeof WordsRoute
 }
@@ -86,6 +115,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dna': {
+      id: '/dna'
+      path: '/dna'
+      fullPath: '/dna'
+      preLoaderRoute: typeof DnaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encode': {
@@ -100,6 +136,13 @@ declare module '@tanstack/react-router' {
       path: '/number'
       fullPath: '/number'
       preLoaderRoute: typeof NumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/phred': {
+      id: '/phred'
+      path: '/phred'
+      fullPath: '/phred'
+      preLoaderRoute: typeof PhredRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/text': {
@@ -121,8 +164,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DnaRoute: DnaRoute,
   EncodeRoute: EncodeRoute,
   NumberRoute: NumberRoute,
+  PhredRoute: PhredRoute,
   TextRoute: TextRoute,
   WordsRoute: WordsRoute,
 }

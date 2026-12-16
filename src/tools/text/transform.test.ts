@@ -24,7 +24,14 @@ describe('text transform', () => {
   });
 
   it('splits identifiers into words', () => {
-    expect(splitWords('parseHTTPResponse_v2 data-set')).toEqual(['parse', 'HTTP', 'Response', 'v2', 'data', 'set']);
+    expect(splitWords('parseHTTPResponse_v2 data-set')).toEqual([
+      'parse',
+      'HTTP',
+      'Response',
+      'v2',
+      'data',
+      'set',
+    ]);
     expect(splitWords('Ünïcode wörds')).toEqual(['Ünïcode', 'wörds']);
   });
 

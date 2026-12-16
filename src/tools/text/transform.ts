@@ -47,7 +47,10 @@ export function transform(op: Op, text: string, keep: readonly string[] = []): s
       return keepTerms(
         text
           .toLocaleLowerCase()
-          .replace(/(^\s*|[.!?。！？]\s*|\n\s*)(\p{Ll})/gu, (_, lead: string, letter: string) => lead + letter.toLocaleUpperCase()),
+          .replace(
+            /(^\s*|[.!?。！？]\s*|\n\s*)(\p{Ll})/gu,
+            (_, lead: string, letter: string) => lead + letter.toLocaleUpperCase(),
+          ),
         keep,
       );
     case 'invert':
@@ -56,7 +59,9 @@ export function transform(op: Op, text: string, keep: readonly string[] = []): s
         return char === upper ? char.toLocaleLowerCase() : upper;
       }).join('');
     case 'camel':
-      return perLine(text, (words) => words.map((w, i) => (i ? capitalize(w) : w.toLocaleLowerCase())).join(''));
+      return perLine(text, (words) =>
+        words.map((w, i) => (i ? capitalize(w) : w.toLocaleLowerCase())).join(''),
+      );
     case 'pascal':
       return perLine(text, (words) => words.map(capitalize).join(''));
     case 'snake':

@@ -28,7 +28,10 @@ describe('word counter', () => {
   });
 
   it('finds top words', () => {
-    expect(textStats('apple banana apple Apple the the the').topWords[0]).toEqual({ word: 'apple', count: 3 });
+    expect(textStats('apple banana apple Apple the the the').topWords[0]).toEqual({
+      word: 'apple',
+      count: 3,
+    });
   });
 
   it('estimates durations', () => {

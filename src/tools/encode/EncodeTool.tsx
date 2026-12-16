@@ -147,7 +147,9 @@ export function EncodeTool() {
         <Card className="flex h-full flex-col">
           <CardHeader
             title={encoding ? t('result', { name }) : t('plainText')}
-            actions={<CopyButton value={result.ok ? result.text : ''} disabled={!result.ok || !result.text} />}
+            actions={
+              <CopyButton value={result.ok ? result.text : ''} disabled={!result.ok || !result.text} />
+            }
           />
           {result.ok ? (
             <output

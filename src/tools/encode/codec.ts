@@ -75,12 +75,17 @@ function urlDecode(input: string): string {
 
 function unicodeEncode(text: string, escapeAll: boolean, style: 'escape' | 'codepoint'): string {
   if (style === 'codepoint') {
-    return Array.from(text, (char) => `U+${char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`).join(' ');
+    return Array.from(
+      text,
+      (char) => `U+${char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`,
+    ).join(' ');
   }
   return Array.from(text, (char) => {
     const code = char.codePointAt(0)!;
     if (code < 128 && !escapeAll) return char;
-    return code > 0xffff ? `\\u{${code.toString(16).toUpperCase()}}` : `\\u${code.toString(16).toUpperCase().padStart(4, '0')}`;
+    return code > 0xffff
+      ? `\\u{${code.toString(16).toUpperCase()}}`
+      : `\\u${code.toString(16).toUpperCase().padStart(4, '0')}`;
   }).join('');
 }
 
@@ -125,7 +130,12 @@ function hexDecode(input: string, base: 16 | 10): string {
   return bytesToText(Uint8Array.from(clean.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16)));
 }
 
-export function convert(codec: Codec, direction: Direction, input: string, options: CodecOptions = {}): string {
+export function convert(
+  codec: Codec,
+  direction: Direction,
+  input: string,
+  options: CodecOptions = {},
+): string {
   if (!input) return '';
   if (direction === 'encode') {
     switch (codec) {

@@ -130,7 +130,10 @@ export function NumberTool() {
             {Array.from({ length: 16 }, (_, n) => {
               const current = value !== null && value === BigInt(n);
               return (
-                <tr key={n} className={cn('border-b border-bd last:border-0 hover:bg-sf2', current && 'bg-acs')}>
+                <tr
+                  key={n}
+                  className={cn('border-b border-bd last:border-0 hover:bg-sf2', current && 'bg-acs')}
+                >
                   <td className="p-0">
                     <button
                       type="button"

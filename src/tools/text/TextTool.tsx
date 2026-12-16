@@ -32,7 +32,9 @@ export function TextTool() {
   // ?mode=slash comes from the old Slashes Converter links.
   const [initial] = useMode(['slash', 'case'] as const, 'case');
   const [op, setOp] = useState<Op>(initial === 'slash' ? 'toForward' : 'title');
-  const [input, setInput] = useState('how to use the github api with node js\nC:\\Users\\terry\\Documents\\report.pdf');
+  const [input, setInput] = useState(
+    'how to use the github api with node js\nC:\\Users\\terry\\Documents\\report.pdf',
+  );
   const [keep, setKeep] = useState('GitHub, API, Node.js');
   const output = useMemo(() => transform(op, input, parseKeep(keep)), [op, input, keep]);
   const opLabel = op in en.opNames ? t(`opNames.${op as keyof typeof en.opNames}`) : t(`ops.${op}`);
@@ -105,7 +107,10 @@ export function TextTool() {
           </p>
         </Card>
         <Card className="flex flex-col">
-          <CardHeader title={t('result', { op: opLabel })} actions={<CopyButton value={output} disabled={!output} />} />
+          <CardHeader
+            title={t('result', { op: opLabel })}
+            actions={<CopyButton value={output} disabled={!output} />}
+          />
           <output
             aria-live="polite"
             className={cn(
@@ -116,7 +121,9 @@ export function TextTool() {
             {output}
           </output>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <label className={cn('flex items-center gap-2 text-[13px] text-tx2', !keepApplies && 'invisible')}>
+            <label
+              className={cn('flex items-center gap-2 text-[13px] text-tx2', !keepApplies && 'invisible')}
+            >
               {t('keep')}
               <Input
                 value={keep}

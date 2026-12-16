@@ -1,5 +1,41 @@
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
-const STOP = new Set(['the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'any', 'can', 'was', 'one', 'our', 'out', 'has', 'had', 'its', 'with', 'this', 'that', 'from', 'they', 'have', 'were', 'will', 'your', 'into', 'than', 'then', 'them', 'there', 'their', 'what', 'when', 'which']);
+const STOP = new Set([
+  'the',
+  'and',
+  'for',
+  'are',
+  'but',
+  'not',
+  'you',
+  'all',
+  'any',
+  'can',
+  'was',
+  'one',
+  'our',
+  'out',
+  'has',
+  'had',
+  'its',
+  'with',
+  'this',
+  'that',
+  'from',
+  'they',
+  'have',
+  'were',
+  'will',
+  'your',
+  'into',
+  'than',
+  'then',
+  'them',
+  'there',
+  'their',
+  'what',
+  'when',
+  'which',
+]);
 
 export interface TextStats {
   words: number;
