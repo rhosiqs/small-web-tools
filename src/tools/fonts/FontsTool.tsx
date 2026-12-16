@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
 import { Banner, Skeleton, Spinner } from '@/components/ui/Banner';
@@ -80,10 +80,17 @@ export function FontsTool() {
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [busy, setBusy] = useState(false);
   const [sample, setSample] = useState('');
+  // Set when someone presses scan with an empty or unusable address; cleared as they type.
+  const [missing, setMissing] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
   const valid = !text.trim() || looksLikeSite(text);
 
   const scan = async (value = text) => {
-    if (!looksLikeSite(value)) return;
+    if (!looksLikeSite(value)) {
+      setMissing(true);
+      field.current?.focus();
+      return;
+    }
     if (!consent.allowed) consent.allow(true);
     setBusy(true);
     setFailure(null);
@@ -120,31 +127,31 @@ export function FontsTool() {
       <section className="flex flex-col gap-2.5 rounded-[16px] border border-bd bg-sf p-4 sm:p-5">
         <form className="flex gap-2" onSubmit={submit}>
           <Input
+            ref={field}
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => {
+              setText(event.target.value);
+              setMissing(false);
+            }}
             placeholder={t('placeholder')}
             aria-label={t('address')}
-            aria-invalid={!valid}
+            aria-invalid={!valid || missing}
+            aria-describedby={!valid || missing ? 'fonts-error' : undefined}
             inputMode="url"
             autoComplete="url"
             spellCheck={false}
             className="h-12 flex-1 text-[17px]"
           />
           {consent.allowed && (
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              disabled={busy || !looksLikeSite(text)}
-              className="h-12 px-5.5"
-            >
+            <Button type="submit" variant="primary" size="lg" disabled={busy} className="h-12 px-5.5">
               {busy ? t('scanning') : t('scan')}
             </Button>
           )}
         </form>
-        {!valid && (
-          <p role="alert" className="m-0 text-[13px] text-bad">
-            {t('invalid')}
+        {(!valid || missing) && (
+          <p id="fonts-error" role="alert" className="m-0 flex items-center gap-1.5 text-[13px] text-bad">
+            <Icon name="alert" size={14} />
+            {text.trim() ? t('invalid') : t('needAddress')}
           </p>
         )}
         {consent.allowed ? (
@@ -176,12 +183,7 @@ export function FontsTool() {
           <div className="flex flex-wrap items-center gap-3 rounded-[12px] bg-warn-bg px-3 py-2.5 text-[14px] text-warn">
             <Icon name="cloud" size={18} />
             <span className="min-w-60 flex-1 text-tx">{t('consentText')}</span>
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={!looksLikeSite(text) || busy}
-              onClick={() => scan()}
-            >
+            <Button variant="primary" size="sm" disabled={busy} onClick={() => scan()}>
               {t('allow')}
             </Button>
           </div>

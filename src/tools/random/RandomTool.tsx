@@ -66,6 +66,7 @@ export function RandomTool() {
                   size="sm"
                   onClick={() => setText(sortEntries(entries, i18n.language).join('\n'))}
                   disabled={isSample || entries.length < 2}
+                  whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.needTwo')}
                 >
                   {t('sort')}
                 </Button>
@@ -113,7 +114,7 @@ function Wheel({
   sample: boolean;
   onRemove: (name: string) => void;
 }) {
-  const { t } = useTranslation('random');
+  const { t } = useTranslation(['random', 'common']);
   const dark = useDark();
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -220,6 +221,9 @@ function Wheel({
           icon="wheel"
           onClick={spin}
           disabled={sample || n < 2 || spinning}
+          whyDisabled={
+            spinning ? undefined : sample ? t('common:blocked.typeFirst') : t('common:blocked.needTwo')
+          }
           className="h-[52px] text-[16px]"
         >
           {spinning ? t('spinning') : t('spin')}
@@ -309,6 +313,7 @@ function Shuffler({ entries, sample }: { entries: string[]; sample: boolean }) {
             icon="shuffle"
             onClick={() => setOrder(shuffle(entries))}
             disabled={sample || entries.length < 2}
+            whyDisabled={sample ? t('common:blocked.typeFirst') : t('common:blocked.needTwo')}
           >
             {t('shuffleAgain')}
           </Button>

@@ -59,6 +59,15 @@ const en = {
     removeFav: 'Remove from favourites',
     modes: 'Modes',
   },
+  blocked: {
+    scanFirst: 'Scan a code first.',
+    typeFirst: 'Type something first.',
+    nothingToCopy: 'Nothing to copy yet. Type something first.',
+    fixInput: 'Fix the input first.',
+    nothingPrivate: 'There is nothing private to remove.',
+    needTwo: 'Add at least two entries first.',
+    nothingSaved: 'Nothing is saved in this browser.',
+  },
   actions: {
     copy: 'Copy',
     copied: 'Copied',

@@ -1,21 +1,15 @@
-import {
-  type InputHTMLAttributes,
-  type ReactNode,
-  type SelectHTMLAttributes,
-  type TextareaHTMLAttributes,
-  useId,
-} from 'react';
+import { type ComponentProps, type ReactNode, type SelectHTMLAttributes, useId } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon } from './Icon';
 
 export const controlClass =
   'w-full min-w-0 rounded-[10px] border border-bd2 bg-sf px-3 text-[15px] text-tx outline-none transition-[border-color,box-shadow] focus:border-ac focus:shadow-[0_0_0_3px_var(--acs)] aria-[invalid=true]:border-bad disabled:opacity-60';
 
-export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...rest }: ComponentProps<'input'>) {
   return <input className={cn(controlClass, 'h-10', className)} {...rest} />;
 }
 
-export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({ className, ...rest }: ComponentProps<'textarea'>) {
   return (
     <textarea
       className={cn(controlClass, 'block min-h-40 resize-y px-3.5 py-3 leading-relaxed', className)}
@@ -74,7 +68,7 @@ export function Field({ label, children, hint, error, aside, className }: FieldP
   );
 }
 
-interface CheckProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> {
+interface CheckProps extends Omit<ComponentProps<'input'>, 'type' | 'onChange'> {
   label: ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;

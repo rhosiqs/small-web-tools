@@ -122,7 +122,7 @@ export function PrivacyPage() {
 }
 
 function StorageCard() {
-  const { t } = useTranslation('privacy');
+  const { t } = useTranslation(['privacy', 'common']);
   const [count, setCount] = useState(() => storedKeys().length);
   const [cleared, setCleared] = useState(false);
   const clear = () => {
@@ -150,7 +150,13 @@ function StorageCard() {
         <span className="text-[14px] text-tx2" aria-live="polite">
           {cleared ? t('storage.cleared') : t('storage.count', { count })}
         </span>
-        <Button variant="danger" className="ml-auto" onClick={clear} disabled={count === 0}>
+        <Button
+          variant="danger"
+          className="ml-auto"
+          onClick={clear}
+          disabled={count === 0}
+          whyDisabled={t('common:blocked.nothingSaved')}
+        >
           <Icon name="trash" size={16} />
           {t('storage.clear')}
         </Button>

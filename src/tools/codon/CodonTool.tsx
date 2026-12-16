@@ -566,7 +566,7 @@ function GroupEditor({
         </div>
       </fieldset>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={!valid}>
+        <Button type="submit" disabled={!valid} whyDisabled={t('common:blocked.fixInput')}>
           {t('custom.save')}
         </Button>
         <Button variant="ghost" onClick={onCancel}>

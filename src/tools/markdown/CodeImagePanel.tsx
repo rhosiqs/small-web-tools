@@ -110,10 +110,23 @@ export function useCodeImageExport() {
 
   const actions = (
     <div className="flex gap-1.5">
-      <Button icon="copy" iconSize={16} onClick={copy} disabled={!code.trim()}>
+      <Button
+        icon="copy"
+        iconSize={16}
+        onClick={copy}
+        disabled={!code.trim()}
+        whyDisabled={t('common:blocked.typeFirst')}
+      >
         {t('code.copyImage')}
       </Button>
-      <Button variant="primary" icon="download" iconSize={16} onClick={download} disabled={!code.trim()}>
+      <Button
+        variant="primary"
+        icon="download"
+        iconSize={16}
+        onClick={download}
+        disabled={!code.trim()}
+        whyDisabled={t('common:blocked.typeFirst')}
+      >
         {t('code.downloadPng')}
       </Button>
     </div>

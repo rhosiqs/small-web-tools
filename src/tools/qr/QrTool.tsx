@@ -315,6 +315,7 @@ export function QrTool() {
                   icon="download"
                   onClick={downloadPng}
                   disabled={!output || isSample}
+                  whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.fixInput')}
                   className="flex-1"
                 >
                   {t('downloadPng')}
@@ -353,6 +354,7 @@ export function QrTool() {
                   iconSize={16}
                   onClick={downloadSvg}
                   disabled={!output || isSample}
+                  whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.fixInput')}
                   className="flex-1"
                 >
                   {t('svg')}
@@ -362,6 +364,7 @@ export function QrTool() {
                   iconSize={16}
                   onClick={copy}
                   disabled={!output || isSample}
+                  whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.fixInput')}
                   className="flex-1"
                 >
                   {t('copyImage')}

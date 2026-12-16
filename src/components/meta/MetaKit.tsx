@@ -272,10 +272,20 @@ export function PrivacyCard({
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button variant="accent" onClick={() => onClean('private')} disabled={!privateCount}>
+          <Button
+            variant="accent"
+            onClick={() => onClean('private')}
+            disabled={!privateCount}
+            whyDisabled={t('blocked.nothingPrivate')}
+          >
             {t('meta.removePrivate')}
           </Button>
-          <Button variant="secondary" onClick={() => onClean('all')} disabled={!canRemoveAll}>
+          <Button
+            variant="secondary"
+            onClick={() => onClean('all')}
+            disabled={!canRemoveAll}
+            whyDisabled={t('blocked.nothingPrivate')}
+          >
             {t('meta.removeAll')}
           </Button>
         </div>

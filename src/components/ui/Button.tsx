@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon, type IconName } from './Icon';
+import { useToast } from './Toast';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger';
 
@@ -24,6 +25,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: IconName;
   iconSize?: number;
   children?: ReactNode;
+  /**
+   * Why the button is disabled. With a reason, a disabled button still answers a click (and
+   * hover) by saying what is missing, instead of silently doing nothing.
+   */
+  whyDisabled?: string;
 }
 
 export function Button({
@@ -34,13 +40,23 @@ export function Button({
   className,
   children,
   type = 'button',
+  whyDisabled,
+  disabled,
+  onClick,
+  title,
   ...rest
 }: ButtonProps) {
+  const toast = useToast();
+  const explained = Boolean(disabled && whyDisabled);
   return (
     <button
-      type={type}
+      type={explained ? 'button' : type}
+      disabled={explained ? undefined : disabled}
+      aria-disabled={explained || undefined}
+      title={title ?? (explained ? whyDisabled : undefined)}
+      onClick={explained ? () => toast(whyDisabled ?? '') : onClick}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border font-semibold transition-[background-color,opacity] disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border font-semibold transition-[background-color,opacity] disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50',
         VARIANTS[variant],
         SIZES[size],
         className,

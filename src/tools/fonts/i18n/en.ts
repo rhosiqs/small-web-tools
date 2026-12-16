@@ -3,6 +3,7 @@ const en = {
   placeholder: 'Website address, e.g. stripe.com',
   scan: 'Scan fonts',
   scanning: 'Scanning…',
+  needAddress: 'Type a website address first, like example.com.',
   invalid: 'Enter a public website address, like example.com.',
   limits:
     'Our server fetches the public HTML and CSS of the site you enter, a third party (up to 2 MB, 20 stylesheets). Previews load the fonts from their hosts in your browser.',

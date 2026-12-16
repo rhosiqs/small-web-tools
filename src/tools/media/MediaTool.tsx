@@ -534,7 +534,12 @@ function TagsPanel({
         </div>
       ) : (
         <div>
-          <Button variant="accent" onClick={onRemove} disabled={busy || !rows.length}>
+          <Button
+            variant="accent"
+            onClick={onRemove}
+            disabled={busy || !rows.length}
+            whyDisabled={busy ? undefined : t('common:blocked.nothingPrivate')}
+          >
             {t('removeAll')}
           </Button>
         </div>

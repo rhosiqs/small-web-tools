@@ -6,6 +6,7 @@ const zh: Mirror<typeof en> = {
   placeholder: '網站網址，例如 stripe.com',
   scan: '掃描字型',
   scanning: '掃描中…',
+  needAddress: '請先輸入網站網址，例如 example.com。',
   invalid: '請輸入公開的網站網址，例如 example.com。',
   limits:
     '我們的伺服器會向你輸入的第三方網站讀取公開的 HTML 與 CSS（上限 2 MB、20 個樣式表）。預覽時由你的瀏覽器向字型主機載入字型。',

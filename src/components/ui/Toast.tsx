@@ -12,7 +12,7 @@ type Show = (message: string, onUndo?: () => void) => void;
 
 const ToastContext = createContext<Show>(() => {});
 
-/** Toasts are only for things that happen off-screen: downloads and saves. */
+/** Toasts are only for things that happen off-screen (downloads, saves) and for why a button is blocked. */
 export function useToast(): Show {
   return useContext(ToastContext);
 }

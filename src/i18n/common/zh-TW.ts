@@ -62,6 +62,15 @@ const zh: Mirror<typeof en> = {
     removeFav: '從最愛移除',
     modes: '模式',
   },
+  blocked: {
+    scanFirst: '請先掃描條碼。',
+    typeFirst: '請先輸入內容。',
+    nothingToCopy: '還沒有可以複製的內容，請先輸入。',
+    fixInput: '請先修正輸入內容。',
+    nothingPrivate: '沒有需要移除的隱私資料。',
+    needTwo: '請先加入至少兩個項目。',
+    nothingSaved: '這個瀏覽器裡沒有儲存任何資料。',
+  },
   actions: {
     copy: '複製',
     copied: '已複製',

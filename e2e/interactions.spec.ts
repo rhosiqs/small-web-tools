@@ -278,3 +278,13 @@ test('hex typed into the wrong tool gets a one-click hint to the right one', asy
   await expect(page).toHaveURL(/\/encode\?mode=hex/);
   expectClean();
 });
+
+test('a blocked button says why when clicked', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/qr');
+  const download = page.getByRole('button', { name: 'Download PNG' });
+  await expect(download).toHaveAttribute('aria-disabled', 'true');
+  // Playwright treats aria-disabled as not clickable; people can still click it.
+  await download.click({ force: true });
+  await expect(page.getByText('Type something first.')).toBeVisible();
+});

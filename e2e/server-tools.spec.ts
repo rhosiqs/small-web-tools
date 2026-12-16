@@ -74,3 +74,28 @@ test('Privacy page turns a remembered permission off', async ({ page }) => {
   await page.getByRole('button', { name: 'Clear everything saved' }).click();
   await expect(page.getByText('Everything this site saved here is gone.')).toBeVisible();
 });
+
+test('Font Extractor explains an empty address instead of a dead button', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  const asked: string[] = [];
+  await page.route('**/api/fonts**', (route) => {
+    asked.push(new URL(route.request().url()).searchParams.get('url') ?? '');
+    return route.fulfill({
+      json: { page: 'https://stripe.com/', families: [], stylesheets: 1, truncated: false },
+    });
+  });
+  await page.goto('/fonts');
+  const allow = page.getByRole('button', { name: 'Allow and scan' });
+  await expect(allow).toBeEnabled();
+  await allow.click();
+  await expect(page.getByText('Type a website address first')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Website address' })).toBeFocused();
+  expect(asked).toEqual([]);
+
+  await page.getByRole('textbox', { name: 'Website address' }).fill('stripe.com');
+  await expect(page.getByText('Type a website address first')).toHaveCount(0);
+  await allow.click();
+  await expect.poll(() => asked).toEqual(['stripe.com']);
+  expectClean();
+});

@@ -209,10 +209,23 @@ export function MarkdownTool() {
                   event.target.value = '';
                 }}
               />
-              <Button icon="copy" iconSize={16} onClick={copyHtml} disabled={isSample}>
+              <Button
+                icon="copy"
+                iconSize={16}
+                onClick={copyHtml}
+                disabled={isSample}
+                whyDisabled={t('common:blocked.typeFirst')}
+              >
                 {t('copyHtml')}
               </Button>
-              <Button variant="primary" icon="download" iconSize={16} onClick={download} disabled={isSample}>
+              <Button
+                variant="primary"
+                icon="download"
+                iconSize={16}
+                onClick={download}
+                disabled={isSample}
+                whyDisabled={t('common:blocked.typeFirst')}
+              >
                 {t('downloadMd')}
               </Button>
             </div>

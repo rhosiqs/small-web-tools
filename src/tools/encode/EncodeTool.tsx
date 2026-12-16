@@ -199,6 +199,7 @@ export function EncodeTool() {
             label={t('swap')}
             className="size-11 rounded-full max-lg:rotate-90"
             disabled={!result.ok || isSample}
+            whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.fixInput')}
             onClick={() => {
               if (!result.ok) return;
               setInput(result.text);

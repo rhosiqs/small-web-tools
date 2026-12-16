@@ -442,6 +442,7 @@ export function ScanTool() {
                 className="text-[13px]"
                 onClick={exportCsv}
                 disabled={!results.length}
+                whyDisabled={t('common:blocked.scanFirst')}
               >
                 {t('exportCsv')}
               </Button>

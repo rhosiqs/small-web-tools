@@ -150,6 +150,7 @@ export function TextTool() {
               icon="swap"
               iconSize={16}
               disabled={isSample}
+              whyDisabled={t('common:blocked.typeFirst')}
               onClick={() => setInput(output)}
             >
               {t('common:actions.useAsInput')}

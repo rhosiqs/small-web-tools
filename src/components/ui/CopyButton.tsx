@@ -34,6 +34,7 @@ export function CopyButton({ value, label, iconOnly = false, size = 'sm', ...res
       aria-label={iconOnly ? text : undefined}
       title={iconOnly ? text : undefined}
       className={iconOnly ? (size === 'sm' ? 'w-9 px-0' : 'w-10 px-0') : undefined}
+      whyDisabled={t('blocked.nothingToCopy')}
       {...rest}
     >
       {iconOnly ? null : <span aria-live="polite">{text}</span>}

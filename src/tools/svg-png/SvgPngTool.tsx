@@ -296,10 +296,22 @@ export function SvgPngTool() {
           <p className="m-0 mt-auto text-[13px] text-mu">
             {t('megapixels', { mp: ((outW * outH) / 1e6).toFixed(2), max: MAX_SIDE.toLocaleString() })}
           </p>
-          <Button variant="primary" size="lg" icon="download" onClick={download} disabled={!ok || isSample}>
+          <Button
+            variant="primary"
+            size="lg"
+            icon="download"
+            onClick={download}
+            disabled={!ok || isSample}
+            whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.fixInput')}
+          >
             {t('download')}
           </Button>
-          <Button icon="copy" onClick={copy} disabled={!ok || isSample}>
+          <Button
+            icon="copy"
+            onClick={copy}
+            disabled={!ok || isSample}
+            whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.fixInput')}
+          >
             {t('copyImage')}
           </Button>
           {renderError && (

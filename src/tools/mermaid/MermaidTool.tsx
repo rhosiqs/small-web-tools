@@ -219,10 +219,20 @@ export function MermaidTool() {
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <Button onClick={downloadSource} aria-label={t('downloadSource')} disabled={isSample}>
+            <Button
+              onClick={downloadSource}
+              aria-label={t('downloadSource')}
+              disabled={isSample}
+              whyDisabled={t('common:blocked.typeFirst')}
+            >
               .mmd
             </Button>
-            <Button onClick={downloadSvg} aria-label={t('downloadSvg')} disabled={!prepared || isSample}>
+            <Button
+              onClick={downloadSvg}
+              aria-label={t('downloadSvg')}
+              disabled={!prepared || isSample}
+              whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.fixInput')}
+            >
               .svg
             </Button>
             <span className="inline-flex">
@@ -232,6 +242,7 @@ export function MermaidTool() {
                 iconSize={16}
                 onClick={downloadPng}
                 disabled={!prepared || isSample}
+                whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.fixInput')}
                 aria-label={t('downloadPngFull')}
                 className="rounded-r-none"
               >
