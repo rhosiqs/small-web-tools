@@ -1,7 +1,7 @@
-import { fail } from './http';
+import { fail, readBytes } from './http';
 import { FetchBlocked, publicUrl, safeFetch } from './safeFetch';
 
-export const FONT_FILE_MAX = 3 * 1024 * 1024;
+const FONT_FILE_MAX = 3 * 1024 * 1024;
 
 /** Content types by the file's first bytes. Anything else is refused, so this is no general proxy. */
 export function fontType(bytes: Uint8Array): string | null {
@@ -28,9 +28,8 @@ export async function handleFontFile(request: Request, fetcher: typeof fetch = f
     return fail(error instanceof FetchBlocked ? 'blocked' : 'upstream', 502);
   }
   if (!response.ok) return fail('not-found', 502);
-  if (Number(response.headers.get('content-length') ?? 0) > FONT_FILE_MAX) return fail('too-large', 502);
-  const body = new Uint8Array(await response.arrayBuffer());
-  if (body.byteLength > FONT_FILE_MAX) return fail('too-large', 502);
+  const body = await readBytes(response, FONT_FILE_MAX);
+  if (!body) return fail('too-large', 502);
   const type = fontType(body);
   if (!type) return fail('bad-request', 415);
   return new Response(body, {

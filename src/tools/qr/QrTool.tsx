@@ -65,7 +65,7 @@ import {
 
 registerStrings('qr', en, zh);
 
-export const QR_MODES = ['qr', 'barcode'] as const;
+const QR_MODES = ['qr', 'barcode'] as const;
 const TYPE_ICONS: Record<ContentType, IconName> = {
   text: 'link',
   wifi: 'wifi',

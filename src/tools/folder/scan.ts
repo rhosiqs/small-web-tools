@@ -2,7 +2,7 @@
 import ignore, { type Ignore } from 'ignore';
 import type { SourceDir, SourceEntry } from './source';
 
-export interface FileNode {
+interface FileNode {
   kind: 'file';
   name: string;
   path: string;
@@ -24,7 +24,7 @@ export interface DirNode {
 
 export type TreeNode = FileNode | DirNode;
 
-export const TYPE_IDS = [
+const TYPE_IDS = [
   'typescript',
   'javascript',
   'json',
@@ -39,7 +39,7 @@ export const TYPE_IDS = [
 ] as const;
 export type TypeId = (typeof TYPE_IDS)[number];
 
-export interface TypeStat {
+interface TypeStat {
   type: TypeId;
   files: number;
   size: number;
@@ -97,7 +97,7 @@ const TEXT_EXT = new Set(
   ).split(' '),
 );
 
-export function extension(name: string): string {
+function extension(name: string): string {
   const lower = name.toLowerCase();
   const dot = lower.lastIndexOf('.');
   if (dot <= 0) return lower.startsWith('.') ? lower.slice(1) : lower;
@@ -245,13 +245,15 @@ export async function scanFolder(source: SourceDir, options: ScanOptions): Promi
 
 export type SortKey = 'name' | 'lines' | 'size';
 
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
 /** Folders first, then by the chosen key (name ascending, numbers descending). */
 export function sortChildren(children: TreeNode[], key: SortKey): TreeNode[] {
   return [...children].sort((a, b) => {
     if (a.kind !== b.kind) return a.kind === 'dir' ? -1 : 1;
     if (key === 'lines') return (b.lines ?? -1) - (a.lines ?? -1) || a.name.localeCompare(b.name);
     if (key === 'size') return b.size - a.size || a.name.localeCompare(b.name);
-    return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+    return byName.compare(a.name, b.name);
   });
 }
 

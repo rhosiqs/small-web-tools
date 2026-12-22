@@ -23,7 +23,7 @@ export class DecodeError extends Error {}
 const encoder = new TextEncoder();
 const strictDecoder = new TextDecoder('utf-8', { fatal: true });
 
-export function utf8Bytes(text: string): Uint8Array {
+function utf8Bytes(text: string): Uint8Array {
   return encoder.encode(text);
 }
 

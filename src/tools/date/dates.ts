@@ -57,7 +57,7 @@ export function diffDates(T: TemporalApi, start: string, end: string, inclusive:
   };
 }
 
-export function parseSeconds(time: string): number | null {
+function parseSeconds(time: string): number | null {
   const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(time.trim());
   if (!match) return null;
   const [h, m, s] = [Number(match[1]), Number(match[2]), Number(match[3] ?? 0)];
@@ -82,10 +82,10 @@ export const clock = (seconds: number) =>
 export type Unit = 'days' | 'weeks' | 'months' | 'years' | 'workdays';
 export const UNITS: readonly Unit[] = ['days', 'weeks', 'months', 'years', 'workdays'];
 
-/** Add or subtract an amount. Months and years clamp to the month's last day (31 Jan + 1 month = 28/29 Feb). */
 /** Largest amount Add or subtract accepts; work-day counting steps one day at a time. */
 export const MAX_AMOUNT = 100_000;
 
+/** Add or subtract an amount. Months and years clamp to the month's last day (31 Jan + 1 month = 28/29 Feb). */
 export function addToDate(
   T: TemporalApi,
   start: string,

@@ -1,7 +1,6 @@
 const en = {
   tabs: { wheel: 'Wheel', shuffle: 'Shuffle & groups' },
   entries: 'Entries · {{count}}',
-  entriesLabel: 'Entries',
   sort: 'Sort',
   hint: 'One entry per line. Kept on this device.',
   spin: 'Spin',
@@ -13,7 +12,6 @@ const en = {
   history: 'History',
   clearHistory: 'Clear history',
   wheel: 'Wheel with {{count}} entries',
-  picked: 'Picked: {{name}}',
   splitInto: 'Split into',
   justShuffle: 'One list',
   groupsOption_one: '{{count}} group',

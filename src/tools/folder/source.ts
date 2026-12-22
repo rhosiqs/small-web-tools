@@ -1,6 +1,6 @@
 /** One interface over the three ways a browser hands us a folder. */
 
-export interface SourceFile {
+interface SourceFile {
   kind: 'file';
   name: string;
   file: () => Promise<File>;
@@ -26,7 +26,7 @@ interface FileHandle {
 }
 
 /** File System Access API (Chromium's showDirectoryPicker and dropped handles). */
-export function fromHandle(handle: DirectoryHandle): SourceDir {
+function fromHandle(handle: DirectoryHandle): SourceDir {
   return {
     kind: 'dir',
     name: handle.name,
@@ -45,7 +45,7 @@ export function fromHandle(handle: DirectoryHandle): SourceDir {
 }
 
 /** Drag and drop entries (webkitGetAsEntry), supported by every current browser. */
-export function fromEntry(entry: FileSystemDirectoryEntry): SourceDir {
+function fromEntry(entry: FileSystemDirectoryEntry): SourceDir {
   return {
     kind: 'dir',
     name: entry.name,

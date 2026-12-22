@@ -78,11 +78,8 @@ export function hexOf(color: Rgb) {
   return formatHex(color).toUpperCase();
 }
 
-export type Grade = 'AAA' | 'AA' | 'AA-large' | 'fail';
-export function contrast(foreground: Rgb, background: string): { ratio: number; grade: Grade } {
-  const ratio = wcagContrast({ ...foreground, alpha: 1 }, background);
-  const grade: Grade = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA-large' : 'fail';
-  return { ratio, grade };
+export function contrast(foreground: Rgb, background: string): number {
+  return wcagContrast({ ...foreground, alpha: 1 }, background);
 }
 
 /** WCAG 2.2 thresholds: 1.4.3 (AA) and 1.4.6 (AAA) for text, 1.4.11 (AA) for UI components. */
@@ -91,7 +88,6 @@ export const CHECKS = [
   { id: 'large', aa: 3, aaa: 4.5 },
   { id: 'ui', aa: 3, aaa: null },
 ] as const;
-export type CheckId = (typeof CHECKS)[number]['id'];
 
 /** The ratio shown to people, truncated so 4.499 never reads as a passing 4.50. */
 export function shownRatio(ratio: number) {

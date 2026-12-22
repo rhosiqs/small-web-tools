@@ -1,6 +1,6 @@
 import type { ApiError } from '../src/shared/api';
 
-export const API_HEADERS = {
+const API_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
@@ -45,11 +45,11 @@ export async function limited(
   return success ? null : fail('rate-limited', 429, period);
 }
 
-/** Read a body up to `maxBytes`; returns null when it is larger. */
-export async function readLimited(response: Response, maxBytes: number): Promise<string | null> {
+/** Read a body up to `maxBytes`; returns null, without reading the rest, when it is larger. */
+export async function readBytes(response: Response, maxBytes: number): Promise<Uint8Array | null> {
   const declared = Number(response.headers.get('content-length') ?? 0);
   if (declared > maxBytes) return null;
-  if (!response.body) return '';
+  if (!response.body) return new Uint8Array();
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -69,5 +69,10 @@ export async function readLimited(response: Response, maxBytes: number): Promise
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder().decode(bytes);
+  return bytes;
+}
+
+export async function readLimited(response: Response, maxBytes: number): Promise<string | null> {
+  const bytes = await readBytes(response, maxBytes);
+  return bytes && new TextDecoder().decode(bytes);
 }

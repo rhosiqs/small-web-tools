@@ -10,7 +10,7 @@ export function loadMermaid(): Promise<MermaidApi> {
 }
 
 /** System fonts only: exported SVG and PNG are drawn where the page's web fonts are not available. */
-export const DIAGRAM_FONT = '"Trebuchet MS", Verdana, Arial, sans-serif';
+const DIAGRAM_FONT = '"Trebuchet MS", Verdana, Arial, sans-serif';
 
 export type RenderResult =
   { ok: true; svg: string } | { ok: false; line: number | null; detail: string; noType: boolean };

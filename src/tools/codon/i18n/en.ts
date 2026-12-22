@@ -4,7 +4,6 @@ const en = {
   groups: { hyd: 'Hydrophobic', pol: 'Polar', bas: 'Basic (+)', aci: 'Acidic (−)', stop: 'Stop' },
   custom: {
     add: 'Custom group',
-    title: 'New highlight group',
     name: 'Group name',
     color: 'Colour',
     colors: { violet: 'Violet', teal: 'Teal', rose: 'Rose', lime: 'Lime', sky: 'Sky' },

@@ -298,5 +298,15 @@ describe('font file fallback', () => {
   it('refuses private addresses and oversized files', async () => {
     expect((await ask('http://127.0.0.1/a.woff2', 'wOF2')).status).toBe(400);
     expect((await ask('https://cdn.test/a.woff2', new Uint8Array(3 * 1024 * 1024 + 1))).status).toBe(502);
+    // No content-length and no end: reading must stop at the limit instead of filling the Worker's memory.
+    let sent = 0;
+    const endless = new ReadableStream({
+      pull(controller) {
+        sent += 1024 * 1024;
+        controller.enqueue(new Uint8Array(1024 * 1024));
+      },
+    });
+    expect((await ask('https://cdn.test/a.woff2', endless)).status).toBe(502);
+    expect(sent).toBeLessThan(8 * 1024 * 1024);
   });
 });

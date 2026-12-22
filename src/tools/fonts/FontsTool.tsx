@@ -43,26 +43,44 @@ export function looksLikeSite(text: string) {
   }
 }
 
+const release = (faces: FontFace[]) => {
+  for (const face of faces) document.fonts.delete(face);
+};
+
 /**
  * Load a family for its preview. Each face loads straight from its host first; when the host
  * refuses cross-origin use (no CORS), the face is fetched once more through our server.
- * Resolves to the CSS family to use, or null when neither works.
+ * Resolves to the CSS family to use, or null when neither works. Faces are dropped from the page
+ * once another scan replaces them or the row goes away.
  */
 function usePreviewFamily(family: FontFamilyInfo): string | null | undefined {
   const [state, setState] = useState<string | null | undefined>(undefined);
+  const shown = useRef<FontFace[]>([]);
+  useEffect(() => () => release(shown.current), []);
   useEffect(() => {
     let live = true;
+    const loaded: FontFace[] = [];
+    const show = (name: string | null) => {
+      if (!live) return;
+      release(shown.current);
+      shown.current = loaded;
+      setState(name);
+    };
     const alias = `swt-preview-${family.family.replace(/[^a-z0-9]/gi, '')}-${Math.random().toString(36).slice(2, 7)}`;
     const faces = family.faces.filter((face) => face.url !== 'data:').slice(0, 6);
     if (!faces.length) {
-      setState(null);
+      show(null);
       return;
     }
     const loadFrom = (face: FontFamilyInfo['faces'][number], url: string) => {
       const descriptor: FontFaceDescriptors = { weight: face.weight, style: face.style };
       if (face.unicodeRange) descriptor.unicodeRange = face.unicodeRange;
       const font = new FontFace(alias, `url(${JSON.stringify(url)})`, descriptor);
-      return font.load().then((done) => document.fonts.add(done));
+      return font.load().then((done) => {
+        if (!live) return;
+        document.fonts.add(done);
+        loaded.push(done);
+      });
     };
     const direct = faces.map((face) => loadFrom(face, face.url));
     void Promise.any(direct)
@@ -71,10 +89,13 @@ function usePreviewFamily(family: FontFamilyInfo): string | null | undefined {
           faces.map((face) => loadFrom(face, `/api/font-file?url=${encodeURIComponent(face.url)}`)),
         ),
       )
-      .then(() => live && setState(alias))
-      .catch(() => live && setState(null));
+      .then(
+        () => show(alias),
+        () => show(null),
+      );
     return () => {
       live = false;
+      if (shown.current !== loaded) release(loaded);
     };
   }, [family]);
   return state;

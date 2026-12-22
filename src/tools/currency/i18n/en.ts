@@ -4,7 +4,6 @@ const en = {
   amount: 'Amount',
   fromCurrency: 'Currency to convert from',
   toCurrency: 'Currency to convert to',
-  converted: 'Converted amount',
   swap: 'Swap currencies',
   rate: 'Rate',
   rateField: 'Exchange rate, 1 {{from}} in {{to}}',

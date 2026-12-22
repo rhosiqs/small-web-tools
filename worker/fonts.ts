@@ -3,7 +3,7 @@ import { collectFamilies, familyFromFile, formatOf, type ParsedCss, parseCss, pa
 import { fail, json, readLimited } from './http';
 import { FetchBlocked, publicUrl, safeFetch } from './safeFetch';
 
-export const FONT_LIMITS = {
+const FONT_LIMITS = {
   totalBytes: 4 * 1024 * 1024,
   pageBytes: 1024 * 1024,
   stylesheets: 30,

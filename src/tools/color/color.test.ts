@@ -27,10 +27,10 @@ describe('colour conversion', () => {
     expect(hexOf(fromHsv(hsvOf(color)))).toBe('#1D4ED8');
   });
 
-  it('grades contrast', () => {
-    expect(contrast(parseColor('#C2410C')!, '#ffffff').grade).toBe('AA');
-    expect(contrast(parseColor('#C2410C')!, '#000000').grade).toBe('AA-large');
-    expect(contrast(parseColor('#000')!, '#fff').grade).toBe('AAA');
+  it('measures contrast', () => {
+    expect(contrast(parseColor('#C2410C')!, '#ffffff')).toBeCloseTo(5.18, 2);
+    expect(contrast(parseColor('#C2410C')!, '#000000')).toBeCloseTo(4.055, 3);
+    expect(contrast(parseColor('#000')!, '#fff')).toBeCloseTo(21, 5);
   });
 
   it('builds an 11-step scale around the colour', () => {
@@ -39,7 +39,7 @@ describe('colour conversion', () => {
     expect(steps[5]).toEqual({ hex: '#C2410C', self: true });
   });
   it('never rounds a failing ratio up to a pass', () => {
-    const ratio = contrast(parseColor('#777777')!, '#ffffff').ratio;
+    const ratio = contrast(parseColor('#777777')!, '#ffffff');
     expect(ratio).toBeLessThan(4.5);
     expect(shownRatio(ratio)).toBe('4.47');
     expect(shownRatio(4.4999)).toBe('4.49');

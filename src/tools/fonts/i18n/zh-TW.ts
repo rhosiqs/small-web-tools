@@ -25,7 +25,6 @@ const zh: Mirror<typeof en> = {
   variable: '可變字型',
   selfHosted: '自架',
   inline: '內嵌在 CSS',
-  formatLine: '{{format}} · {{files}}',
   variableRange: '可變字重 {{range}}',
   similar: '相似的免費字型',
   previewBlocked: '無法載入這個字型來預覽',

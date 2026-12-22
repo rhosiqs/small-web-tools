@@ -57,7 +57,6 @@ export function useCodeImageExport() {
   const [code, setCode] = useStoredText('markdown.code', CODE_SAMPLE, LEGACY_CODE_SAMPLE);
   // An empty editor shows the greyed example underneath; exports stay off until code is typed.
   const isSample = code.trim() === '';
-  const shown = isSample ? CODE_SAMPLE : code;
   const [choice, setChoice] = useStored<LanguageChoice>('markdown.codeLanguage', 'auto', isChoice);
   const [settings, setSettings] = useStored<CodeImageSettings>(
     'markdown.codeImage',
@@ -68,9 +67,6 @@ export function useCodeImageExport() {
   const windowRef = useRef<HTMLDivElement>(null);
   const snippetRef = useRef<HTMLDivElement>(null);
 
-  const guessed = useMemo(() => guessLanguage(shown), [shown]);
-  const language: Language | null = choice === 'auto' ? guessed : choice === 'plain' ? null : choice;
-  const tokens = useTokens(shown, language);
   const update = (patch: Partial<CodeImageSettings>) => setSettings((current) => ({ ...current, ...patch }));
 
   const render = async (node: HTMLElement | null) => {
@@ -143,8 +139,6 @@ export function useCodeImageExport() {
     setCode,
     choice,
     setChoice,
-    guessed,
-    tokens,
     settings,
     update,
     windowRef,
@@ -158,8 +152,12 @@ type Exporter = ReturnType<typeof useCodeImageExport>;
 
 export function CodeImagePanel({ exporter }: { exporter: Exporter }) {
   const { t } = useTranslation('markdown');
-  const { code, isSample, setCode, choice, setChoice, guessed, tokens, settings, update, windowRef } =
-    exporter;
+  const { code, isSample, setCode, choice, setChoice, settings, update, windowRef } = exporter;
+  // Highlighted here, not in the shared hook, so the Markdown modes never load a grammar for this code.
+  const shown = isSample ? CODE_SAMPLE : code;
+  const guessed = useMemo(() => guessLanguage(shown), [shown]);
+  const language: Language | null = choice === 'auto' ? guessed : choice === 'plain' ? null : choice;
+  const tokens = useTokens(shown, language);
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">

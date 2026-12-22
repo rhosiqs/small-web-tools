@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { routePreload } from './scripts/route-preload';
 
 function appVersion(): string {
   if (process.env.APP_VERSION) return process.env.APP_VERSION;
@@ -25,7 +26,12 @@ export default defineConfig({
   resolve: {
     alias: { '@': new URL('./src', import.meta.url).pathname },
   },
-  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
+  plugins: [
+    tanstackRouter({ target: 'react', autoCodeSplitting: true }),
+    react(),
+    tailwindcss(),
+    routePreload(),
+  ],
   server: {
     // API routes run in the Worker: start it with `npm run dev:worker` (wrangler dev on port 8787).
     proxy: { '/api': 'http://127.0.0.1:8787' },

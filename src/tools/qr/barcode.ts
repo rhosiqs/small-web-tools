@@ -3,15 +3,6 @@
 export const BARCODE_FORMATS = ['code128', 'ean13', 'ean8', 'upca', 'code39', 'itf'] as const;
 export type BarcodeFormat = (typeof BARCODE_FORMATS)[number];
 
-const BWIP_ID: Record<BarcodeFormat, string> = {
-  code128: 'code128',
-  ean13: 'ean13',
-  ean8: 'ean8',
-  upca: 'upca',
-  code39: 'code39',
-  itf: 'interleaved2of5',
-};
-
 export interface BarcodeStyle {
   format: BarcodeFormat;
   showText: boolean;
@@ -99,9 +90,8 @@ export async function barcodeSvg(
   style: BarcodeStyle,
   background: string | null,
 ): Promise<string> {
-  const bwip = await import('bwip-js/browser');
-  const svg = bwip.toSVG({
-    bcid: BWIP_ID[style.format],
+  const { drawBarcode } = await import('./encoders');
+  const svg = drawBarcode(style.format, {
     text: value,
     scaleX: style.barWidth,
     scaleY: 1,

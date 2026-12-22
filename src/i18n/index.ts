@@ -4,10 +4,10 @@ import { readStored, writeStored } from '@/lib/storage';
 import commonEn from './common/en';
 import commonZh from './common/zh-TW';
 
-export const LANGS = ['en', 'zh-TW'] as const;
+const LANGS = ['en', 'zh-TW'] as const;
 export type Lang = (typeof LANGS)[number];
 
-export function normalizeLang(value: string | null | undefined): Lang | null {
+function normalizeLang(value: string | null | undefined): Lang | null {
   if (!value) return null;
   const lower = value.toLowerCase();
   if (lower.startsWith('zh')) return 'zh-TW';
@@ -16,7 +16,7 @@ export function normalizeLang(value: string | null | undefined): Lang | null {
 }
 
 /** ?lang= wins, then the saved choice, then the browser language (any zh variant maps to zh-TW). */
-export function detectLang(search: string, saved: string | null, browser: readonly string[]): Lang {
+function detectLang(search: string, saved: string | null, browser: readonly string[]): Lang {
   const fromQuery = normalizeLang(new URLSearchParams(search).get('lang'));
   if (fromQuery) return fromQuery;
   const fromSaved = normalizeLang(saved);

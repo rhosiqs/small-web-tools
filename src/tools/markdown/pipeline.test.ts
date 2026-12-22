@@ -31,13 +31,12 @@ describe('renderMarkdown', () => {
 
   it('blocks outside images unless allowed', () => {
     const blocked = render('![build](https://img.shields.io/badge/a-b-green) ![logo](logo.png)');
-    expect(blocked.blockedImages).toBe(2);
+    expect(blocked.html.match(/md-img-blocked/g)).toHaveLength(2);
     expect(blocked.html).not.toContain('<img');
-    expect(blocked.html).toContain('class="md-img-blocked"');
     expect(blocked.html).toContain('>build<');
 
     const allowed = render('![build](https://img.shields.io/badge/a-b-green) ![logo](logo.png)', true);
-    expect(allowed.blockedImages).toBe(1);
+    expect(allowed.html.match(/md-img-blocked/g)).toHaveLength(1);
     expect(allowed.html).toContain('referrerpolicy="no-referrer"');
   });
 

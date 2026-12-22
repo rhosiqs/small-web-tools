@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { barcodeSvg, checkBarcode, DEFAULT_BARCODE, gs1CheckDigit } from './barcode';
+import {
+  BARCODE_FORMATS,
+  BARCODE_SAMPLES,
+  barcodeSvg,
+  checkBarcode,
+  DEFAULT_BARCODE,
+  gs1CheckDigit,
+} from './barcode';
 import { buildQrSvg, DEFAULT_STYLE, isStyle, PRESETS, presetOf, qrMatrix, scanCheck } from './qrSvg';
 
 describe('buildQrSvg', () => {
@@ -76,6 +83,12 @@ describe('checkBarcode', () => {
 });
 
 describe('barcodeSvg', () => {
+  it.each(BARCODE_FORMATS)('draws the %s sample with its own encoder', async (format) => {
+    const svg = await barcodeSvg(BARCODE_SAMPLES[format], { ...DEFAULT_BARCODE, format }, null);
+    expect(svg).toMatch(/^<svg width="[\d.]+" height="[\d.]+" /);
+    expect(svg.match(/<path /g)?.length).toBeGreaterThan(1);
+  });
+
   it('draws an SVG with the chosen colour', async () => {
     const svg = await barcodeSvg('SWT-2026-0001', DEFAULT_BARCODE, '#FFFFFF');
     expect(svg).toMatch(/^<svg/);

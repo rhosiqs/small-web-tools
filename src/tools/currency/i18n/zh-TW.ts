@@ -7,7 +7,6 @@ const zh: Mirror<typeof en> = {
   amount: '金額',
   fromCurrency: '原始貨幣',
   toCurrency: '目標貨幣',
-  converted: '換算結果',
   swap: '對調貨幣',
   rate: '匯率',
   rateField: '匯率：1 {{from}} 等於多少 {{to}}',

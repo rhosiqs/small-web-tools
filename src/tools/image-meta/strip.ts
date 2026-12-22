@@ -57,7 +57,7 @@ function keepTag(mode: StripMode, ifd: IfdName, tag: number): boolean {
 const TYPE_SIZE = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8, 4];
 
 /** Edit a TIFF/EXIF block in place. `bytes` starts at the TIFF header ("II*\0" or "MM\0*"). */
-export function editTiff(bytes: Uint8Array, mode: StripMode): void {
+function editTiff(bytes: Uint8Array, mode: StripMode): void {
   if (bytes.length < 8) return;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const little = view.getUint16(0) === 0x4949;
@@ -172,7 +172,7 @@ function stripJpeg(input: Uint8Array, mode: StripMode): Uint8Array {
           break;
         }
       }
-      parts.push(input.slice(at, end));
+      parts.push(input.subarray(at, end));
       return concat(parts);
     }
     const length = (input[at + 2]! << 8) | input[at + 3]!;

@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn';
 import { Icon, type IconName } from './Icon';
 import { useToast } from './Toast';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-pr text-prf border-pr hover:opacity-90',

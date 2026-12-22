@@ -2,7 +2,6 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource-variable/noto-sans-tc";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -154,9 +153,6 @@
   --font-sans: "Inter Variable", "Noto Sans TC Variable", ui-sans-serif, system-ui, sans-serif;
   --font-head: "Plus Jakarta Sans Variable", "Noto Sans TC Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "Noto Sans TC Variable", ui-monospace, monospace;
-  --radius-card: 16px;
-  --radius-ctl: 10px;
-  --radius-seg: 8px;
 }
 
 @layer base {

@@ -3,7 +3,7 @@
  * text about 20 times slower (200,000 characters took 4 s per keystroke), so typing would lag.
  * Below the threshold the site fonts stay. See `.bulk-text` in app.css.
  */
-export const BULK_CHARS = 5_000;
+const BULK_CHARS = 5_000;
 
 export function bulkClass(text: string | undefined | null): string | undefined {
   return text && text.length > BULK_CHARS ? 'bulk-text' : undefined;

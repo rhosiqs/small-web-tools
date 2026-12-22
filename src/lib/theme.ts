@@ -1,17 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { readStored, writeStored } from './storage';
+import { writeStored } from './storage';
 
 export type Theme = 'light' | 'dark';
 
-const isTheme = (value: unknown): value is Theme => value === 'light' || value === 'dark';
-
-export function initialTheme(): Theme {
-  const saved = readStored<Theme | null>('theme', null, (v): v is Theme | null => v === null || isTheme(v));
-  if (saved) return saved;
-  return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-export function applyTheme(theme: Theme): void {
+function applyTheme(theme: Theme): void {
   const root = document.documentElement;
   root.classList.toggle('dark', theme === 'dark');
   root.style.colorScheme = theme;

@@ -1,6 +1,6 @@
 /** Work out what a scanned code holds, so the result can offer the right action. */
 
-export type Kind = 'link' | 'wifi' | 'email' | 'phone' | 'sms' | 'contact' | 'place' | 'product' | 'text';
+type Kind = 'link' | 'wifi' | 'email' | 'phone' | 'sms' | 'contact' | 'place' | 'product' | 'text';
 
 export interface Wifi {
   ssid: string;

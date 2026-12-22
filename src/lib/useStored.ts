@@ -1,24 +1,39 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { readStored, removeStored, storedKeys, writeStored } from './storage';
 
 const EVENT = 'swt-storage';
 
+interface Change {
+  key: string;
+  /** The hook that made the change; it already holds the value. Absent when saved data was cleared. */
+  source?: object;
+  value?: unknown;
+}
+const announce = (change: Change) => window.dispatchEvent(new CustomEvent<Change>(EVENT, { detail: change }));
+
 /** State that persists in localStorage and stays in sync across components and tabs. */
 export function useStored<T>(key: string, fallback: T, validate?: (value: unknown) => value is T) {
   const [value, setValue] = useState<T>(() => readStored(key, fallback, validate));
+  const self = useRef({}).current;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: fallback and validate are stable module-level values
   useEffect(() => {
-    const sync = (event: Event) => {
-      if (event instanceof StorageEvent && event.key !== `swt.${key}`) return;
-      if (event instanceof CustomEvent && event.detail !== key) return;
-      setValue(readStored(key, fallback, validate));
+    const reread = () => setValue(readStored(key, fallback, validate));
+    const onOtherTab = (event: StorageEvent) => {
+      if (event.key === `swt.${key}`) reread();
     };
-    window.addEventListener('storage', sync);
-    window.addEventListener(EVENT, sync);
+    const onThisTab = (event: Event) => {
+      const change = (event as CustomEvent<Change>).detail;
+      if (change.key !== key || change.source === self) return;
+      // Take the value itself, not a re-read: a write the browser refused must not undo the change.
+      if (change.source) setValue(change.value as T);
+      else reread();
+    };
+    window.addEventListener('storage', onOtherTab);
+    window.addEventListener(EVENT, onThisTab);
     return () => {
-      window.removeEventListener('storage', sync);
-      window.removeEventListener(EVENT, sync);
+      window.removeEventListener('storage', onOtherTab);
+      window.removeEventListener(EVENT, onThisTab);
     };
   }, [key]);
 
@@ -27,11 +42,11 @@ export function useStored<T>(key: string, fallback: T, validate?: (value: unknow
       setValue((previous) => {
         const resolved = typeof next === 'function' ? (next as (p: T) => T)(previous) : next;
         writeStored(key, resolved);
-        queueMicrotask(() => window.dispatchEvent(new CustomEvent(EVENT, { detail: key })));
+        queueMicrotask(() => announce({ key, source: self, value: resolved }));
         return resolved;
       });
     },
-    [key],
+    [key, self],
   );
 
   return [value, update] as const;
@@ -57,6 +72,6 @@ export function useStoredText(key: string, ...samples: string[]) {
 export function clearAllStored(): number {
   const keys = storedKeys();
   for (const key of keys) removeStored(key);
-  for (const key of keys) window.dispatchEvent(new CustomEvent(EVENT, { detail: key }));
+  for (const key of keys) announce({ key });
   return keys.length;
 }
