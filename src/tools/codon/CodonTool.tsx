@@ -53,7 +53,7 @@ const customColors = (color: CustomColor) => ({
 });
 const baseColor = (base: string) => `var(--codon-${base.toLowerCase()})`;
 
-export function codonFromSearch(value: unknown): string | undefined {
+function codonFromSearch(value: unknown): string | undefined {
   return typeof value === 'string' && /^[UCAG]{1,3}$/.test(value) ? value : undefined;
 }
 

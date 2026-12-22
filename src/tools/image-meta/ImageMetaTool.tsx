@@ -353,19 +353,20 @@ const H = 56;
 function Tones({ item }: { item: Item }) {
   const { t, i18n } = useTranslation('image-meta');
   const [histogram, setHistogram] = useState<Histogram | null>(null);
+  // Cleaning replaces the item but not the picture, so depend on the picture alone.
+  const { file } = item;
+  const { preview } = item.info;
   useEffect(() => {
     let live = true;
     setHistogram(null);
-    const source = item.info.preview
-      ? new Blob([item.info.preview as BlobPart], { type: 'image/jpeg' })
-      : item.file;
+    const source = preview ? new Blob([preview as BlobPart], { type: 'image/jpeg' }) : file;
     void histogramOfBlob(source).then((result) => {
       if (live) setHistogram(result);
     });
     return () => {
       live = false;
     };
-  }, [item]);
+  }, [file, preview]);
   if (!histogram?.pixels) return null;
   const peak = histogramPeak(histogram.red, histogram.green, histogram.blue, histogram.luma);
   const percent = new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 1 });

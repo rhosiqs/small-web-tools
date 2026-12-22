@@ -4,7 +4,7 @@
  * Anything else returns null: the tool shows nothing rather than a guess.
  */
 
-export type CountSource = 'shutter' | 'images';
+type CountSource = 'shutter' | 'images';
 
 export interface ShutterCount {
   value: number;

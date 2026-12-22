@@ -4,7 +4,6 @@ import type en from './en';
 const zh: Mirror<typeof en> = {
   tabs: { wheel: '轉盤', shuffle: '洗牌與分組' },
   entries: '項目 · {{count}}',
-  entriesLabel: '項目',
   sort: '排序',
   hint: '每行一個項目，只儲存在這台裝置。',
   spin: '轉動',
@@ -16,7 +15,6 @@ const zh: Mirror<typeof en> = {
   history: '紀錄',
   clearHistory: '清除紀錄',
   wheel: '有 {{count}} 個項目的轉盤',
-  picked: '抽中：{{name}}',
   splitInto: '分成',
   justShuffle: '一份清單',
   groupsOption_one: '{{count}} 組',

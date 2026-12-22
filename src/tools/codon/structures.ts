@@ -15,8 +15,7 @@ export interface Atom {
 }
 
 /** [from, to] single; [from, to, 2] double; [from, to, 2, ring] double drawn inside that ring. */
-export type Bond =
-  readonly [number, number] | readonly [number, number, 2] | readonly [number, number, 2, number];
+type Bond = readonly [number, number] | readonly [number, number, 2] | readonly [number, number, 2, number];
 
 export interface Structure {
   atoms: Atom[];

@@ -22,7 +22,7 @@ const GROUPS = [
   { id: 'slashes', ops: SLASH_OPS, mono: true },
 ] as const;
 
-export function countWords(text: string): number {
+function countWords(text: string): number {
   const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
   let count = 0;
   for (const part of segmenter.segment(text)) if (part.isWordLike) count += 1;
@@ -48,6 +48,7 @@ export function TextTool() {
         : transform(op, input, parseKeep(keep)),
     [op, input, keep, isSample],
   );
+  const words = useMemo(() => countWords(input), [input]);
   const opLabel = op in en.opNames ? t(`opNames.${op as keyof typeof en.opNames}`) : t(`ops.${op}`);
   const keepApplies = (CASE_OPS as readonly string[]).includes(op) && op !== 'invert';
 
@@ -114,7 +115,7 @@ export function TextTool() {
             className="min-h-60 flex-1 bg-bg"
           />
           <p className="m-0 mt-2 text-[13px] text-mu">
-            {t('count', { words: countWords(input), chars: Array.from(input).length })}
+            {t('count', { words, chars: Array.from(input).length })}
           </p>
         </Card>
         <Card className="flex flex-col">

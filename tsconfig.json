@@ -31,6 +31,5 @@
     "playwright.config.ts",
     "playwright.live.config.ts",
     "vitest.setup.ts"
-  ],
-  "exclude": ["src/**/*.worker-only.ts"]
+  ]
 }

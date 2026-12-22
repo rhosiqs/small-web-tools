@@ -59,7 +59,7 @@ interface IpWhoPayload {
   connection?: { asn?: number; isp?: string; org?: string };
 }
 
-export function fromIpWho(base: Base, payload: IpWhoPayload): IpResponse {
+function fromIpWho(base: Base, payload: IpWhoPayload): IpResponse {
   return {
     ...base,
     source: 'ipwho.is',
@@ -148,7 +148,7 @@ interface IpSbPayload {
   organization?: string;
 }
 
-export function fromIpSb(base: Base, payload: IpSbPayload): IpResponse {
+function fromIpSb(base: Base, payload: IpSbPayload): IpResponse {
   return {
     ...base,
     source: 'ip.sb',

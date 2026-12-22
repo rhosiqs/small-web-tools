@@ -5,10 +5,10 @@
  * non-standard TIFF magic number.
  */
 
-export type RawKind = 'cr3' | 'raf' | 'tiff' | 'orf' | 'rw2';
+type RawKind = 'cr3' | 'raf' | 'tiff' | 'orf' | 'rw2';
 
 /** A block for ExifReader: a full TIFF, or a JPEG that carries its own EXIF. */
-export interface MetaBlock {
+interface MetaBlock {
   bytes: Uint8Array;
   kind: 'tiff' | 'jpeg';
 }
@@ -31,7 +31,7 @@ const ascii = (bytes: Uint8Array, at: number, length: number) =>
 
 const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
-export function rawKind(bytes: Uint8Array): RawKind | null {
+function rawKind(bytes: Uint8Array): RawKind | null {
   if (bytes.length < 16) return null;
   if (ascii(bytes, 4, 8) === 'ftypcrx ') return 'cr3';
   if (ascii(bytes, 0, 15) === 'FUJIFILMCCD-RAW') return 'raf';
@@ -93,7 +93,7 @@ function jpegIn(bytes: Uint8Array, start: number, end: number): Uint8Array | nul
  * Canon CMT2 and CMT4 are TIFFs whose first IFD is really the Exif or GPS IFD. Append a one-entry
  * IFD0 that points at it, so readers name the tags correctly. Offsets stay valid: the base is unchanged.
  */
-export function rehome(tiff: Uint8Array, pointer: number): Uint8Array {
+function rehome(tiff: Uint8Array, pointer: number): Uint8Array {
   const little = tiff[0] === 0x49;
   const view = new DataView(tiff.buffer, tiff.byteOffset, tiff.byteLength);
   const original = view.getUint32(4, little);
@@ -153,7 +153,7 @@ function raf(bytes: Uint8Array): RawParts {
 }
 
 /** The largest JPEG referenced from a TIFF's IFD chain and SubIFDs (previews, JpgFromRaw). */
-export function tiffPreview(bytes: Uint8Array): Uint8Array | null {
+function tiffPreview(bytes: Uint8Array): Uint8Array | null {
   const little = bytes[0] === 0x49;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const u16 = (at: number) => view.getUint16(at, little);

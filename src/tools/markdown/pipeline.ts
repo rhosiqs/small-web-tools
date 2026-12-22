@@ -18,10 +18,10 @@ export interface RenderOptions {
 
 export interface Rendered {
   tree: Root;
-  html: string;
+  /** Serialised on first read: only Copy HTML needs it, not every preview. */
+  readonly html: string;
   /** What GitHub's sanitiser removes, e.g. `<script>` or `style="…"`, in order of first appearance. */
   removed: string[];
-  blockedImages: number;
 }
 
 const schema = defaultSchema;
@@ -30,10 +30,12 @@ const attributeNames = (list: readonly (string | readonly unknown[])[] | undefin
   (list ?? []).map((entry) => (typeof entry === 'string' ? entry : String(entry[0])));
 const globalAttributes = new Set(attributeNames(schema.attributes?.['*']));
 
-function allowedAttribute(tag: string, property: string): boolean {
-  if (globalAttributes.has(property)) return true;
-  return attributeNames(schema.attributes?.[tag]).includes(property);
-}
+const tagAttributes = new Map(
+  Object.entries(schema.attributes ?? {}).map(([tag, list]) => [tag, new Set(attributeNames(list))]),
+);
+
+const allowedAttribute = (tag: string, property: string) =>
+  globalAttributes.has(property) || tagAttributes.get(tag)?.has(property) === true;
 
 /** Record what the sanitiser is about to drop, so the GitHub mode can say so. */
 function collectRemoved(removed: string[]) {
@@ -83,7 +85,7 @@ function alerts() {
 const isAbsolute = (url: string) => /^https?:\/\//i.test(url);
 
 /** Outside images load only when allowed; relative ones can't be resolved here, so they never load. */
-function images(options: RenderOptions, counter: { blocked: number }) {
+function images(options: RenderOptions) {
   return () => (tree: Root) => {
     visit(tree, 'element', (node: Element, index, parent) => {
       if (node.tagName === 'img') {
@@ -93,7 +95,6 @@ function images(options: RenderOptions, counter: { blocked: number }) {
           node.properties.referrerPolicy = 'no-referrer';
           return;
         }
-        counter.blocked += 1;
         const alt = String(node.properties.alt ?? '').trim();
         const placeholder: ElementContent = {
           type: 'element',
@@ -136,7 +137,6 @@ function taskLabels() {
 
 export function renderMarkdown(source: string, options: RenderOptions): Rendered {
   const removed: string[] = [];
-  const counter = { blocked: 0 };
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -146,9 +146,15 @@ export function renderMarkdown(source: string, options: RenderOptions): Rendered
     .use(rehypeSanitize, schema)
     .use(alerts)
     .use(taskLabels)
-    .use(images(options, counter));
+    .use(images(options));
   const tree = processor.runSync(processor.parse(source)) as Root;
-  return { tree, html: toHtml(tree), removed, blockedImages: counter.blocked };
+  return {
+    tree,
+    removed,
+    get html() {
+      return toHtml(tree);
+    },
+  };
 }
 
 /** The language named on a fenced block (`language-ts` → `ts`). */

@@ -4,7 +4,7 @@ export type Offset = 33 | 64;
 export class PhredError extends Error {}
 
 export const errorFromQ = (q: number): number => 10 ** (-q / 10);
-export const qFromError = (p: number): number => -10 * Math.log10(p);
+const qFromError = (p: number): number => -10 * Math.log10(p);
 
 export interface QualitySummary {
   q: number;

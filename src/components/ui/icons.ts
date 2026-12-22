@@ -65,11 +65,9 @@ export const ICONS = {
   bolt: `<path d="M13 2 4 14h7l-1 8 9-12h-7z"></path>`,
   shuffle: `<path d="M3 6h3.5a5 5 0 0 1 4 2l3 4a5 5 0 0 0 4 2H21M3 18h3.5a5 5 0 0 0 4-2M14.5 8a5 5 0 0 1 3-2H21M18 3l3 3-3 3M18 11l3 3-3 3"></path>`,
   external: `<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>`,
-  arrowR: `<path d="M5 12h14M13 6l6 6-6 6"></path>`,
   wheel: `<circle cx="12" cy="12" r="9"></circle><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"></path>`,
   shield: `<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"></path><path d="m9 12 2 2 4-4"></path>`,
   video: `<rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="m16 10 5-3v10l-5-3"></path>`,
-  scissors: `<circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M8.2 8.2 20 20M8.2 15.8 20 4"></path>`,
   sort: `<path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"></path>`,
 } as const;
 

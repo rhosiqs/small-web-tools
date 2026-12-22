@@ -493,5 +493,5 @@ function ContrastChecker({
 }
 
 function wcagRatio(foreground: string, background: string) {
-  return contrast(parseColor(foreground)!, background).ratio;
+  return contrast(parseColor(foreground)!, background);
 }

@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { TOOLS } from '../src/tools/registry';
 
-export const TOOL_PATHS = TOOLS.map((tool) => tool.path);
+const TOOL_PATHS = TOOLS.map((tool) => tool.path);
 export const PAGES = ['/', ...TOOL_PATHS, '/privacy', '/terms'];
 
 /** Collects page errors, console errors and CSP violations; call `expectClean()` at the end. */

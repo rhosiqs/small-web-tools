@@ -41,7 +41,7 @@ const LONG_DOCUMENT = 20_000;
 
 registerStrings('markdown', en, zh);
 
-export const MODES = ['md', 'gh', 'code'] as const;
+const MODES = ['md', 'gh', 'code'] as const;
 const MODE_ICONS = { md: 'markdown', gh: 'code', code: 'image' } as const;
 
 const FORMAT_GLYPHS: Record<FormatKind, { glyph: string; className: string }> = {

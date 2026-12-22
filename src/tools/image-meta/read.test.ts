@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { rawParts } from './raw';
 import { parseExifDate, readImage } from './read';
 
 const fixture = (name: string) =>
@@ -50,8 +51,9 @@ describe('camera RAW files', () => {
   ];
   for (const [name, kind, camera] of cases) {
     it(`reads ${name}`, async () => {
-      const info = await readImage(fixture(`raw/${name}`));
-      expect(info.raw).toBe(kind);
+      const bytes = fixture(`raw/${name}`);
+      expect(rawParts(bytes)?.kind).toBe(kind);
+      const info = await readImage(bytes);
       expect(info.format).toBeNull();
       expect(info.summary.camera).toBe(camera);
       expect(info.summary.taken).not.toBeNull();

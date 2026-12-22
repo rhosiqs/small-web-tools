@@ -1,7 +1,7 @@
 /** Bounded ZIP access for Office and OpenDocument packages (fflate, loaded on first use). */
 
-export const MAX_ENTRIES = 5000;
-export const MAX_TOTAL = 400 * 1024 * 1024;
+const MAX_ENTRIES = 5000;
+const MAX_TOTAL = 400 * 1024 * 1024;
 
 export class ZipLimitError extends Error {}
 

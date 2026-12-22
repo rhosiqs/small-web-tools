@@ -1,5 +1,18 @@
 /** Shared display formatting. */
 
+const sizeFormats = new Map<string, Intl.NumberFormat>();
+
+/** Building a NumberFormat costs far more than using one, and folder trees format hundreds of sizes. */
+function sizeFormat(language: string, digits: number): Intl.NumberFormat {
+  const key = `${language}:${digits}`;
+  let format = sizeFormats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(language, { maximumFractionDigits: digits });
+    sizeFormats.set(key, format);
+  }
+  return format;
+}
+
 /** File size in decimal units, e.g. "2.8 MB". */
 export function formatSize(bytes: number, language: string): string {
   const units = ['B', 'KB', 'MB', 'GB'];
@@ -10,7 +23,7 @@ export function formatSize(bytes: number, language: string): string {
     unit += 1;
   }
   const digits = unit === 0 || value >= 100 ? 0 : 1;
-  return `${new Intl.NumberFormat(language, { maximumFractionDigits: digits }).format(value)} ${units[unit]}`;
+  return `${sizeFormat(language, digits).format(value)} ${units[unit]}`;
 }
 
 /** "BodySerialNumber" → "Body serial number"; "last-modified_by" → "Last modified by". */

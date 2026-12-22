@@ -1,13 +1,13 @@
 // Run after `vite build`. Fails when what every visitor downloads first grows past its budget,
 // or when the built page would contact another host on load (fonts must be self-hosted).
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const DIST = 'dist';
 const KB = 1024;
 // Budgets in gzip bytes for files the home page loads before any tool, and raw bytes for any lazy chunk.
-const BUDGET = { entryJs: 150 * KB, entryCss: 70 * KB, lazyChunk: 1600 * KB };
+const BUDGET = { entryJs: 150 * KB, entryCss: 25 * KB, lazyChunk: 1600 * KB };
 
 const errors = [];
 const html = readFileSync(join(DIST, 'index.html'), 'utf8');
@@ -28,11 +28,19 @@ for (const name of readdirSync(join(DIST, 'assets'))) {
 
 const outside = [...html.matchAll(/(?:src|href)="(https?:)?\/\/[^"]+"/g)].map((m) => m[0]);
 if (outside.length) errors.push(`index.html loads from other hosts: ${outside.join(', ')}`);
-const css0 = entry
-  .filter((f) => f.endsWith('.css'))
-  .map((f) => readFileSync(join(DIST, f), 'utf8'))
-  .join('');
-if (/url\(\s*['"]?https?:/.test(css0)) errors.push('entry CSS loads a file from another host');
+for (const name of readdirSync(join(DIST, 'assets'))) {
+  if (!name.endsWith('.css')) continue;
+  if (/url\(\s*['"]?https?:/.test(readFileSync(join(DIST, 'assets', name), 'utf8')))
+    errors.push(`${name} loads a file from another host`);
+}
+
+// The per-page preload hints (scripts/route-preload.ts) must cover every page and name real files.
+const pages = readdirSync('src/routes').filter((name) => name.endsWith('.tsx') && !name.startsWith('__'));
+const hints = [...readFileSync(join(DIST, '_headers'), 'utf8').matchAll(/^ {2}Link: (.+)$/gm)];
+if (hints.length !== pages.length)
+  errors.push(`_headers preloads chunks for ${hints.length} of ${pages.length} pages`);
+for (const file of new Set(hints.flatMap(([, line]) => [...line.matchAll(/<([^>]+)>/g)].map((m) => m[1]))))
+  if (!existsSync(join(DIST, file))) errors.push(`_headers preloads ${file}, which does not exist`);
 
 if (errors.length) {
   console.error(`Bundle check failed:\n${errors.map((e) => `  ${e}`).join('\n')}`);

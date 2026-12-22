@@ -7,7 +7,6 @@ const zh: Mirror<typeof en> = {
   groups: { hyd: '疏水性', pol: '極性', bas: '鹼性 (+)', aci: '酸性 (−)', stop: '終止' },
   custom: {
     add: '自訂分組',
-    title: '新增標示分組',
     name: '分組名稱',
     color: '顏色',
     colors: { violet: '紫', teal: '青', rose: '玫瑰', lime: '萊姆', sky: '天藍' },

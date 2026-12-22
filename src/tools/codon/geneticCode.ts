@@ -1,7 +1,6 @@
 // The standard genetic code (NCBI translation table 1), written from the textbook table.
 
 export const BASES_RNA = ['U', 'C', 'A', 'G'] as const;
-export type RnaBase = (typeof BASES_RNA)[number];
 
 export type AminoCode =
   | 'Phe'

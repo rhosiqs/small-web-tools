@@ -1,5 +1,5 @@
 /** Read image metadata with ExifReader (loaded on first use) and shape it into rows for display. */
-import { type RawKind, type RawParts, rawParts } from './raw';
+import { type RawParts, rawParts } from './raw';
 import { jpegExifTiff, type ShutterCount, shutterCount } from './shutter';
 import { detectFormat, type EditableFormat } from './strip';
 
@@ -7,7 +7,7 @@ export type Group = 'gps' | 'cam' | 'exp' | 'opt' | 'oth';
 export const GROUPS: Group[] = ['gps', 'cam', 'exp', 'opt', 'oth'];
 
 /** ExifReader's expanded output, typed loosely: groups of tags keyed by name. */
-export type Tags = Record<string, Record<string, unknown> | undefined>;
+type Tags = Record<string, Record<string, unknown> | undefined>;
 
 export interface Row {
   id: string;
@@ -19,7 +19,7 @@ export interface Row {
   map?: { lat: number; lon: number };
 }
 
-export interface Summary {
+interface Summary {
   camera: string;
   lens: string;
   taken: Date | null;
@@ -33,8 +33,6 @@ export interface ImageInfo {
   format: EditableFormat | null;
   width: number | null;
   height: number | null;
-  /** Camera RAW family, when the file is one. */
-  raw: RawKind | null;
   /** The embedded preview JPEG of a RAW file, for browsers that cannot show the file itself. */
   preview: Uint8Array | null;
   /** From the maker notes, only for models whose layout is known. */
@@ -84,7 +82,7 @@ const describe = (tag: unknown): string => {
   return '';
 };
 
-export function formatCoordinate(value: number, positive: string, negative: string): string {
+function formatCoordinate(value: number, positive: string, negative: string): string {
   return `${Math.abs(value).toFixed(6)}° ${value >= 0 ? positive : negative}`;
 }
 
@@ -98,7 +96,7 @@ export function parseExifDate(value: string, offset?: string): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export function toRows(tags: Tags): Row[] {
+function toRows(tags: Tags): Row[] {
   const rows: Row[] = [];
   const gps = tags.gps;
   const lat = gps?.Latitude;
@@ -136,7 +134,7 @@ export function toRows(tags: Tags): Row[] {
   return rows;
 }
 
-export function summarise(tags: Tags): Summary {
+function summarise(tags: Tags): Summary {
   const exif = tags.exif ?? {};
   const make = describe(exif.Make);
   const model = describe(exif.Model);
@@ -237,7 +235,6 @@ export async function readImage(bytes: Uint8Array): Promise<ImageInfo> {
     format: detectFormat(bytes),
     width: dimension('Width'),
     height: dimension('Height'),
-    raw: raw?.kind ?? null,
     preview: raw?.preview ?? null,
     shutter,
   };

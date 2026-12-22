@@ -3,7 +3,7 @@ import type { FontFaceInfo, FontFamilyInfo, FontRole } from '../src/shared/api';
 /** Remove comments so declarations inside them are not picked up. */
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
-export function resolve(base: string, relative: string): string | null {
+function resolve(base: string, relative: string): string | null {
   try {
     const url = new URL(relative.trim(), base);
     return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null;
@@ -19,7 +19,7 @@ const unquote = (value: string) =>
     .trim();
 
 /** First family in a font-family list, without quotes. */
-export function firstFamily(value: string): string {
+function firstFamily(value: string): string {
   return unquote(value.split(',')[0] ?? '');
 }
 

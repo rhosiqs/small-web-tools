@@ -36,7 +36,6 @@ const en = {
   metric: 'Measure',
   filesCount_one: '{{count}} file',
   filesCount_other: '{{count}} files',
-  linesCount: '{{count, number}} lines',
   types: {
     typescript: 'TypeScript',
     javascript: 'JavaScript',

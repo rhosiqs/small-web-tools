@@ -8,28 +8,14 @@ import { searchTools } from '@/lib/search';
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [query, setQuery] = useState('');
-  const [active, setActive] = useState(0);
-  const results = useMemo(() => searchTools(query), [query]);
 
   useEffect(() => {
     const node = dialog.current;
     if (!node) return;
-    if (open && !node.open) {
-      setQuery('');
-      setActive(0);
-      node.showModal();
-    } else if (!open && node.open) node.close();
+    if (open && !node.open) node.showModal();
+    else if (!open && node.open) node.close();
   }, [open]);
-
-  const go = (index: number) => {
-    const tool = results[index];
-    if (!tool) return;
-    onClose();
-    void navigate({ to: tool.path });
-  };
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click only; Esc closes the dialog natively
@@ -42,6 +28,28 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       aria-label={t('header.searchTools')}
       className="m-auto mt-[12vh] w-[min(560px,calc(100vw-32px))] overflow-hidden rounded-[16px] border border-bd bg-sf p-0 text-tx shadow-[0_24px_64px_rgb(0_0_0/0.3)] backdrop:bg-black/40"
     >
+      {open && <PaletteBody onClose={onClose} />}
+    </dialog>
+  );
+}
+
+/** Mounted only while the palette is open, so no page carries a hidden copy of the tool list. */
+function PaletteBody({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const results = useMemo(() => searchTools(query), [query]);
+
+  const go = (index: number) => {
+    const tool = results[index];
+    if (!tool) return;
+    onClose();
+    void navigate({ to: tool.path });
+  };
+
+  return (
+    <>
       <div className="flex items-center gap-3 border-b border-bd px-4">
         <Icon name="search" size={20} className="text-mu" />
         <input
@@ -95,6 +103,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         {results.length === 0 && <div className="px-3 py-4 text-[14px] text-mu">{t('palette.empty')}</div>}
       </div>
       <div className="border-t border-bd px-4 py-2 text-[12.5px] text-mu">{t('palette.hint')}</div>
-    </dialog>
+    </>
   );
 }

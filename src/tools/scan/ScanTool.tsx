@@ -21,7 +21,7 @@ import zh from './i18n/zh-TW';
 
 registerStrings('scan', en, zh);
 
-export const SCAN_MODES = ['camera', 'image'] as const;
+const SCAN_MODES = ['camera', 'image'] as const;
 const REPEAT_MS = 3000;
 const FRAME_MS = 160;
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
@@ -174,8 +174,11 @@ export function ScanTool() {
       if (!live || !element || !context) return;
       if (element.readyState >= 2 && element.videoWidth) {
         const scale = Math.min(1, 1280 / Math.max(element.videoWidth, element.videoHeight));
-        canvas.width = Math.round(element.videoWidth * scale);
-        canvas.height = Math.round(element.videoHeight * scale);
+        const width = Math.round(element.videoWidth * scale);
+        const height = Math.round(element.videoHeight * scale);
+        // Setting a canvas size, even to the same value, throws its buffer away.
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
         context.drawImage(element, 0, 0, canvas.width, canvas.height);
         try {
           const found = await decodeImageData(context.getImageData(0, 0, canvas.width, canvas.height));
@@ -270,10 +273,12 @@ export function ScanTool() {
 
   const relative = new Intl.RelativeTimeFormat(i18n.language, { numeric: 'auto' });
   const [, setNow] = useState(0);
+  const hasResults = results.length > 0;
   useEffect(() => {
+    if (!hasResults) return;
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [hasResults]);
   const when = (time: Date) => {
     const minutes = Math.round((time.getTime() - Date.now()) / 60_000);
     return minutes === 0 ? relative.format(0, 'second') : relative.format(minutes, 'minute');

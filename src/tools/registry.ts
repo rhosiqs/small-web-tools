@@ -12,7 +12,7 @@ export const CATEGORY_ICON: Record<CategoryId, IconName> = {
 };
 
 /** Where a tool's data goes: only in the browser, through our server, or both (opt-in server step). */
-export type Runs = 'local' | 'server' | 'mixed';
+type Runs = 'local' | 'server' | 'mixed';
 
 interface ToolSpec {
   id: string;
@@ -52,8 +52,6 @@ export const TOOLS = [
 export type ToolDef = (typeof TOOLS)[number];
 
 export type ToolId = (typeof TOOLS)[number]['id'];
-
-export const TOOL_IDS: readonly ToolId[] = TOOLS.map((tool) => tool.id);
 
 const byId = new Map<string, ToolDef>(TOOLS.map((tool) => [tool.id, tool]));
 

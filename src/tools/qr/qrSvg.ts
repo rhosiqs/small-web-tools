@@ -1,6 +1,10 @@
 /** QR codes drawn as our own SVG on top of the `qr` encoder, so every style stays scannable and exports cleanly. */
-import { wcagContrast, wcagLuminance } from 'culori';
+import { modeLrgb, modeRgb, useMode as registerMode, wcagContrast, wcagLuminance } from 'culori/fn';
 import encodeQR, { type ErrorCorrection } from 'qr';
+
+// Contrast only needs sRGB and its linear form; the full library registers some thirty colour spaces.
+registerMode(modeRgb);
+registerMode(modeLrgb);
 
 export type DotStyle = 'square' | 'rounded' | 'dots';
 export type EyeStyle = 'square' | 'rounded' | 'circle';

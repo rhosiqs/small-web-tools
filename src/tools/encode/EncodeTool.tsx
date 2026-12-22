@@ -21,7 +21,7 @@ import zh from './i18n/zh-TW';
 
 registerStrings('encode', en, zh);
 
-export const CODECS = ['base64', 'url', 'unicode', 'hex'] as const;
+const CODECS = ['base64', 'url', 'unicode', 'hex'] as const;
 
 const SAMPLE = 'Hello, world! Small tools, big help.';
 

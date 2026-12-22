@@ -39,7 +39,6 @@ const zh: Mirror<typeof en> = {
   metric: '計算方式',
   filesCount_one: '{{count}} 個檔案',
   filesCount_other: '{{count}} 個檔案',
-  linesCount: '{{count, number}} 行',
   types: {
     typescript: 'TypeScript',
     javascript: 'JavaScript',

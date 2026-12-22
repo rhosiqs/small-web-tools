@@ -2,7 +2,7 @@
  * Shared building blocks for the metadata tools (images, documents, media):
  * file strip, toolbar, summary grid, privacy card, tag table and compare table.
  */
-import { type CSSProperties, type ReactNode, useCallback, useMemo, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyResult } from '@/components/ui/Banner';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -299,7 +299,6 @@ export function TagTable<G extends string>({
   groups,
   tagName,
   removed,
-  mono = true,
   mapLabel,
   emptyText,
 }: {
@@ -309,7 +308,6 @@ export function TagTable<G extends string>({
   groups: readonly { value: G; label: string }[];
   tagName: (name: string) => string;
   removed?: Set<string>;
-  mono?: boolean;
   mapLabel?: string;
 }) {
   const { t } = useTranslation();
@@ -401,7 +399,7 @@ export function TagTable<G extends string>({
                         <span className="ml-2 text-[12px] font-semibold text-ok">{t('meta.removed')}</span>
                       )}
                     </td>
-                    <td className={cn('px-4 py-2 align-top break-words', mono && 'font-mono text-[13.5px]')}>
+                    <td className="px-4 py-2 align-top font-mono text-[13.5px] break-words">
                       <span className={cn(gone && 'text-mu line-through')}>{row.value}</span>
                       {row.map && !gone && mapLabel && (
                         <a
@@ -513,6 +511,15 @@ export function useFileList<T extends { id: number; url?: string }>() {
   const [items, setItems] = useState<T[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState(0);
+  // Object URLs keep their files in memory until revoked, so leaving the tool must free them too.
+  const latest = useRef(items);
+  latest.current = items;
+  useEffect(
+    () => () => {
+      for (const item of latest.current) if (item.url) URL.revokeObjectURL(item.url);
+    },
+    [],
+  );
   const remove = useCallback((id: number) => {
     setItems((list) => {
       const gone = list.find((item) => item.id === id);

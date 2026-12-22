@@ -22,7 +22,6 @@ const en = {
   variable: 'variable',
   selfHosted: 'self-hosted',
   inline: 'embedded in the CSS',
-  formatLine: '{{format}} · {{files}}',
   variableRange: 'variable weight {{range}}',
   similar: 'Similar free fonts',
   previewBlocked: 'This font couldn’t be loaded for a preview',

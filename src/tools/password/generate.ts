@@ -2,7 +2,7 @@
 
 import { randomInt } from '@/lib/random';
 
-export const CHAR_SETS = {
+const CHAR_SETS = {
   upper: { all: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', lookAlikes: 'IO' },
   lower: { all: 'abcdefghijklmnopqrstuvwxyz', lookAlikes: 'l' },
   digits: { all: '0123456789', lookAlikes: '01' },
@@ -47,7 +47,7 @@ export function poolFor(set: CharSet, avoidLookAlikes: boolean) {
     : all;
 }
 
-export function activeSets(settings: Settings): CharSet[] {
+function activeSets(settings: Settings): CharSet[] {
   const chosen = CHAR_SET_IDS.filter((id) => settings.sets[id]);
   return chosen.length ? chosen : ['lower'];
 }
