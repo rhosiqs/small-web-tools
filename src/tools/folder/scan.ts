@@ -257,19 +257,43 @@ export function sortChildren(children: TreeNode[], key: SortKey): TreeNode[] {
   });
 }
 
-/** A plain-text tree, the same shape as the `tree` command prints. */
-export function treeText(root: DirNode, key: SortKey = 'name'): string {
-  const lines = [`${root.name}/`];
-  const walk = (node: DirNode, prefix: string) => {
+export type Guide = '│   ' | '    ' | '├── ' | '└── ';
+
+export interface TreeRow {
+  /** The branch lines in front of the name, one entry per level, such as `│   ` then `└── `. */
+  guides: Guide[];
+  /** Folders end with a slash. */
+  name: string;
+  dir: boolean;
+  path: string;
+}
+
+/** The lines of the tree, the same shape as the `tree` command prints. */
+export function treeRows(root: DirNode, key: SortKey = 'name'): TreeRow[] {
+  const rows: TreeRow[] = [{ guides: [], name: `${root.name}/`, dir: true, path: '' }];
+  const walk = (node: DirNode, prefix: Guide[]) => {
     const children = sortChildren(node.children, key);
     children.forEach((child, index) => {
       const last = index === children.length - 1;
-      lines.push(`${prefix}${last ? '└── ' : '├── '}${child.name}${child.kind === 'dir' ? '/' : ''}`);
-      if (child.kind === 'dir') walk(child, `${prefix}${last ? '    ' : '│   '}`);
+      const dir = child.kind === 'dir';
+      rows.push({
+        guides: [...prefix, last ? '└── ' : '├── '],
+        name: dir ? `${child.name}/` : child.name,
+        dir,
+        path: child.path,
+      });
+      if (dir) walk(child, [...prefix, last ? '    ' : '│   ']);
     });
   };
-  walk(root, '');
-  return `${lines.join('\n')}\n`;
+  walk(root, []);
+  return rows;
+}
+
+/** The tree as plain text, for copying and the .txt file. */
+export function treeText(root: DirNode, key: SortKey = 'name'): string {
+  return treeRows(root, key)
+    .map((row) => `${row.guides.join('')}${row.name}\n`)
+    .join('');
 }
 
 const escapeXml = (value: string) =>
@@ -280,18 +304,18 @@ const escapeXml = (value: string) =>
 
 /** The same tree as an SVG picture, for slides and docs. */
 export function treeSvg(root: DirNode, key: SortKey = 'name'): string {
-  const rows = treeText(root, key).trimEnd().split('\n');
+  const rows = treeRows(root, key);
   const lineHeight = 22;
-  const width = Math.max(320, Math.max(...rows.map((row) => row.length)) * 8.4 + 48);
+  const width = Math.max(
+    320,
+    Math.max(...rows.map((row) => row.guides.length * 4 + row.name.length)) * 8.4 + 48,
+  );
   const height = rows.length * lineHeight + 32;
   const text = rows
-    .map((row, index) => {
-      const match = /^([│├└─\s]*)(.*)$/.exec(row);
-      const guide = match?.[1] ?? '';
-      const name = match?.[2] ?? row;
-      const folder = name.endsWith('/');
-      return `<text x="24" y="${28 + index * lineHeight}"><tspan fill="#A8A29E">${escapeXml(guide)}</tspan><tspan fill="${folder ? '#C2410C' : '#1C1B18'}"${folder ? ' font-weight="700"' : ''}>${escapeXml(name)}</tspan></text>`;
-    })
+    .map(
+      ({ guides, name, dir }, index) =>
+        `<text x="24" y="${28 + index * lineHeight}"><tspan fill="#A8A29E">${guides.join('')}</tspan><tspan fill="${dir ? '#C2410C' : '#1C1B18'}"${dir ? ' font-weight="700"' : ''}>${escapeXml(name)}</tspan></text>`,
+    )
     .join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(width)}" height="${height}" viewBox="0 0 ${Math.ceil(width)} ${height}"><rect width="100%" height="100%" rx="12" fill="#F6F5F1"/><g font-family="JetBrains Mono, ui-monospace, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">${text}</g></svg>`;
 }

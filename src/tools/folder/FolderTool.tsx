@@ -30,12 +30,14 @@ import {
   DEFAULT_SKIP,
   type DirNode,
   FILE_LIMIT,
+  type Guide,
   type ScanResult,
   type SortKey,
   scanFolder,
   sortChildren,
   type TreeNode,
   type TypeId,
+  treeRows,
   treeSvg,
   treeText,
 } from './scan';
@@ -64,6 +66,7 @@ const TYPE_COLOURS: Record<TypeId, string> = {
 };
 const VISIBLE_CHILDREN = 50;
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
+type View = 'tree' | 'table';
 const isNames = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 let nextId = 1;
@@ -95,6 +98,8 @@ export function FolderTool() {
   const [activeId, setActiveId] = useState<number | null>(null);
   const [gitignore, setGitignore] = useStored('folder.gitignore', true, isBoolean);
   const [skip, setSkip] = useStored('folder.skip', DEFAULT_SKIP, isNames);
+  // Kept here so a new scan or another folder keeps the view; every visit starts on the table.
+  const [view, setView] = useState<View>('table');
   const [scanning, setScanning] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -242,11 +247,11 @@ export function FolderTool() {
 
   const result = active?.result ?? null;
   const name = active?.source.name ?? '';
-  const download = (kind: 'txt' | 'svg') => {
+  const download = (kind: 'txt' | 'svg', sort: SortKey) => {
     if (!result) return;
     const file = `${safeFileName(name)}-tree.${kind}`;
-    if (kind === 'txt') saveText(treeText(result.root), file);
-    else saveText(treeSvg(result.root), file, 'image/svg+xml');
+    if (kind === 'txt') saveText(treeText(result.root, sort), file);
+    else saveText(treeSvg(result.root, sort), file, 'image/svg+xml');
     toast(t('common:toast.downloaded', { name: file }));
   };
 
@@ -344,7 +349,13 @@ export function FolderTool() {
             />
             {result.truncated && <Banner tone="warn">{t('truncated', { limit: FILE_LIMIT })}</Banner>}
             <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-              <StructureCard key={active?.id} result={result} onDownload={download} />
+              <StructureCard
+                key={active?.id}
+                result={result}
+                view={view}
+                onView={setView}
+                onDownload={download}
+              />
               <TypesCard result={result} />
             </div>
           </>
@@ -401,10 +412,14 @@ function SkipChips({ skip, onChange }: { skip: string[]; onChange: (value: strin
 
 function StructureCard({
   result,
+  view,
+  onView,
   onDownload,
 }: {
   result: ScanResult;
-  onDownload: (kind: 'txt' | 'svg') => void;
+  view: View;
+  onView: (view: View) => void;
+  onDownload: (kind: 'txt' | 'svg', sort: SortKey) => void;
 }) {
   const { t, i18n } = useTranslation('folder');
   const [open, setOpen] = useState(() => initialOpen(result.root));
@@ -476,24 +491,44 @@ function StructureCard({
   return (
     <Card className="overflow-hidden p-0 sm:p-0">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-        <h2 className="m-0 font-head text-[16px] font-bold">{t('structure')}</h2>
+        <div className="flex items-center gap-3">
+          <h2 className="m-0 font-head text-[16px] font-bold">{t('structure')}</h2>
+          <Segmented
+            size="sm"
+            label={t('view')}
+            value={view}
+            onChange={onView}
+            options={[
+              { value: 'table', label: t('viewTable') },
+              { value: 'tree', label: t('viewTree') },
+            ]}
+          />
+        </div>
         <div className="flex flex-wrap items-center gap-1">
-          <Button variant="ghost" size="sm" onClick={() => setOpen(allDirs(result.root))}>
-            {t('expandAll')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setOpen(new Set())}>
-            {t('collapseAll')}
-          </Button>
+          {view === 'table' && (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => setOpen(allDirs(result.root))}>
+                {t('expandAll')}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setOpen(new Set())}>
+                {t('collapseAll')}
+              </Button>
+            </>
+          )}
           <CopyButton value={() => treeText(result.root, sort)} label={t('copyTree')} variant="secondary" />
-          <Button variant="secondary" size="sm" icon="download" onClick={() => onDownload('txt')}>
+          <Button variant="secondary" size="sm" icon="download" onClick={() => onDownload('txt', sort)}>
             .txt
           </Button>
-          <Button variant="secondary" size="sm" icon="download" onClick={() => onDownload('svg')}>
+          <Button variant="secondary" size="sm" icon="download" onClick={() => onDownload('svg', sort)}>
             .svg
           </Button>
         </div>
       </div>
-      {result.root.children.length ? (
+      {!result.root.children.length ? (
+        <EmptyResult className="m-4">{t('emptyFolder')}</EmptyResult>
+      ) : view === 'tree' ? (
+        <TextTree root={result.root} sort={sort} />
+      ) : (
         <div className="max-h-[720px] overflow-auto">
           <table className="w-full border-collapse text-[14.5px] max-sm:table-fixed">
             <thead className="sticky top-0 z-[1] bg-sf">
@@ -506,10 +541,49 @@ function StructureCard({
             <tbody>{rows}</tbody>
           </table>
         </div>
-      ) : (
-        <EmptyResult className="m-4">{t('emptyFolder')}</EmptyResult>
       )}
     </Card>
+  );
+}
+
+/**
+ * The branch characters stay in the text, so a selection copies like a terminal's, but the lines are
+ * drawn: the site's monospace font has no box-drawing glyphs, and the fallback's break the columns.
+ */
+const GUIDE = 'relative inline-block h-full w-[4ch] align-top text-transparent';
+const GUIDE_DOWN = 'before:absolute before:top-0 before:left-[0.5ch] before:w-px before:bg-mu';
+const GUIDE_ACROSS = 'after:absolute after:top-1/2 after:left-[0.5ch] after:h-px after:w-[2.7ch] after:bg-mu';
+const GUIDE_CLASS: Record<Guide, string> = {
+  '    ': GUIDE,
+  '│   ': cn(GUIDE, GUIDE_DOWN, 'before:h-full'),
+  '├── ': cn(GUIDE, GUIDE_DOWN, 'before:h-full', GUIDE_ACROSS),
+  '└── ': cn(GUIDE, GUIDE_DOWN, 'before:h-1/2', GUIDE_ACROSS),
+};
+
+/** The same text Copy tree gives, drawn as a terminal shows it. */
+function TextTree({ root, sort }: { root: DirNode; sort: SortKey }) {
+  const { t } = useTranslation('folder');
+  const rows = useMemo(() => treeRows(root, sort), [root, sort]);
+  return (
+    <section
+      aria-label={t('viewTree')}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
+      tabIndex={0}
+      className="max-h-[720px] overflow-auto border-bd border-t -outline-offset-2"
+    >
+      <pre className="m-0 w-fit px-4 py-3 font-mono text-[14px]">
+        {rows.map((row) => (
+          <div key={`${row.path}${row.dir ? '/' : ''}`} className="h-[21px] leading-[21px]">
+            {row.guides.map((guide, level) => (
+              <span key={level} aria-hidden="true" className={GUIDE_CLASS[guide]}>
+                {guide}
+              </span>
+            ))}
+            <span className={cn(row.dir && 'font-semibold text-ac')}>{row.name}</span>
+          </div>
+        ))}
+      </pre>
+    </section>
   );
 }
 
