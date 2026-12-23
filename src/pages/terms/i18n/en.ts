@@ -2,6 +2,17 @@ export default {
   title: 'Terms of use',
   updated: 'Updated {{date}}',
   note: 'Plain-language terms, written with AI help and not reviewed by a lawyer.',
+  licence: {
+    title: 'MIT License: what it means for the source code',
+    may: 'You may',
+    mayBody: 'Use, copy, change, publish and sell it, also commercially, without asking or paying.',
+    must: 'You must',
+    mustBody: 'Keep the copyright line and the licence text in every copy or substantial part of it.',
+    noWarranty: 'No warranty',
+    noWarrantyBody: 'It comes as is, and the authors are not liable for what happens when you use it.',
+    binding: 'This is a summary. The licence text applies.',
+    text: 'Licence text',
+  },
   sections: {
     service: {
       title: 'The service',
@@ -25,7 +36,7 @@ export default {
     },
     license: {
       title: 'Source code and licence',
-      body: 'The source code is released under the <license>MIT License</license>. Bundled libraries keep their own licences. What you put into a tool stays yours.',
+      body: 'The source code is on GitHub under the <license>MIT License</license>; the full text is at the end of these terms. Bundled libraries and fonts keep <others>their own licences</others>. What you put into a tool, and what you make with it, stays yours.',
     },
     changes: {
       title: 'Changes',

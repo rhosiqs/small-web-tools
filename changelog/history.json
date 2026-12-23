@@ -1,0 +1,449 @@
+{
+  "v1.0.2": {
+    "en": ["IP Lookup: network names in Chinese and other scripts no longer show as garbled text."],
+    "zh-TW": ["IP 查詢：中文等文字的網路名稱不再顯示成亂碼。"]
+  },
+  "v1.0.1": {
+    "en": [
+      "Pages open faster on a first visit.",
+      "Settings and typed text no longer jump back when the browser’s storage is full or blocked.",
+      "Memory used by previews is freed when you leave a tool."
+    ],
+    "zh-TW": [
+      "第一次造訪時頁面開啟更快。",
+      "瀏覽器儲存空間已滿或被封鎖時，設定和輸入的文字不再跳回舊值。",
+      "離開工具時會釋放預覽佔用的記憶體。"
+    ]
+  },
+  "v1.0.0": {
+    "en": [
+      "The whole site was rebuilt: new design in light and dark, for desktop and phone, in English and Traditional Chinese.",
+      "23 tools in five groups, down from 35: similar tools were merged into one page each. Old links still open the right tool.",
+      "QR & Barcode Generator: email and phone codes, style presets and a scan check.",
+      "Color Converter: contrast checker (WCAG AA and AAA).",
+      "Image Metadata: more camera RAW formats, shutter count and histogram.",
+      "Media File Tool: reads AVI. Markdown & HTML: turns code into an image. Codon Table: full structures for all 20 amino acids. Date & Time Counter: new calendar.",
+      "Removed the network Speed Test."
+    ],
+    "zh-TW": [
+      "整個網站重新製作：全新設計，支援淺色與深色、電腦與手機，以及英文與繁體中文。",
+      "35 個工具整併為 23 個、分成五類，相近的工具合併在同一頁。舊連結仍會開啟對應的工具。",
+      "QR 碼與條碼產生器：新增電子郵件與電話內容、樣式預設和掃描檢查。",
+      "色彩轉換：新增對比檢查（WCAG AA 與 AAA）。",
+      "圖片中繼資料：支援更多相機 RAW 格式，新增快門次數和直方圖。",
+      "影音檔工具可讀取 AVI；Markdown 與 HTML 可把程式碼輸出成圖片；密碼子表提供 20 種胺基酸的完整結構；日期與時間計算換上新的日曆。",
+      "移除網路測速。"
+    ]
+  },
+  "v0.15.6": {
+    "en": [
+      "Audio and Video Metadata no longer crash on loaded files, and Ogg and M4A details are read.",
+      "Media Splitter starts its converter again.",
+      "Font Extractor reads sites that redirect, and calls a mistyped address invalid instead of blocked.",
+      "IP Lookup shows readable provider names, real UTC offsets and reserved ranges.",
+      "Folder Analyzer totals follow the active filters, and Word Counter no longer counts emoji joiners as words.",
+      "Labels that were still in English in the metadata tools and the ASCII table are translated."
+    ],
+    "zh-TW": [
+      "音訊與影片中繼資料載入檔案後不再當掉，並能讀取 Ogg 與 M4A 的詳細資料。",
+      "影音分離的轉檔功能恢復正常啟動。",
+      "字型擷取可讀取會轉址的網站，打錯的網址會顯示為無效，而不是被封鎖。",
+      "IP 查詢顯示可讀的業者名稱、正確的 UTC 時差和保留位址範圍。",
+      "資料夾分析的總計會跟著篩選條件變動；字數統計不再把表情符號的連接字元算成字。",
+      "中繼資料工具和 ASCII 表中仍是英文的標籤都已翻譯。"
+    ]
+  },
+  "v0.15.5": {
+    "en": [
+      "Media Splitter: converted files finish and open in players.",
+      "QR, barcode, SVG and Mermaid image exports are no longer blank or the wrong size.",
+      "Cleaned Office, OpenDocument and PDF files open normally, and cleaned photos keep their rotation.",
+      "Corrected results in the DNA, letter case, Phred, date and currency tools."
+    ],
+    "zh-TW": [
+      "影音分離：轉檔能順利完成，輸出的檔案可在播放器開啟。",
+      "QR 碼、條碼、SVG 和 Mermaid 匯出的圖片不再空白或尺寸錯誤。",
+      "清除後的 Office、OpenDocument 和 PDF 檔可正常開啟，照片也會保留方向。",
+      "修正 DNA、大小寫、Phred、日期和匯率工具的錯誤結果。"
+    ]
+  },
+  "v0.15.4": {
+    "en": ["Buttons can be named by their visible text in voice control and screen readers."],
+    "zh-TW": ["語音控制和螢幕閱讀器可以用按鈕上看得到的文字來指稱按鈕。"]
+  },
+  "v0.15.3": {
+    "en": [
+      "Font Extractor tells a website that refuses to be read apart from a fault on our side, and shows the allow button next to the message.",
+      "Updated libraries with known security issues."
+    ],
+    "zh-TW": [
+      "字型擷取會分辨是對方網站拒絕讀取還是我們的服務故障，並把允許按鈕放在訊息旁邊。",
+      "更新有已知安全問題的函式庫。"
+    ]
+  },
+  "v0.15.2": {
+    "en": ["Readable contrast, keyboard access and screen reader fixes on every page, in both themes."],
+    "zh-TW": ["每個頁面在淺色與深色主題下，都改善了文字對比、鍵盤操作和螢幕閱讀器支援。"]
+  },
+  "v0.15.1": {
+    "en": ["Page headings follow a proper order for screen readers.", "Guides brought up to date."],
+    "zh-TW": ["頁面標題的層級順序正確，方便螢幕閱讀器使用。", "更新說明文件。"]
+  },
+  "v0.15.0": {
+    "en": ["New tool: Random Order, which draws a list into a random order one entry at a time."],
+    "zh-TW": ["新工具：隨機排序，把清單逐一抽出，排成隨機順序。"]
+  },
+  "v0.14.0": {
+    "en": ["Home page: rename, reorder and hide groups and tools, or add your own groups."],
+    "zh-TW": ["首頁可自訂：重新命名、排序、隱藏分組和工具，也能新增自己的分組。"]
+  },
+  "v0.13.2": {
+    "en": ["Font Extractor works again on the live site."],
+    "zh-TW": ["字型擷取在正式網站上恢復運作。"]
+  },
+  "v0.13.1": {
+    "en": ["Removed the beta notice at the top and made the footer slimmer."],
+    "zh-TW": ["移除頁面上方的測試版提示，並縮小頁尾高度。"]
+  },
+  "v0.13.1-beta": {
+    "en": [
+      "New layout for the ASCII, Unicode, URL, slash, letter case, Roman numeral and Phred converters.",
+      "The letter case tool’s list of specific terms works."
+    ],
+    "zh-TW": [
+      "ASCII、Unicode、網址、斜線、大小寫、羅馬數字和 Phred 轉換工具換上新版面。",
+      "大小寫工具的指定詞彙清單恢復作用。"
+    ]
+  },
+  "v0.13.0-beta": {
+    "en": ["Simple mode: choose and reorder your own shortcuts."],
+    "zh-TW": ["簡易模式：可自行挑選和排序捷徑。"]
+  },
+  "v0.12.5-beta": {
+    "en": ["The page about service permissions is now part of the Privacy page."],
+    "zh-TW": ["服務授權說明頁併入隱私權頁面。"]
+  },
+  "v0.12.4-beta": {
+    "en": ["Footer reduced to a single row, with icons for the project links."],
+    "zh-TW": ["頁尾精簡成一列，專案連結改用圖示。"]
+  },
+  "v0.12.3-beta": {
+    "en": ["GitHub HTML Blocks: tables are built the same way GitHub builds them."],
+    "zh-TW": ["GitHub HTML 區塊：表格的組成方式與 GitHub 一致。"]
+  },
+  "v0.12.2-beta": {
+    "en": ["GitHub HTML Blocks: full-screen view for both panes, and all blocks in one searchable palette."],
+    "zh-TW": ["GitHub HTML 區塊：兩側窗格都可全螢幕檢視，所有區塊集中在同一個可搜尋的面板。"]
+  },
+  "v0.12.1-beta": {
+    "en": ["Updated libraries. No change to the tools."],
+    "zh-TW": ["更新函式庫，工具沒有變動。"]
+  },
+  "v0.12.0-beta": {
+    "en": ["About, Privacy, Terms, Security and Licence open as pages on the site."],
+    "zh-TW": ["關於、隱私權、使用條款、安全性和授權都改為站內頁面。"]
+  },
+  "v0.11.2-beta": {
+    "en": [
+      "Mermaid Converter: diagrams keep their colours in the preview and exports, and the background controls are no longer cut off."
+    ],
+    "zh-TW": ["Mermaid 轉換器：預覽和匯出的圖表會保留顏色，背景選項的文字不再被切掉。"]
+  },
+  "v0.11.1-beta": {
+    "en": ["Security update to a library, and the site redeploys when a version is tagged."],
+    "zh-TW": ["更新一個函式庫以修補安全問題，並在標記新版本時自動重新部署網站。"]
+  },
+  "v0.11.0-beta": {
+    "en": [
+      "New tool: GitHub HTML Blocks, ready-made HTML for GitHub READMEs.",
+      "Markdown Previewer shows the raw HTML inside a README."
+    ],
+    "zh-TW": [
+      "新工具：GitHub HTML 區塊，提供可直接用在 GitHub README 的 HTML。",
+      "Markdown 預覽可顯示 README 裡的原始 HTML。"
+    ]
+  },
+  "v0.10.5-beta": {
+    "en": [
+      "Documents Metadata: cleaned Office files open normally, and a damaged file is reported instead of saved.",
+      "Stricter checks when reading archive files."
+    ],
+    "zh-TW": [
+      "文件中繼資料：清除後的 Office 檔可正常開啟，檔案損壞時會提出警告而不是照樣存檔。",
+      "讀取壓縮檔時的檢查更嚴格。"
+    ]
+  },
+  "v0.10.4-beta": {
+    "en": ["Development branches tidied up. No change to the site."],
+    "zh-TW": ["整理開發分支，網站沒有變動。"]
+  },
+  "v0.10.3-beta": {
+    "en": ["Developer documentation only. No change to the site."],
+    "zh-TW": ["只更新開發文件，網站沒有變動。"]
+  },
+  "v0.10.2-beat": {
+    "en": [
+      "Phred Scale Converter: converts FASTQ quality strings in both directions.",
+      "Documents Metadata: also clears the total editing time."
+    ],
+    "zh-TW": ["Phred 品質分數換算：可雙向轉換 FASTQ 品質字串。", "文件中繼資料：會一併清除總編輯時間。"]
+  },
+  "v0.10.1-beta": {
+    "en": ["Internal clean-up of the metadata tools and unused code."],
+    "zh-TW": ["整理中繼資料工具的內部程式，並移除未使用的程式碼。"]
+  },
+  "v0.10.0-beta": {
+    "en": ["Removed the Typing Speed Test.", "The search icon no longer covers the text in the search box."],
+    "zh-TW": ["移除打字測速。", "搜尋圖示不再蓋住搜尋框裡的文字。"]
+  },
+  "v0.9.14-beta": {
+    "en": ["Added a private way to report security problems."],
+    "zh-TW": ["新增私下回報安全性問題的管道。"]
+  },
+  "v0.9.13-beta": {
+    "en": ["Added deployment checks for running the site on its own domain."],
+    "zh-TW": ["新增以自有網域運作時的部署檢查。"]
+  },
+  "v0.9.12-beta": {
+    "en": ["Stricter code checks. No change to the site."],
+    "zh-TW": ["程式碼檢查更嚴格，網站沒有變動。"]
+  },
+  "v0.9.11-beta": {
+    "en": ["Type checks cover more of the interface code. No change to the site."],
+    "zh-TW": ["型別檢查涵蓋更多介面程式碼，網站沒有變動。"]
+  },
+  "v0.9.10-beta": {
+    "en": ["Automatic accessibility tests for the menus, search and navigation."],
+    "zh-TW": ["為選單、搜尋和導覽加上自動化無障礙測試。"]
+  },
+  "v0.9.9-beta": {
+    "en": ["The site’s header, menus and footer were split into separate parts internally."],
+    "zh-TW": ["在內部將網站的頁首、選單和頁尾拆成獨立的部分。"]
+  },
+  "v0.9.8-beta": {
+    "en": ["Request limits for the server tools are set in one place."],
+    "zh-TW": ["伺服器工具的使用次數限制集中在同一處設定。"]
+  },
+  "v0.9.7-beta": {
+    "en": ["Server tools: the request limit check no longer runs past the request’s own time limit."],
+    "zh-TW": ["伺服器工具：檢查使用次數時不再超過請求本身的時限。"]
+  },
+  "v0.9.6-beta": {
+    "en": ["Font Extractor keeps every source listed for a font."],
+    "zh-TW": ["字型擷取會保留每個字型列出的所有來源。"]
+  },
+  "v0.9.5-beta": {
+    "en": ["The browser tab title follows the current page and language."],
+    "zh-TW": ["瀏覽器分頁標題會跟著目前的頁面和語言更新。"]
+  },
+  "v0.9.4-beta": {
+    "en": ["Phone menu: better keyboard and screen reader support."],
+    "zh-TW": ["手機選單：改善鍵盤操作和螢幕閱讀器支援。"]
+  },
+  "v0.9.3-beta": {
+    "en": ["Category menus in the header are announced correctly by screen readers."],
+    "zh-TW": ["螢幕閱讀器能正確讀出頁首的分類選單。"]
+  },
+  "v0.9.2-beta": {
+    "en": ["Font Extractor reads websites only where the server’s network protection has been verified."],
+    "zh-TW": ["字型擷取只在伺服器的網路防護通過驗證時才會讀取網站。"]
+  },
+  "v0.9.1-beta": {
+    "en": ["Mermaid Converter: diagrams render correctly, and exports always match the current diagram."],
+    "zh-TW": ["Mermaid 轉換器：圖表能正確顯示，匯出內容一定與目前的圖表一致。"]
+  },
+  "v0.9.0-beta": {
+    "en": [
+      "New tool: Mermaid Converter, which turns text into diagrams in your browser.",
+      "Markdown Previewer: separate editor and preview views, and coloured code blocks.",
+      "The language switch shows on phones."
+    ],
+    "zh-TW": [
+      "新工具：Mermaid 轉換器，在瀏覽器裡把文字轉成圖表。",
+      "Markdown 預覽：可單獨顯示編輯區或預覽區，程式碼區塊有語法上色。",
+      "手機版顯示語言切換。"
+    ]
+  },
+  "v0.8.1-beta": {
+    "en": ["English and Chinese guides brought in line. No change to the site."],
+    "zh-TW": ["統一中英文說明文件，網站沒有變動。"]
+  },
+  "v0.8.0-beta": {
+    "en": [
+      "The whole site is available in English and Traditional Chinese, and remembers your choice.",
+      "Numbers, dates and Chinese reading time follow the chosen language."
+    ],
+    "zh-TW": ["整個網站提供英文與繁體中文，並記住你的選擇。", "數字、日期和中文閱讀時間會依所選語言顯示。"]
+  },
+  "v0.7.2-beta": {
+    "en": [
+      "Font Extractor finds fonts in stylesheets that redirect.",
+      "Guides available in English and Chinese.",
+      "The version in the footer follows the released version."
+    ],
+    "zh-TW": [
+      "字型擷取可找到樣式表轉址後的字型。",
+      "說明文件提供中英文版本。",
+      "頁尾的版本號會跟著發布的版本更新。"
+    ]
+  },
+  "v0.7.1-beta": {
+    "en": ["README in Traditional Chinese. No change to the site."],
+    "zh-TW": ["新增繁體中文 README，網站沒有變動。"]
+  },
+  "v0.7.0-beta": {
+    "en": [
+      "New tools: Markdown Previewer, Code Previewer, URL Encoder / Decoder, Roman Numeral Converter, SVG to PNG and Phred Scale Converter.",
+      "Tools grouped by who uses them, and a simple mode with only the essentials.",
+      "Full-screen previews, and shorter page addresses."
+    ],
+    "zh-TW": [
+      "新工具：Markdown 預覽、程式碼預覽、網址編碼／解碼、羅馬數字轉換、SVG 轉 PNG 和 Phred 品質分數換算。",
+      "依使用者類型分組工具，並新增只保留必要功能的簡易模式。",
+      "預覽可全螢幕顯示，網頁網址也更簡短。"
+    ]
+  },
+  "v0.6.1-beta": {
+    "en": [
+      "A privacy policy page, and fonts served from the site itself instead of Google.",
+      "Live currency rates and photo location maps ask before contacting another service.",
+      "Random Wheel: each draw can be verified.",
+      "Safer limits on large files, and clearer error messages."
+    ],
+    "zh-TW": [
+      "新增隱私權政策頁，字型改由網站本身提供，不再使用 Google。",
+      "即時匯率和照片位置地圖在連線到其他服務前會先詢問。",
+      "隨機轉盤：每次抽選結果都可以驗證。",
+      "大型檔案的限制更安全，錯誤訊息也更清楚。"
+    ]
+  },
+  "v0.6.0-beta": {
+    "en": [
+      "Documents Metadata replaces Office Metadata and adds PDF and OpenDocument files.",
+      "Word Counter: lines, sentences and reading time.",
+      "Tools ask before contacting outside services, and Font Extractor and Folder Analyzer are better protected.",
+      "Fixes to Lab colours, currency swaps, DNA ambiguity codes and password rules.",
+      "The source code is released under the MIT License."
+    ],
+    "zh-TW": [
+      "文件中繼資料取代 Office 中繼資料，並支援 PDF 和 OpenDocument 檔案。",
+      "字數統計：新增行數、句數和閱讀時間。",
+      "工具在連線到外部服務前會先詢問，並加強字型擷取和資料夾分析的防護。",
+      "修正 Lab 色彩、匯率對調、DNA 簡併鹼基代碼和密碼規則。",
+      "原始碼以 MIT 授權條款釋出。"
+    ]
+  },
+  "v0.5.4-beta": {
+    "en": [
+      "QR & Barcode Generator: text labels on codes, tidier options, and a check for a missing Wi-Fi name.",
+      "Converters detect the direction by themselves.",
+      "Colour pickers use a hex field and a small palette.",
+      "The whole Codon Table fits on screen."
+    ],
+    "zh-TW": [
+      "QR 碼與條碼產生器：可加上文字標籤，選項更精簡，並檢查是否漏填 Wi-Fi 名稱。",
+      "轉換工具會自動判斷轉換方向。",
+      "選色改用十六進位欄位和小色盤。",
+      "整張密碼子表可在一個畫面內顯示。"
+    ]
+  },
+  "v0.5.3-beta": {
+    "en": [
+      "Tool pages fit the screen on desktop, with ASCII and Unicode side by side.",
+      "Fixed icon sizes and light theme colours after the styling change."
+    ],
+    "zh-TW": [
+      "電腦版的工具頁可在一個畫面內顯示，ASCII 和 Unicode 並排。",
+      "修正樣式改版後的圖示大小和淺色主題顏色。"
+    ]
+  },
+  "v0.5.2-beta": {
+    "en": ["Styling moved to Tailwind CSS. No new features."],
+    "zh-TW": ["網站樣式改用 Tailwind CSS，沒有新功能。"]
+  },
+  "v0.5.1-beta": {
+    "en": [
+      "Fixed the Random Wheel stopping mid-spin, ignored folders in Folder Analyzer, and see-through header menus."
+    ],
+    "zh-TW": ["修正隨機轉盤轉到一半停止、資料夾分析的略過資料夾，以及頁首選單透出背景的問題。"]
+  },
+  "v0.5.0-beta": {
+    "en": ["New dashboard design with a green theme.", "Color Converter: HSB, CMYK and Lab, with sliders."],
+    "zh-TW": ["全新的儀表板設計，採用綠色主題。", "色彩轉換：新增 HSB、CMYK 和 Lab，並提供滑桿。"]
+  },
+  "v0.4.0-alpha": {
+    "en": [
+      "Folder Analyzer: add and remove folders in a batch, and scan empty folders.",
+      "Office Metadata is listed on the home page.",
+      "Media Splitter loads on the live site."
+    ],
+    "zh-TW": [
+      "資料夾分析：批次分析時可新增和移除資料夾，也能掃描空資料夾。",
+      "首頁列出 Office 中繼資料。",
+      "影音分離可在正式網站上載入。"
+    ]
+  },
+  "v0.3.5-alpha": {
+    "en": [
+      "New tool: Folder Structure Analyzer, with a folder tree, line counts and .gitignore rules.",
+      "Video Metadata: sound waveform and sound track download."
+    ],
+    "zh-TW": [
+      "新工具：資料夾結構分析，提供資料夾樹狀圖、行數統計和 .gitignore 規則。",
+      "影片中繼資料：新增聲音波形和音軌下載。"
+    ]
+  },
+  "v0.3.4-alpha": {
+    "en": ["New tool: Media Splitter, which separates the sound from a video in your browser."],
+    "zh-TW": ["新工具：影音分離，在瀏覽器裡把影片的聲音和畫面分開。"]
+  },
+  "v0.3.3-alpha": {
+    "en": ["New tool: Video Metadata, for MP4 and MOV."],
+    "zh-TW": ["新工具：影片中繼資料，支援 MP4 和 MOV。"]
+  },
+  "v0.3.2-alpha": {
+    "en": [
+      "New tool: Audio Metadata, for MP3, WAV, FLAC, M4A, OGG and AIFF.",
+      "New tool: QR & Barcode Scanner, with camera or image file."
+    ],
+    "zh-TW": [
+      "新工具：音訊中繼資料，支援 MP3、WAV、FLAC、M4A、OGG 和 AIFF。",
+      "新工具：QR 碼與條碼掃描器，可用相機或圖片檔。"
+    ]
+  },
+  "v0.3.1-alpha": {
+    "en": ["Fixed Font Extractor and the version number on the live site."],
+    "zh-TW": ["修正正式網站上的字型擷取和版本號顯示。"]
+  },
+  "v0.3.0-alpha": {
+    "en": [
+      "New tool: Website Font Extractor, with matching Google Fonts.",
+      "New tool: Casing Switcher, with words to leave unchanged."
+    ],
+    "zh-TW": ["新工具：網站字型擷取，並建議相近的 Google Fonts。", "新工具：大小寫轉換，可指定不變動的字詞。"]
+  },
+  "v0.2.1-alpha": {
+    "en": ["The footer shows the version, and a notice marks alpha and beta versions."],
+    "zh-TW": ["頁尾顯示版本號，並提示目前是 Alpha 或 Beta 測試版。"]
+  },
+  "v0.2.0-alpha": {
+    "en": [
+      "New tool: Office Metadata.",
+      "QR codes, barcodes and passwords each have their own page, and the tools are regrouped.",
+      "Category names in the header filter the home page."
+    ],
+    "zh-TW": [
+      "新工具：Office 中繼資料。",
+      "QR 碼、條碼和密碼工具各有獨立頁面，並重新分類所有工具。",
+      "點選頁首的分類名稱可篩選首頁。"
+    ]
+  },
+  "v0.1.0-alpha": {
+    "en": [
+      "First release, with 17 tools: slash converter, Word Counter, ASCII, Unicode, number bases, colours, QR codes and barcodes, passwords, Random Wheel, dates, currency, IP Lookup, Network Speed Test, Typing Speed Test, Image Metadata, DNA/RNA and the Codon Table."
+    ],
+    "zh-TW": [
+      "第一個版本，包含 17 個工具：斜線轉換、字數統計、ASCII、Unicode、進位轉換、色彩、QR 碼與條碼、密碼、隨機轉盤、日期、匯率、IP 查詢、網路測速、打字測速、圖片中繼資料、DNA／RNA 和密碼子表。"
+    ]
+  }
+}

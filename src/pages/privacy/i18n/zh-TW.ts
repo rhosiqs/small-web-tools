@@ -78,7 +78,7 @@ const zh: Mirror<typeof en> = {
   },
   links: {
     title: '你自行開啟的連結',
-    body: '部分結果會連到其他網站：照片和 IP 位置連到 OpenStreetMap，相似字型連到 Google Fonts，掃描到的文字可用 DuckDuckGo 搜尋，原始碼在 GitHub，頁尾也有維護者的個人網站。只有在你開啟連結時，這些網站才會知道你的造訪。',
+    body: '部分結果會連到其他網站：照片和 IP 位置連到 OpenStreetMap，相似字型連到 Google Fonts，掃描到的文字可用 DuckDuckGo 搜尋，原始碼和歷次版本在 GitHub，頁尾也有維護者的個人網站。只有在你開啟連結時，這些網站才會知道你的造訪。',
   },
   storage: {
     title: '儲存在這個瀏覽器的資料',

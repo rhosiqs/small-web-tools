@@ -38,5 +38,13 @@ export function peekHandoff(to: string): Handoff | null {
 }
 
 export function clearHandoff(to: string) {
-  if (peekHandoff(to)) sessionStorage.removeItem(KEY);
+  if (peekHandoff(to)) dropHandoff();
+}
+
+export function dropHandoff() {
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    // Storage blocked: there is nothing to remove.
+  }
 }
