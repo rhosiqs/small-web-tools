@@ -4,7 +4,19 @@ const en = {
   add: 'Add',
   emptyHint: 'MP4, MOV, MKV, WebM, AVI, MP3, WAV, FLAC, M4A, Ogg',
   unreadable: '{{name}} isn’t an audio or video file this tool can read.',
-  play: 'Play {{name}}',
+  play: 'Play',
+  pause: 'Pause',
+  previousFrame: 'Previous frame',
+  nextFrame: 'Next frame',
+  back: 'Back 0.1 s',
+  forward: 'Forward 0.1 s',
+  mute: 'Mute',
+  unmute: 'Unmute',
+  fullScreen: 'Full screen',
+  playhead: 'Playhead',
+  cantPlay: 'This browser can’t play this file.',
+  noPicture: 'This browser can’t show this video’s picture, only play its sound.',
+  noWaveform: 'This browser can’t decode this audio, so there is no waveform.',
   tabs: { info: 'Details', tags: 'Remove tags', split: 'Split audio and video' },
   sections: 'Sections',
   exportJson: 'Export JSON',
@@ -81,7 +93,6 @@ const en = {
   aviAudioOrder:
     'This AVI stores its sound before the picture, so the sound can’t be removed without re-encoding.',
   noPlayback: 'Browsers can’t play AVI files, so there is no preview.',
-  waveform: 'Waveform',
 };
 
 export default en;

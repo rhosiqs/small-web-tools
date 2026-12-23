@@ -13,3 +13,13 @@ for (const path of PAGES) {
     expectClean();
   });
 }
+
+test('an open video fits a phone screen, timeline included', async ({ page }) => {
+  await fresh(page, 'zh-TW', 'dark');
+  await page.goto('/media');
+  await page.locator('input[type=file]').first().setInputFiles('e2e/fixtures/clip.webm');
+  const timeline = page.getByRole('slider');
+  await expect(timeline).toBeInViewport({ ratio: 1 });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
