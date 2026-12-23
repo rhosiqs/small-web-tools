@@ -259,7 +259,7 @@ export function QrTool() {
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
           <aside
             aria-label={t('preview')}
-            className="flex flex-col gap-4 rounded-[20px] border border-bd bg-sf p-5 lg:sticky lg:top-4 lg:order-last"
+            className="flex flex-col gap-4 rounded-[20px] border border-bd bg-sf p-5 lg:sticky lg:top-[calc(var(--header)+16px)] lg:order-last"
           >
             <div className="flex items-center justify-between">
               <h2 className="m-0 font-head text-[16px] font-bold">{t('preview')}</h2>

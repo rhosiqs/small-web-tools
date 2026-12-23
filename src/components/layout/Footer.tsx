@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { AUTHOR_URL, CONTACT_EMAIL, REPO_URL } from '@/lib/site';
 
-const textLink = 'text-tx2 underline-offset-2 hover:text-ac hover:underline';
+const textLink =
+  'inline-flex h-[26px] items-center text-tx2 underline-offset-2 hover:text-ac hover:underline';
 const iconLink =
-  'inline-flex size-8 items-center justify-center rounded-[8px] text-tx2 hover:bg-sf2 hover:text-ac';
+  'inline-flex size-[26px] items-center justify-center rounded-[7px] text-tx2 hover:bg-sf2 hover:text-ac';
 
 const EXTERNAL: { icon: IconName; href: string; label: 'email' | 'website' | 'github' }[] = [
   { icon: 'mail', href: `mailto:${CONTACT_EMAIL}`, label: 'email' },
@@ -18,15 +19,15 @@ export function Footer() {
   const { t } = useTranslation();
   return (
     <footer className="mx-auto w-full max-w-[1280px] px-4 sm:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-bd py-3 text-[13.5px] text-mu max-md:flex-col max-md:items-start">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-bd py-1 text-[12.5px] leading-[17px] text-mu max-md:flex-col max-md:items-start max-md:pb-[3px]">
         <p className="m-0">
           <span className="font-head font-bold text-tx">{t('app.name')}</span>
           {' · '}
           {t('footer.tagline')} {t('footer.copyright', { year: new Date().getFullYear() })}
           {' · '}
-          <span className="font-mono text-[12.5px]">{__APP_VERSION__}</span>
+          <span className="font-mono text-[12px]">{__APP_VERSION__}</span>
         </p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-4">
           <nav aria-label={t('footer.documents')} className="flex items-center gap-4">
             <Link to="/changelog" className={textLink}>
               {t('footer.changelog')}
@@ -48,7 +49,7 @@ export function Footer() {
                 title={t(`footer.${link.label}`)}
                 rel={link.href.startsWith('http') ? 'noopener' : undefined}
               >
-                <Icon name={link.icon} size={18} />
+                <Icon name={link.icon} size={16} />
               </a>
             ))}
           </nav>
