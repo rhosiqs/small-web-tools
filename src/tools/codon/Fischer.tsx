@@ -33,6 +33,7 @@ function line(s: { x1: number; y1: number; x2: number; y2: number }) {
 /**
  * Fischer projection of an L-amino acid: carboxylate up, amino group left, hydrogen right, side
  * chain down, drawn as a full skeletal structure (rings with their double bonds and heteroatoms).
+ * `--u`, set by the parent, is the CSS length of one drawing unit, so every structure keeps one scale.
  */
 export function Fischer({ amino, label }: { amino: Amino; label: string }) {
   const { atoms, bonds, rings } = STRUCTURES[amino];
@@ -92,11 +93,10 @@ export function Fischer({ amino, label }: { amino: Amino; label: string }) {
   return (
     <svg
       viewBox={`${minX} 0 ${width} ${height}`}
-      width={round(0.8 * width)}
-      height={round(0.8 * height)}
       role="img"
       aria-label={label}
       className="shrink-0 rounded-[10px] bg-sf"
+      style={{ width: `calc(${round(width)} * var(--u))`, height: `calc(${round(height)} * var(--u))` }}
     >
       <g stroke="var(--mu)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none">
         <path d={`M${ALPHA.x} 27v14M58 ${ALPHA.y}h12M90 ${ALPHA.y}h24`} />

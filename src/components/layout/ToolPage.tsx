@@ -15,6 +15,11 @@ interface ToolPageProps<T extends string> {
   tabs?: readonly TabOption<T>[];
   tab?: T;
   onTab?: (value: T) => void;
+  /**
+   * Desktop: the tool takes exactly the window height left by the header and footer, so the page
+   * does not scroll. The child that absorbs the space needs `lg:grow lg:basis-0` and a `lg:min-h-*`.
+   */
+  fill?: boolean;
   className?: string;
 }
 
@@ -41,7 +46,15 @@ function PrivacyPill({ runs }: { runs: 'local' | 'server' | 'mixed' }) {
 }
 
 /** The shared tool frame: one title row, optional mode tabs, then the tool. */
-export function ToolPage<T extends string>({ id, children, tabs, tab, onTab, className }: ToolPageProps<T>) {
+export function ToolPage<T extends string>({
+  id,
+  children,
+  tabs,
+  tab,
+  onTab,
+  fill,
+  className,
+}: ToolPageProps<T>) {
   const { t } = useTranslation();
   const tool = getTool(id);
   const { isFavourite, toggle } = useFavourites();
@@ -49,8 +62,15 @@ export function ToolPage<T extends string>({ id, children, tabs, tab, onTab, cla
   usePageTitle(title);
   if (!tool) return null;
   const fav = isFavourite(id);
+  const body = cn('flex flex-col gap-4', fill && 'lg:grow', className);
   return (
-    <main id="main" className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-10 sm:px-8">
+    <main
+      id="main"
+      className={cn(
+        'mx-auto w-full max-w-[1280px] flex-1 px-4 pb-10 sm:px-8',
+        fill && 'lg:flex lg:flex-col lg:pb-3',
+      )}
+    >
       <div className="flex items-center gap-2.5 pt-3.5 pb-3">
         <Link
           to="/"
@@ -91,16 +111,11 @@ export function ToolPage<T extends string>({ id, children, tabs, tab, onTab, cla
         />
       )}
       {tabs && tab ? (
-        <div
-          id={`${id}-panel`}
-          role="tabpanel"
-          aria-labelledby={`${id}-tab-${tab}`}
-          className={cn('flex flex-col gap-4', className)}
-        >
+        <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${tab}`} className={body}>
           {children}
         </div>
       ) : (
-        <div className={cn('flex flex-col gap-4', className)}>{children}</div>
+        <div className={body}>{children}</div>
       )}
     </main>
   );

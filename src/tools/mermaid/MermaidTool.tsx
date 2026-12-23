@@ -28,6 +28,8 @@ import {
 registerStrings('mermaid', en, zh);
 
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+/** Space around the diagram inside the preview, in pixels. */
+const PREVIEW_PADDING = 20;
 const SCALES = ['2', '1', '4'] as const;
 type Scale = (typeof SCALES)[number];
 type Background = 'solid' | 'clear';
@@ -55,9 +57,12 @@ export function MermaidTool() {
   const [failure, setFailure] = useState<Failure | null>(null);
   const [engine, setEngine] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [busy, setBusy] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  // Until someone zooms, the diagram shrinks to fit the preview (desktop only; a phone's preview grows instead).
+  const [chosenZoom, setChosenZoom] = useState<number | null>(null);
+  const [previewSize, setPreviewSize] = useState<{ width: number; height: number } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const previewCard = useRef<HTMLElement>(null);
+  const previewArea = useRef<HTMLDivElement>(null);
   const gutter = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -65,6 +70,17 @@ export function MermaidTool() {
       () => setEngine('ready'),
       () => setEngine('failed'),
     );
+  }, []);
+
+  useEffect(() => {
+    const area = previewArea.current;
+    if (!area) return;
+    const observer = new ResizeObserver(() => {
+      const desktop = window.matchMedia('(min-width: 1024px)').matches;
+      setPreviewSize(desktop ? { width: area.offsetWidth, height: area.offsetHeight } : null);
+    });
+    observer.observe(area);
+    return () => observer.disconnect();
   }, []);
 
   // Render after a short pause in typing. A failed render keeps the last good diagram on screen.
@@ -97,6 +113,15 @@ export function MermaidTool() {
   const fill = background === 'solid' ? THEME_BACKGROUND[theme] : null;
   const prepared = useMemo(() => (svg ? prepareExport(svg, fill) : null), [svg, fill]);
   const lines = lineCount(typed);
+  const fitZoom =
+    prepared && previewSize
+      ? Math.min(
+          1,
+          (previewSize.width - 2 * PREVIEW_PADDING) / prepared.width,
+          (previewSize.height - 2 * PREVIEW_PADDING) / prepared.height,
+        )
+      : 1;
+  const zoom = chosenZoom ?? fitZoom;
 
   const openFile = async (file: File | undefined) => {
     if (!file) return;
@@ -148,10 +173,9 @@ export function MermaidTool() {
   };
 
   const stepZoom = (direction: 1 | -1) => {
-    const index = ZOOMS.findIndex((value) => value >= zoom);
     const next =
-      ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, (index === -1 ? ZOOMS.length - 1 : index) + direction))];
-    setZoom(next ?? 1);
+      direction === 1 ? ZOOMS.find((value) => value > zoom) : ZOOMS.findLast((value) => value < zoom);
+    if (next) setChosenZoom(next);
   };
   const fullscreen = () => {
     const card = previewCard.current;
@@ -178,8 +202,8 @@ export function MermaidTool() {
     : '';
 
   return (
-    <ToolPage id="mermaid">
-      <div className="flex flex-col gap-4">
+    <ToolPage id="mermaid" fill>
+      <div className="flex flex-col gap-4 lg:grow lg:gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <Select
@@ -269,9 +293,9 @@ export function MermaidTool() {
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[440px_minmax(0,1fr)]">
+        <div className="grid gap-4 lg:min-h-[240px] lg:grow lg:basis-0 lg:grid-cols-[440px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
           <Card
-            className="flex min-h-[260px] flex-col overflow-hidden p-0 sm:p-0 lg:h-[clamp(460px,calc(100vh-200px),720px)]"
+            className="flex min-h-[260px] flex-col overflow-hidden p-0 sm:p-0 lg:min-h-0"
             onDragOver={(event) => event.preventDefault()}
             onDrop={onDrop}
           >
@@ -363,7 +387,7 @@ export function MermaidTool() {
 
           <Card
             ref={previewCard}
-            className="flex min-h-[360px] flex-col overflow-hidden p-0 sm:p-0 lg:h-[clamp(460px,calc(100vh-200px),720px)]"
+            className="flex min-h-[360px] flex-col overflow-hidden p-0 sm:p-0 lg:min-h-0"
           >
             <div className="flex items-center justify-between gap-2 border-b border-bd bg-sf py-1.5 pr-2 pl-4">
               <h2 className="m-0 font-head text-[16px] font-bold">{t('preview')}</h2>
@@ -380,7 +404,7 @@ export function MermaidTool() {
                 />
                 <button
                   type="button"
-                  onClick={() => setZoom(1)}
+                  onClick={() => setChosenZoom(null)}
                   aria-label={t('zoomReset', { percent: Math.round(zoom * 100) })}
                   className="w-12 rounded-[8px] py-1 text-center font-mono text-[13px] text-mu tabular-nums hover:bg-sf2"
                 >
@@ -403,11 +427,12 @@ export function MermaidTool() {
               </div>
             </div>
             <div
+              ref={previewArea}
               className={cn('relative flex-1 overflow-auto', !fill && 'checkerboard')}
               style={fill ? { background: fill } : undefined}
             >
               {prepared ? (
-                <div className="flex min-h-full min-w-full p-5">
+                <div className="flex min-h-full min-w-full" style={{ padding: PREVIEW_PADDING }}>
                   <div
                     role="img"
                     aria-label={t('diagram')}

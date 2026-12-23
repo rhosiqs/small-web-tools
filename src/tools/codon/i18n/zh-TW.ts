@@ -21,13 +21,12 @@ const zh: Mirror<typeof en> = {
   table: '標準遺傳密碼',
   aminoAria: '{{short}}：顯示{{amino}}的所有密碼子',
   codonAria: '密碼子 {{codon}}：{{amino}}',
-  footnote:
-    '點任一密碼子，查看它的胺基酸與所有同義密碼子。★ AUG 通常是起始密碼子。採標準遺傳密碼（NCBI 表 1）；粒線體與部分生物不同。',
+  footnote: '★ AUG 通常是起始密碼子。採標準遺傳密碼（NCBI 表 1）；粒線體與部分生物不同。',
   lookup: '查詢密碼子',
   slots: { p0: '第 1 個', p1: '第 2 個', p2: '第 3 個' },
   slotAria: '{{position}}鹼基：{{value}}',
   slotEmpty: '空白',
-  keyHint: '也可以直接用鍵盤輸入 U、C、A、G（或 T）。',
+  keyHint: '或用鍵盤輸入 U、C、A、G（或 T）',
   deleteLast: '刪除最後一個鹼基',
   empty: '輸入三個鹼基，或點表格中的密碼子。',
   sideChain: '側鏈 (R)',
@@ -38,10 +37,7 @@ const zh: Mirror<typeof en> = {
   otherStops: '所有終止密碼子',
   stopTitle: '終止（{{name}}）',
   stopNames: { ochre: 'Ochre 赭石', amber: 'Amber 琥珀', opal: 'Opal 蛋白石' },
-  notes: {
-    start: '起始密碼子：轉譯通常從這裡開始，帶入甲硫胺酸。',
-    stop: '結束轉譯，不會加入胺基酸。',
-  },
+  stopNote: '結束轉譯，不會加入胺基酸。',
   aminos: {
     Phe: '苯丙胺酸',
     Leu: '白胺酸',

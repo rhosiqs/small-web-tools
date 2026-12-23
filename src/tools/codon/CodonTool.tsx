@@ -20,15 +20,7 @@ import {
   isCustomGroupList,
 } from './aminoAcids';
 import { Fischer } from './Fischer';
-import {
-  type AminoCode,
-  aminoFor,
-  BASES_RNA,
-  codonsFor,
-  ONE_LETTER,
-  START_CODON,
-  STOP_NAMES,
-} from './geneticCode';
+import { type AminoCode, aminoFor, BASES_RNA, codonsFor, ONE_LETTER, STOP_NAMES } from './geneticCode';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 
@@ -137,17 +129,21 @@ export function CodonTool() {
 
   const chip = (on: boolean) =>
     cn(
-      'flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13.5px] font-medium whitespace-nowrap',
+      'flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13.5px] font-medium whitespace-nowrap lg:h-8 lg:px-2.5 lg:text-[13px]',
       on ? 'border-pr bg-pr text-prf' : 'border-bd2 bg-sf text-tx hover:bg-sf2',
     );
   const cell = 'shadow-[0_0_0_0.5px_var(--bd)]';
 
   return (
-    <ToolPage id="codon">
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <Card className="flex min-w-0 flex-col gap-3 sm:p-4">
+    <ToolPage id="codon" fill>
+      <div className="grid items-start gap-4 lg:grow lg:basis-0 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-stretch lg:gap-3">
+        <Card className="relative flex min-w-0 flex-col gap-3 sm:p-4 lg:gap-2 lg:p-3">
           {/* biome-ignore lint/a11y/useSemanticElements: labelled chip group */}
-          <div role="group" aria-label={t('highlight')} className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label={t('highlight')}
+            className="flex flex-wrap items-center gap-2 lg:gap-1.5"
+          >
             <span className="mr-1 text-[14px] font-medium">{t('highlight')}</span>
             <button
               type="button"
@@ -195,7 +191,7 @@ export function CodonTool() {
                       aria-label={t('custom.remove', { name: group.name })}
                       title={t('custom.remove', { name: group.name })}
                       onClick={() => removeGroup(group.id)}
-                      className="flex h-[34px] cursor-pointer items-center rounded-r-full border border-l-0 border-pr bg-pr pr-2.5 pl-1 text-prf opacity-80 hover:opacity-100"
+                      className="flex h-[34px] cursor-pointer items-center rounded-r-full border border-l-0 lg:h-8 border-pr bg-pr pr-2.5 pl-1 text-prf opacity-80 hover:opacity-100"
                     >
                       <Icon name="x" size={14} />
                     </button>
@@ -207,7 +203,7 @@ export function CodonTool() {
               type="button"
               aria-expanded={editing}
               onClick={() => setEditing((open) => !open)}
-              className="flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-bd2 px-3 text-[13.5px] font-medium text-tx2 hover:bg-sf2"
+              className="flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-bd2 px-3 text-[13.5px] font-medium text-tx2 hover:bg-sf2 lg:h-8 lg:px-2.5 lg:text-[13px]"
             >
               <Icon name="plus" size={14} />
               {t('custom.add')}
@@ -215,10 +211,12 @@ export function CodonTool() {
           </div>
           {editing && <GroupEditor onSave={saveGroup} onCancel={() => setEditing(false)} />}
 
-          <div className="overflow-x-auto">
+          {/* On desktop the 19 rows share the height that is left, and the type grows with them. Rows stay
+              at least 25px high so codons are easy to click; in a lower window the page scrolls. */}
+          <div className="overflow-x-auto lg:@container-[size] lg:min-h-[477px] lg:grow lg:basis-0 lg:overflow-visible">
             <section
               aria-label={t('table')}
-              className="grid min-w-[660px] grid-cols-[26px_42px_repeat(4,minmax(0,1.15fr)_minmax(0,1fr))_30px_26px] auto-rows-[30px] overflow-hidden rounded-[14px] border border-bd bg-sf font-mono text-[14px]"
+              className="grid min-w-[660px] grid-cols-[26px_42px_repeat(4,minmax(0,1.15fr)_minmax(0,1fr))_30px_26px] auto-rows-[30px] overflow-hidden rounded-[14px] border border-bd bg-sf font-mono text-[14px] lg:h-full lg:min-w-0 lg:auto-rows-[minmax(0,1fr)] lg:text-[clamp(12px,min(2.5cqh,2.3cqw),19px)]"
             >
               <div
                 className="flex items-center justify-center font-sans text-[11px] font-bold tracking-[.12em] text-(--cat-bio-fg) uppercase"
@@ -246,7 +244,10 @@ export function CodonTool() {
                   <div
                     key={`h${row}${second}`}
                     aria-hidden="true"
-                    className={cn('flex items-center justify-center bg-sf2 text-[17px] font-semibold', cell)}
+                    className={cn(
+                      'flex items-center justify-center bg-sf2 text-[1.2em] leading-none font-semibold',
+                      cell,
+                    )}
                     style={{ gridRow: row, gridColumn: `${3 + j * 2} / span 2`, color: baseColor(second) }}
                   >
                     {second}
@@ -257,7 +258,7 @@ export function CodonTool() {
                 <div
                   key={`f${first}`}
                   aria-hidden="true"
-                  className={cn('flex items-center justify-center text-[18px] font-semibold', cell)}
+                  className={cn('flex items-center justify-center text-[1.3em] font-semibold', cell)}
                   style={{
                     gridRow: `${3 + i * 4} / span 4`,
                     gridColumn: 2,
@@ -273,7 +274,10 @@ export function CodonTool() {
                   <div
                     key={`t${i}${third}`}
                     aria-hidden="true"
-                    className={cn('flex items-center justify-center text-[13px] font-semibold', cell)}
+                    className={cn(
+                      'flex items-center justify-center text-[.93em] leading-none font-semibold',
+                      cell,
+                    )}
                     style={{ gridRow: 3 + i * 4 + k, gridColumn: 11, color: baseColor(third) }}
                   >
                     {third}
@@ -292,7 +296,11 @@ export function CodonTool() {
                     out.push(
                       <div
                         key={codon}
-                        className={cn('px-1 py-0.5 transition-opacity', cell, dimmed(amino) && 'opacity-30')}
+                        className={cn(
+                          'px-1 py-0.5 transition-opacity lg:py-px',
+                          cell,
+                          dimmed(amino) && 'opacity-30',
+                        )}
                         style={{ gridRow: 3 + i * 4 + k, gridColumn: 3 + j * 2 }}
                       >
                         <button
@@ -301,7 +309,7 @@ export function CodonTool() {
                           aria-label={t('codonAria', { codon, amino: t(`aminos.${amino}`) })}
                           onClick={() => setTyped(isSelected ? '' : codon)}
                           className={cn(
-                            'size-full cursor-pointer rounded-full tracking-[.04em]',
+                            'flex size-full cursor-pointer items-center justify-center rounded-full leading-none tracking-[.04em]',
                             isSelected ? 'bg-ac text-acf' : 'text-tx hover:bg-sf2',
                             synonym ? 'font-bold' : 'font-medium',
                           )}
@@ -318,7 +326,7 @@ export function CodonTool() {
                         <div
                           key={`${codon}-aa`}
                           className={cn(
-                            'px-0.5 py-0.5 transition-opacity',
+                            'px-0.5 py-0.5 transition-opacity lg:py-px',
                             cell,
                             dimmed(amino) && 'opacity-30',
                           )}
@@ -354,70 +362,81 @@ export function CodonTool() {
               )}
             </section>
           </div>
-          <p className="m-0 text-[13px] text-mu">{t('footnote')}</p>
         </Card>
 
-        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px]">
-          <Card className="flex flex-col gap-3.5">
-            <h2 className="m-0 font-head text-[18px] font-bold">{t('lookup')}</h2>
-            <div className="flex gap-2.5" aria-live="polite">
-              {[0, 1, 2].map((position) => (
-                <div
-                  key={position}
-                  role="img"
-                  aria-label={t('slotAria', {
-                    position: t(`slots.p${position as 0 | 1 | 2}`),
-                    value: typed[position] ?? t('slotEmpty'),
-                  })}
-                  className={cn(
-                    'flex h-16 flex-1 flex-col items-center justify-center rounded-[14px] border-2 bg-bg',
-                    position === typed.length ? 'border-ac' : 'border-bd2',
-                  )}
-                >
-                  <span className="font-mono text-[28px] leading-none font-semibold">
-                    {typed[position] ?? '·'}
-                  </span>
-                  <span className="mt-1 text-[11px] font-medium text-mu">
-                    {t(`slots.p${position as 0 | 1 | 2}`)}
-                  </span>
-                </div>
-              ))}
+        <aside className="flex min-w-0 flex-col gap-4 lg:@container-[size] lg:gap-3">
+          <Card className="flex flex-col gap-3.5 lg:gap-2 lg:p-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <h2 className="m-0 font-head text-[18px] font-bold lg:text-[16px]">{t('lookup')}</h2>
+              <p className="m-0 text-[13px] text-mu">{t('keyHint')}</p>
             </div>
-            <div className="grid grid-cols-5 gap-2">
-              {BASES_RNA.map((base) => (
-                <button
-                  key={base}
-                  type="button"
-                  onClick={() => press(base)}
-                  className="h-11 cursor-pointer rounded-[12px] border border-bd2 bg-sf font-mono text-[18px] font-semibold hover:bg-sf2"
-                >
-                  {base}
-                </button>
-              ))}
-              <IconButton
-                icon="back"
-                label={t('deleteLast')}
-                onClick={back}
-                disabled={!typed}
-                className="h-11 w-auto rounded-[12px] bg-sf2"
-              />
+            <div className="flex gap-3.5 max-lg:flex-col lg:gap-2.5">
+              <div className="flex gap-2.5 lg:gap-1" aria-live="polite">
+                {[0, 1, 2].map((position) => (
+                  <div
+                    key={position}
+                    role="img"
+                    aria-label={t('slotAria', {
+                      position: t(`slots.p${position as 0 | 1 | 2}`),
+                      value: typed[position] ?? t('slotEmpty'),
+                    })}
+                    className={cn(
+                      'flex h-16 flex-1 flex-col items-center justify-center rounded-[14px] border-2 bg-bg lg:h-12 lg:w-[42px] lg:flex-none lg:rounded-[10px]',
+                      position === typed.length ? 'border-ac' : 'border-bd2',
+                    )}
+                  >
+                    <span className="font-mono text-[28px] leading-none font-semibold lg:text-[20px]">
+                      {typed[position] ?? '·'}
+                    </span>
+                    <span className="mt-1 text-[11px] font-medium text-mu lg:mt-0.5 lg:leading-none">
+                      {t(`slots.p${position as 0 | 1 | 2}`)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="grid flex-1 grid-cols-5 gap-2 lg:gap-1">
+                {BASES_RNA.map((base) => (
+                  <button
+                    key={base}
+                    type="button"
+                    onClick={() => press(base)}
+                    className="h-11 cursor-pointer rounded-[12px] border border-bd2 bg-sf font-mono text-[18px] font-semibold hover:bg-sf2 lg:h-12 lg:rounded-[10px]"
+                  >
+                    {base}
+                  </button>
+                ))}
+                <IconButton
+                  icon="back"
+                  label={t('deleteLast')}
+                  onClick={back}
+                  disabled={!typed}
+                  className="h-11 w-auto rounded-[12px] bg-sf2 lg:h-12 lg:rounded-[10px]"
+                />
+              </div>
             </div>
-            <p className="m-0 text-[13px] text-mu">{t('keyHint')}</p>
           </Card>
-          {selected && selectedAmino ? (
-            <AminoCard codon={selected} amino={selectedAmino} />
-          ) : (
-            <p className="m-0 rounded-[16px] border-[1.5px] border-dashed border-bd2 p-5 text-[14px] text-mu">
-              {t('empty')}
+          <Card className="flex flex-col gap-3 lg:min-h-0 lg:grow lg:p-3">
+            {selected && selectedAmino ? (
+              <AminoDetails codon={selected} amino={selectedAmino} />
+            ) : (
+              <p className="m-0 text-[14px] text-mu">{t('empty')}</p>
+            )}
+            <p className="m-0 mt-auto border-t border-bd pt-2 text-[12.5px] leading-[1.4] text-mu">
+              {t('footnote')}
             </p>
-          )}
+          </Card>
         </aside>
       </div>
     </ToolPage>
   );
 }
 
-function AminoCard({ codon, amino }: { codon: string; amino: AminoCode }) {
+/**
+ * The selected codon: name, structure beside its side chain, synonymous codons.
+ * The structure's size follows the panel height (`--u` is the length of one drawing unit), so the
+ * longest side chain still fits.
+ */
+function AminoDetails({ codon, amino }: { codon: string; amino: AminoCode }) {
   const { t } = useTranslation(['codon', 'common']);
   const group = groupOf(amino);
   const colors = groupColors(group);
@@ -425,55 +444,68 @@ function AminoCard({ codon, amino }: { codon: string; amino: AminoCode }) {
   const stop = amino === 'Stop';
   const stopName = STOP_NAMES[codon];
   const name = stop && stopName ? t('stopTitle', { name: t(`stopNames.${stopName}`) }) : t(`aminos.${amino}`);
-  const note = codon === START_CODON ? t('notes.start') : stop ? t('notes.stop') : '';
   const tile: CSSProperties = { background: colors.bg, color: colors.fg };
   return (
-    <Card className="flex flex-col gap-3" aria-live="polite">
-      <div className="flex items-center gap-3.5">
+    <div
+      className={cn(
+        'grid gap-y-3 lg:gap-y-2.5',
+        stop
+          ? 'grid-cols-1'
+          : 'grid-cols-[auto_minmax(0,1fr)] [--u:0.8px] lg:[--u:clamp(.8px,(100cqh_-_340px)/246,1.3px)]',
+      )}
+      aria-live="polite"
+    >
+      <div className={cn('flex items-center gap-3.5', !stop && 'col-span-2')}>
         <div
-          className="flex size-16 shrink-0 items-center justify-center rounded-[16px] font-head text-[30px] font-extrabold"
+          className="flex size-16 shrink-0 items-center justify-center rounded-[16px] font-head text-[30px] font-extrabold lg:size-14 lg:text-[26px]"
           style={tile}
         >
           {stop ? '■' : ONE_LETTER[amino]}
         </div>
         <div className="min-w-0">
-          <h2 className="m-0 font-head text-[22px] font-extrabold">{name}</h2>
+          <h2 className="m-0 font-head text-[22px] leading-tight font-extrabold">{name}</h2>
           <p className="m-0 text-[14px] text-mu">
             <span className="font-mono text-tx">{codon}</span> · {amino} · {t(`groups.${group}`)}
           </p>
         </div>
       </div>
       {!stop && (
-        <div className="flex items-center gap-3.5 rounded-[14px] bg-sf2 p-3">
-          <Fischer amino={amino as Amino} label={t('fischer', { name: t(`aminos.${amino}`) })} />
-          <div className="min-w-0 text-[14px] leading-normal">
+        <>
+          <div className="col-start-1 flex items-center justify-center rounded-l-[14px] bg-sf2 p-3">
+            <Fischer amino={amino as Amino} label={t('fischer', { name: t(`aminos.${amino}`) })} />
+          </div>
+          <div className="flex min-w-0 flex-col justify-center rounded-r-[14px] bg-sf2 py-3 pr-3 text-[14px] leading-normal">
             <div className="text-[12px] font-semibold tracking-[.06em] text-mu uppercase">
               {t('sideChain')}
             </div>
             <div className="font-semibold">{t(`sides.${amino as Amino}`)}</div>
             <div className="text-[13px] text-mu">{t('lForm')}</div>
           </div>
-        </div>
+        </>
       )}
-      {note && <p className="m-0 rounded-[12px] bg-sf2 px-3 py-2.5 text-[14px] leading-normal">{note}</p>}
-      <h3 className="m-0 text-[14px] font-medium">
-        {stop ? t('otherStops') : t('same', { count: synonyms.length })}
-      </h3>
-      <div className="flex flex-wrap gap-1.5">
-        {synonyms.map((synonym) => (
-          <span
-            key={synonym}
-            className={cn(
-              'rounded-[8px] px-2.5 py-1 font-mono text-[14px] font-medium',
-              synonym === codon && 'ring-2 ring-ac',
-            )}
-            style={tile}
-          >
-            {synonym}
-          </span>
-        ))}
+      {stop && (
+        <p className="m-0 rounded-[12px] bg-sf2 px-3 py-2.5 text-[14px] leading-normal">{t('stopNote')}</p>
+      )}
+      <div className={cn('flex flex-col gap-2', !stop && 'col-span-2')}>
+        <h3 className="m-0 text-[14px] font-medium">
+          {stop ? t('otherStops') : t('same', { count: synonyms.length })}
+        </h3>
+        <div className="flex flex-wrap gap-1.5">
+          {synonyms.map((synonym) => (
+            <span
+              key={synonym}
+              className={cn(
+                'rounded-[8px] px-2.5 py-1 font-mono text-[14px] font-medium lg:px-2',
+                synonym === codon && 'ring-2 ring-ac',
+              )}
+              style={tile}
+            >
+              {synonym}
+            </span>
+          ))}
+        </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -496,7 +528,10 @@ function GroupEditor({
   const tint = customColors(color);
   return (
     <form
-      className="flex flex-col gap-3 rounded-[14px] border border-bd bg-bg p-3.5"
+      className="flex flex-col gap-3 rounded-[14px] border border-bd bg-bg p-3.5 lg:absolute lg:inset-x-3 lg:top-[52px] lg:z-20 lg:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)]"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onCancel();
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         if (valid) onSave({ name: name.trim(), color, aminos });

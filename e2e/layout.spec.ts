@@ -30,3 +30,100 @@ test('the header sits in the same place on every page', async ({ page }) => {
   const expected = boxes['/'];
   for (const [path, box] of Object.entries(boxes)) expect(box, path).toEqual(expected);
 });
+
+// Common browser windows at 100% zoom, from a small laptop with a bookmarks bar to a 1440p screen.
+const WINDOWS = [
+  [1280, 553],
+  [1280, 585],
+  [1366, 650],
+  [1440, 790],
+  [1536, 730],
+  [1920, 945],
+  [2560, 1305],
+] as const;
+
+for (const lang of ['en', 'zh-TW'] as const) {
+  // Arginine has the longest side chain and leucine two rows of codons, so they need the most room.
+  for (const path of ['/mermaid', '/codon', '/codon?codon=CGU', '/codon?codon=CUU']) {
+    test(`${path} fills the window without scrolling in ${lang}`, async ({ page }) => {
+      await fresh(page, lang);
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      for (const [width, height] of WINDOWS) {
+        // The codon table keeps comfortable rows, so it needs a taller window.
+        if (path.startsWith('/codon') && height < 730) continue;
+        await page.setViewportSize({ width, height });
+        await expect
+          .poll(
+            () =>
+              page.evaluate(() => {
+                const root = document.documentElement;
+                const footer = document.querySelector('footer') as HTMLElement;
+                // Content must also stay inside its own card.
+                const spills = [...document.querySelectorAll('main section')].filter(
+                  (card) => card.scrollHeight > card.clientHeight + 1,
+                ).length;
+                return {
+                  scroll: root.scrollHeight - window.innerHeight,
+                  below: Math.round(window.innerHeight - footer.getBoundingClientRect().bottom),
+                  spills,
+                };
+              }),
+            { message: `${width} × ${height}` },
+          )
+          .toEqual({ scroll: 0, below: 0, spills: 0 });
+      }
+    });
+  }
+}
+
+test('Codon Table: a low window scrolls instead of squeezing the rows', async ({ page }) => {
+  await fresh(page);
+  await page.setViewportSize({ width: 1280, height: 585 });
+  await page.goto('/codon?codon=CGU');
+  const codon = page.getByRole('button', { name: 'Codon CGU: Arginine' });
+  await expect(codon).toBeVisible();
+  const height = await codon.evaluate((element) => element.parentElement?.getBoundingClientRect().height);
+  expect(height).toBeGreaterThanOrEqual(24.5);
+  const spills = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('main section')].filter(
+        (card) => card.scrollHeight > card.clientHeight + 1,
+      ).length,
+  );
+  expect(spills).toBe(0);
+});
+
+test('Mermaid: the diagram fits the preview until someone zooms', async ({ page }) => {
+  await fresh(page);
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await page.goto('/mermaid');
+  const diagram = page.getByRole('img', { name: 'Diagram' });
+  await expect(diagram).toBeVisible();
+  const overflows = () =>
+    diagram.evaluate((element) => {
+      const area = element.parentElement?.parentElement as HTMLElement;
+      return area.scrollHeight > area.clientHeight || area.scrollWidth > area.clientWidth;
+    });
+  await expect.poll(overflows).toBe(false);
+  const reset = page.getByRole('button', { name: /reset zoom/ });
+  const fitted = await reset.innerText();
+  expect(fitted).not.toBe('100%');
+  for (let i = 0; i < 9; i += 1) await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(reset).toHaveText('400%');
+  expect(await overflows()).toBe(true);
+  await reset.click();
+  await expect(reset).toHaveText(fitted);
+  expect(await overflows()).toBe(false);
+});
+
+test('Codon Table: the group editor opens over the table and Escape closes it', async ({ page }) => {
+  await fresh(page);
+  await page.setViewportSize({ width: 1280, height: 790 });
+  await page.goto('/codon');
+  await page.getByRole('button', { name: 'Custom group' }).click();
+  await expect(page.getByLabel('Group name')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Group name')).toHaveCount(0);
+});
