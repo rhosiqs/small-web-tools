@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon';
 import { currentLang, setLang } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { useTheme } from '@/lib/theme';
+import { ClearData } from './ClearData';
 import { Logo } from './Logo';
 
 const headerButton =
@@ -16,10 +17,18 @@ export function Header({ onSearch }: { onSearch?: () => void }) {
   const lang = currentLang();
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-bd bg-bg">
-      <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-8">
+      <div className="relative mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-8">
         <Link to="/" className="flex items-center gap-2.5 text-tx no-underline" aria-label={t('app.home')}>
           <Logo size={30} />
-          <span className="font-head text-[16px] font-bold">{t('app.name')}</span>
+          {/* On the narrowest phones the buttons need the room; the logo stays. */}
+          <span
+            className={cn(
+              'font-head text-[16px] font-bold whitespace-nowrap',
+              onSearch ? 'max-[379px]:hidden' : 'max-[335px]:hidden',
+            )}
+          >
+            {t('app.name')}
+          </span>
         </Link>
         <div className="flex items-center gap-1.5">
           {onSearch && (
@@ -48,6 +57,7 @@ export function Header({ onSearch }: { onSearch?: () => void }) {
               {t('header.otherLang')}
             </span>
           </button>
+          <ClearData className={cn(headerButton, 'w-10 px-0')} />
           <button
             type="button"
             className={cn(headerButton, 'w-10 px-0')}

@@ -17,6 +17,7 @@ describe('media inspect helpers', () => {
     expect(clock(167.214, true)).toBe('02:47');
     expect(clock(2292, true)).toBe('38:12');
     expect(clock(3725, true)).toBe('1:02:05');
+    expect(clock(1.9996)).toBe('00:00:02.000');
   });
 
   it('reads 3GPP location atoms', () => {

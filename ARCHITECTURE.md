@@ -7,7 +7,7 @@ in the browser.
 index.html → src/main.tsx → TanStack Router (src/routes/*, file based)
                              ├─ /             HomePage (search, categories, favourites)
                              ├─ /<tool>       src/tools/<tool>/ (code-split per route)
-                             └─ /privacy, /terms  src/pages/*
+                             └─ /changelog, /privacy, /terms  src/pages/*
 worker/index.ts → /api/rates, /api/ip, /api/fonts, /api/font-file; 301s for old /home/... and /simple/... URLs;
                   everything else is a static asset (SPA fallback)
 ```
@@ -65,6 +65,12 @@ match the data flows on the Privacy page.
 `vite build` → `dist/`. CI (`.github/workflows/ci.yml`) runs `Verify` on every pull request and
 push to `main`; a green run on `main` deploys with `wrangler deploy`, and same-repository pull
 requests get a preview version. See [CONTRIBUTING.md](CONTRIBUTING.md#deploy).
+
+The Changelog page is built from the repository's version tags (`scripts/changelog.ts`): dates come from
+Git, texts from `changelog/history.json` (up to v1.0.2) and one `changelog/<slug>.json` per later change.
+A new tag starts a build, so the page follows GitHub without the visitor's browser contacting it. The
+Terms page shows the `LICENSE` file itself, and the build writes the licences of all bundled libraries
+and fonts to `/third-party-licenses.txt`.
 
 The build also adds a `Link` header per page to `dist/_headers` (`scripts/route-preload.ts`), so a
 page's chunks download alongside the entry script. The Chinese font rules load after the first page is

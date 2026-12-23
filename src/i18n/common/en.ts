@@ -14,6 +14,10 @@ const en = {
     otherLang: '中文',
     themeToLight: 'Switch to light theme',
     themeToDark: 'Switch to dark theme',
+    clearData: 'Clear stored data',
+    clearAsk:
+      'Clear everything this site saved in this browser? Favourites, settings and last inputs are removed and cannot be restored.',
+    cleared: 'Stored data cleared',
   },
   home: {
     searchPlaceholder: 'Search tools, e.g. QR, base64, codon…',
@@ -34,6 +38,7 @@ const en = {
   footer: {
     tagline: 'Local-first tools.',
     copyright: '© Rhosiqs · {{year}}',
+    changelog: 'Changelog',
     privacy: 'Privacy',
     terms: 'Terms of use',
     email: 'Email Rhosiqs',

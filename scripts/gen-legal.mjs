@@ -9,6 +9,11 @@ const constant = (name) => new RegExp(`${name} = '([^']+)'`).exec(site)[1];
 const EMAIL = constant('CONTACT_EMAIL');
 const UPDATED = constant('POLICY_UPDATED');
 const REPO = constant('REPO_URL');
+const LICENSE = readFileSync('LICENSE', 'utf8').trim();
+if (!LICENSE.startsWith('MIT License'))
+  throw new Error(
+    'LICENSE is no longer MIT: rewrite `licence` and `sections.license` in src/pages/terms/i18n.',
+  );
 
 const load = async (path) => (await import(pathToFileURL(path).href)).default;
 const LANGS = [
@@ -33,6 +38,7 @@ const header = (name) =>
   ].join('\n');
 
 const STOP = { en: '. ', 'zh-TW': '。' };
+const COLON = { en: ': ', 'zh-TW': '：' };
 const NOTE = {
   en: (path) => `The page on the site, \`${path}\`, shows the same text and is the operative version.`,
   'zh-TW': (path) => `網站上的 \`${path}\` 頁面內容相同，並以該頁為準。`,
@@ -89,6 +95,11 @@ async function terms({ code, suffix }) {
     });
     out.push(`## ${index + 1}. ${section.title}`, '', body, '');
   });
+  const { licence } = t;
+  out.push(`## ${licence.title}`, '');
+  for (const key of ['may', 'must', 'noWarranty'])
+    out.push(`- **${licence[key]}${COLON[code].trim()}**${code === 'en' ? ' ' : ''}${licence[`${key}Body`]}`);
+  out.push('', licence.binding, '', '```text', LICENSE, '```', '');
   return [`TERMS${suffix}.md`, out.join('\n')];
 }
 
