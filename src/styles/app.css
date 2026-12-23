@@ -4,6 +4,12 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Inside a `@container-[size]` panel that is too low for its normal, stacked layout. */
+@custom-variant low {
+  @container (height < 500px) {
+    @slot;
+  }
+}
 
 /* Design tokens. Components use these names only, never raw hex. */
 :root {

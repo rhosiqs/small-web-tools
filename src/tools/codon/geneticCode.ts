@@ -75,7 +75,6 @@ export const ONE_LETTER: Readonly<Record<AminoCode, string>> = {
   Stop: '*',
 };
 
-export const START_CODON = 'AUG';
 export const STOP_NAMES: Readonly<Record<string, 'ochre' | 'amber' | 'opal'>> = {
   UAA: 'ochre',
   UAG: 'amber',

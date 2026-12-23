@@ -19,12 +19,12 @@ const en = {
   aminoAria: '{{short}}: show every codon for {{amino}}',
   codonAria: 'Codon {{codon}}: {{amino}}',
   footnote:
-    'Tap any codon to see its amino acid and all codons that make the same one. ★ AUG is the usual start codon. Standard code (NCBI table 1); mitochondria and some organisms differ.',
+    '★ AUG is the usual start codon. Standard code (NCBI table 1); mitochondria and some organisms differ.',
   lookup: 'Look up a codon',
   slots: { p0: '1st', p1: '2nd', p2: '3rd' },
   slotAria: '{{position}} base: {{value}}',
   slotEmpty: 'empty',
-  keyHint: 'You can also type U, C, A, G (or T) on your keyboard.',
+  keyHint: 'Or type U, C, A, G (or T).',
   deleteLast: 'Delete last base',
   empty: 'Type three bases or tap a codon in the table.',
   sideChain: 'Side chain (R)',
@@ -35,10 +35,7 @@ const en = {
   otherStops: 'All stop codons',
   stopTitle: 'Stop ({{name}})',
   stopNames: { ochre: 'Ochre', amber: 'Amber', opal: 'Opal' },
-  notes: {
-    start: 'Start codon: translation usually begins here, with methionine.',
-    stop: 'Ends translation. No amino acid is added.',
-  },
+  stopNote: 'Ends translation. No amino acid is added.',
   aminos: {
     Phe: 'Phenylalanine',
     Leu: 'Leucine',
