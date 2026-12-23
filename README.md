@@ -7,6 +7,8 @@
 </p>
 
 <p align="center">
+  <a href="https://small-web-tools.rhosiqs.workers.dev/"><b>Open the site</b></a>
+  &nbsp;·&nbsp;
   <a href="PRIVACY.md">Privacy</a>
   &nbsp;·&nbsp;
   <a href="TERMS.md">Terms</a>
@@ -25,19 +27,62 @@
 23 small tools that run in your browser, in English and Traditional Chinese. No account, no ads,
 no tracking. Your files and text stay on your device.
 
+<p align="center">
+  <a href="https://small-web-tools.rhosiqs.workers.dev/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-en-dark.webp">
+    <img src="docs/screenshots/home-en-light.webp" width="880" alt="Home page with all 23 tools in one grid">
+  </picture></a>
+</p>
+
 | Category    | Tools                                                                                                       |
 | ----------- | ----------------------------------------------------------------------------------------------------------- |
 | Make & Scan | QR & Barcode Generator, QR & Barcode Scanner, Password, Random Picker                                       |
 | Text & Code | Markdown & HTML, Text Transform, Word Counter, Encode / Decode, Mermaid Converter                           |
 | Convert     | Number Converter, Color Converter, Currency Converter, Date & Time Counter                                  |
-| Files & Web | Image Metadata, Documents Metadata, Media File Tool, Folder Analyzer, SVG to PNG, IP Lookup, Font Extractor |
+| Files & Web | IP Lookup, Font Extractor, Image Metadata, Documents Metadata, Media File Tool, Folder Analyzer, SVG to PNG |
 | Biology     | DNA/RNA Converter, Codon Table, Phred Scale Converter                                                       |
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://small-web-tools.rhosiqs.workers.dev/qr"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/qr-en-dark.webp">
+        <img src="docs/screenshots/qr-en-light.webp" width="100%" alt="QR code generator with style options and a live preview">
+      </picture></a>
+      <br>QR &amp; Barcode Generator
+    </td>
+    <td width="50%" align="center">
+      <a href="https://small-web-tools.rhosiqs.workers.dev/markdown"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/markdown-en-dark.webp">
+        <img src="docs/screenshots/markdown-en-light.webp" width="100%" alt="Markdown source beside its preview">
+      </picture></a>
+      <br>Markdown &amp; HTML
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://small-web-tools.rhosiqs.workers.dev/color"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/color-en-dark.webp">
+        <img src="docs/screenshots/color-en-light.webp" width="100%" alt="One colour in seven formats, with a contrast checker">
+      </picture></a>
+      <br>Color Converter
+    </td>
+    <td width="50%" align="center">
+      <a href="https://small-web-tools.rhosiqs.workers.dev/codon"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/codon-en-dark.webp">
+        <img src="docs/screenshots/codon-en-light.webp" width="100%" alt="Codon table with arginine selected and its structure">
+      </picture></a>
+      <br>Codon Table
+    </td>
+  </tr>
+</table>
 
 ## Privacy
 
-Everything runs in the browser except three steps that ask first: live currency rates, IP
-lookups and reading a website's fonts. They go through the site's own server, which keeps
-nothing. Details in [PRIVACY.md](PRIVACY.md).
+Everything runs in the browser except a few steps that ask first: live currency rates, IP lookups
+and their map, reading a website's fonts, and loading outside images in Markdown. Those contact the
+site's own server, third parties, or both. The server keeps nothing. Details in
+[PRIVACY.md](PRIVACY.md).
 
 ## Development
 
