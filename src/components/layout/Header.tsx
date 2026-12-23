@@ -7,23 +7,28 @@ import { useTheme } from '@/lib/theme';
 import { ClearData } from './ClearData';
 import { Logo } from './Logo';
 
+// The buttons look 26px high, but `after` stretches what can be tapped over the whole bar and half the gaps.
 const headerButton =
-  'inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-bd2 bg-sf px-3 text-[14px] font-medium text-tx hover:bg-sf2';
+  "relative inline-flex h-[26px] cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border border-bd2 bg-sf px-2.5 text-[13px] font-medium text-tx after:absolute after:-inset-x-[4px] after:-inset-y-[6.5px] after:content-[''] hover:bg-sf2";
 
-/** The same 56px bar on every page; tool pages add the search button. */
+/** The same slim bar on every page (`--header` in app.css); tool pages add the search button. */
 export function Header({ onSearch }: { onSearch?: () => void }) {
   const { t } = useTranslation();
   const { theme, toggle } = useTheme();
   const lang = currentLang();
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-bd bg-bg">
+    <header className="sticky top-0 z-30 h-(--header) border-b border-bd bg-bg">
       <div className="relative mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-8">
-        <Link to="/" className="flex items-center gap-2.5 text-tx no-underline" aria-label={t('app.home')}>
-          <Logo size={30} />
+        <Link
+          to="/"
+          className="flex h-full items-center gap-2 text-tx no-underline focus-visible:-outline-offset-2"
+          aria-label={t('app.home')}
+        >
+          <Logo size={22} />
           {/* On the narrowest phones the buttons need the room; the logo stays. */}
           <span
             className={cn(
-              'font-head text-[16px] font-bold whitespace-nowrap',
+              'font-head text-[15px] font-bold whitespace-nowrap',
               onSearch ? 'max-[379px]:hidden' : 'max-[335px]:hidden',
             )}
           >
@@ -38,9 +43,9 @@ export function Header({ onSearch }: { onSearch?: () => void }) {
               aria-label={t('header.searchTools')}
               className={cn(headerButton, 'font-normal text-mu max-sm:w-10 max-sm:px-0')}
             >
-              <Icon name="search" size={18} />
+              <Icon name="search" size={16} />
               <span className="w-32 text-left max-sm:hidden">{t('header.searchTools')}</span>
-              <kbd className="rounded-[6px] border border-bd2 px-1.5 font-mono text-[12px] max-sm:hidden">
+              <kbd className="rounded-[6px] border border-bd2 px-1.5 font-mono text-[11px] leading-4 max-sm:hidden">
                 /
               </kbd>
             </button>
@@ -52,7 +57,7 @@ export function Header({ onSearch }: { onSearch?: () => void }) {
             title={t('header.switchLang')}
             onClick={() => setLang(lang === 'en' ? 'zh-TW' : 'en')}
           >
-            <Icon name="lang" size={18} />
+            <Icon name="lang" size={16} />
             <span className="max-sm:hidden" lang={lang === 'en' ? 'zh-TW' : 'en'}>
               {t('header.otherLang')}
             </span>
@@ -65,7 +70,7 @@ export function Header({ onSearch }: { onSearch?: () => void }) {
             title={theme === 'dark' ? t('header.themeToLight') : t('header.themeToDark')}
             onClick={toggle}
           >
-            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
           </button>
         </div>
       </div>

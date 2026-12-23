@@ -31,6 +31,43 @@ test('the header sits in the same place on every page', async ({ page }) => {
   for (const [path, box] of Object.entries(boxes)) expect(box, path).toEqual(expected);
 });
 
+// Terry's rule: the header and footer stay slim so the tools get the window.
+for (const lang of ['en', 'zh-TW'] as const) {
+  test(`the header and footer stay slim in ${lang}`, async ({ page }) => {
+    await fresh(page, lang);
+    await page.goto('/qr');
+    for (const [width, header, footer] of [
+      [1440, 38, 38],
+      [1024, 38, 38],
+      [390, 38, 73],
+    ] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      const heights = await page.evaluate(() =>
+        ['header', 'footer'].map((bar) => document.querySelector(bar)?.getBoundingClientRect().height ?? 0),
+      );
+      expect(heights[0], `header at ${width}`).toBe(header);
+      expect(heights[1], `footer at ${width}`).toBeLessThanOrEqual(footer);
+    }
+  });
+}
+
+test('the whole height of the header presses its buttons', async ({ page }) => {
+  await fresh(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/qr');
+  const buttons = page.locator('header button');
+  await expect(buttons).toHaveCount(4);
+  const missed = await buttons.evaluateAll((all) =>
+    all.flatMap((button) => {
+      const { left, width } = button.getBoundingClientRect();
+      return [1, 36]
+        .filter((y) => !button.contains(document.elementFromPoint(left + width / 2, y)))
+        .map((y) => `${button.getAttribute('aria-label')} at ${y}px`);
+    }),
+  );
+  expect(missed).toEqual([]);
+});
+
 // Common browser windows at 100% zoom, from a small laptop with a bookmarks bar to a 1440p screen.
 const WINDOWS = [
   [1280, 553],

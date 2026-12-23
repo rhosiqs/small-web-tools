@@ -66,6 +66,8 @@
   --grp-stop-fg: #ffffff;
   --check-a: #e9e6df;
   --check-b: #ffffff;
+  /* Height of the sticky page header, border included. Anything that sticks below it uses this. */
+  --header: 38px;
   color-scheme: light;
 }
 

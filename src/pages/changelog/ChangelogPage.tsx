@@ -43,7 +43,7 @@ export function ChangelogPage() {
               key={series}
               id={series}
               aria-labelledby={`${series}-title`}
-              className="scroll-mt-[112px] lg:scroll-mt-[72px]"
+              className="scroll-mt-[calc(var(--header)+60px)] lg:scroll-mt-[calc(var(--header)+20px)]"
             >
               <h2 id={`${series}-title`} className="sr-only">
                 {series}
@@ -84,11 +84,11 @@ function SeriesNav() {
   return (
     <nav
       aria-label={t('series')}
-      className="max-lg:sticky max-lg:top-14 max-lg:z-10 max-lg:-mx-4 max-lg:bg-bg max-lg:px-4 max-lg:py-2 sm:max-lg:-mx-8 sm:max-lg:px-8"
+      className="max-lg:sticky max-lg:top-(--header) max-lg:z-10 max-lg:-mx-4 max-lg:bg-bg max-lg:px-4 max-lg:py-2 sm:max-lg:-mx-8 sm:max-lg:px-8"
     >
       <ul
         ref={list}
-        className="scrollbar-none m-0 flex list-none gap-1 overflow-auto p-0 lg:sticky lg:top-[72px] lg:max-h-[calc(100dvh-88px)] lg:flex-col lg:gap-0.5"
+        className="scrollbar-none m-0 flex list-none gap-1 overflow-auto p-0 lg:sticky lg:top-[calc(var(--header)+20px)] lg:max-h-[calc(100dvh-var(--header)-36px)] lg:flex-col lg:gap-0.5"
       >
         {SERIES_IDS.map((series) => (
           <li key={series} className="shrink-0">
