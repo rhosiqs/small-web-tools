@@ -233,6 +233,11 @@
     opacity: 0.15;
   }
 }
+@keyframes pop {
+  from {
+    transform: scale(0.9);
+  }
+}
 @keyframes skeleton {
   0% {
     opacity: 0.55;
