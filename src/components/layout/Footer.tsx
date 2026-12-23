@@ -19,7 +19,7 @@ export function Footer() {
   const { t } = useTranslation();
   return (
     <footer className="mx-auto w-full max-w-[1280px] px-4 sm:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-bd py-1 text-[12.5px] leading-[17px] text-mu max-md:flex-col max-md:items-start max-md:pb-[3px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-bd py-[5.5px] text-[12.5px] leading-[17px] text-mu max-md:flex-col max-md:items-start">
         <p className="m-0">
           <span className="font-head font-bold text-tx">{t('app.name')}</span>
           {' · '}

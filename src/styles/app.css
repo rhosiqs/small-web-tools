@@ -67,7 +67,7 @@
   --check-a: #e9e6df;
   --check-b: #ffffff;
   /* Height of the sticky page header, border included. Anything that sticks below it uses this. */
-  --header: 35px;
+  --header: 38px;
   color-scheme: light;
 }
 

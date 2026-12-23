@@ -37,9 +37,9 @@ for (const lang of ['en', 'zh-TW'] as const) {
     await fresh(page, lang);
     await page.goto('/qr');
     for (const [width, header, footer] of [
-      [1440, 35, 36],
-      [1024, 35, 36],
-      [390, 35, 70],
+      [1440, 38, 38],
+      [1024, 38, 38],
+      [390, 38, 73],
     ] as const) {
       await page.setViewportSize({ width, height: 844 });
       const heights = await page.evaluate(() =>
@@ -60,7 +60,7 @@ test('the whole height of the header presses its buttons', async ({ page }) => {
   const missed = await buttons.evaluateAll((all) =>
     all.flatMap((button) => {
       const { left, width } = button.getBoundingClientRect();
-      return [1, 33]
+      return [1, 36]
         .filter((y) => !button.contains(document.elementFromPoint(left + width / 2, y)))
         .map((y) => `${button.getAttribute('aria-label')} at ${y}px`);
     }),

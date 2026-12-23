@@ -250,7 +250,7 @@ export function MarkdownTool() {
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
             <Card
-              className="flex h-[440px] flex-col overflow-hidden p-0 sm:p-0 lg:h-[clamp(480px,calc(100vh-164px),760px)]"
+              className="flex h-[440px] flex-col overflow-hidden p-0 sm:p-0 lg:h-[clamp(480px,calc(100vh-170px),760px)]"
               onDragOver={(event) => event.preventDefault()}
               onDrop={onDrop}
             >
@@ -330,7 +330,7 @@ export function MarkdownTool() {
 
             <Card
               ref={previewCard}
-              className="flex h-[440px] flex-col overflow-hidden p-0 sm:p-0 lg:h-[clamp(480px,calc(100vh-164px),760px)]"
+              className="flex h-[440px] flex-col overflow-hidden p-0 sm:p-0 lg:h-[clamp(480px,calc(100vh-170px),760px)]"
             >
               <div className="flex min-h-[46px] items-center gap-2 border-b border-bd py-1.5 pr-2 pl-4">
                 <h2 className="m-0 shrink-0 font-head text-[16px] font-bold">{t('preview')}</h2>

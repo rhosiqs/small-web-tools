@@ -7,9 +7,9 @@ import { useTheme } from '@/lib/theme';
 import { ClearData } from './ClearData';
 import { Logo } from './Logo';
 
-// The buttons look 28px high, but `after` stretches what can be tapped over the whole bar and half the gaps.
+// The buttons look 26px high, but `after` stretches what can be tapped over the whole bar and half the gaps.
 const headerButton =
-  "relative inline-flex h-[28px] cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border border-bd2 bg-sf px-2.5 text-[13px] font-medium text-tx after:absolute after:-inset-[4px] after:content-[''] hover:bg-sf2 focus-visible:outline-offset-1";
+  "relative inline-flex h-[26px] cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border border-bd2 bg-sf px-2.5 text-[13px] font-medium text-tx after:absolute after:-inset-x-[4px] after:-inset-y-[6.5px] after:content-[''] hover:bg-sf2";
 
 /** The same slim bar on every page (`--header` in app.css); tool pages add the search button. */
 export function Header({ onSearch }: { onSearch?: () => void }) {
