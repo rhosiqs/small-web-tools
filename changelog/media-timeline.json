@@ -1,4 +1,4 @@
 {
-  "en": "Media File Tool: a detailed waveform with timecode, drag the timeline to change the time, and the upload box goes away once a file is open.",
-  "zh-TW": "影音檔工具：波形更精細並加上時間碼，可拖曳時間軸換時間，開啟檔案後不再顯示上傳框。"
+  "en": "Media File Tool: a detailed waveform with timecode and labelled left and right channels, drag the timeline to change the time, and the upload box goes away once a file is open.",
+  "zh-TW": "影音檔工具：波形更精細，標示左右聲道並加上時間碼，可拖曳時間軸換時間，開啟檔案後不再顯示上傳框。"
 }

@@ -14,6 +14,8 @@ const en = {
   unmute: 'Unmute',
   fullScreen: 'Full screen',
   playhead: 'Playhead',
+  left: 'Left channel',
+  right: 'Right channel',
   cantPlay: 'This browser can’t play this file.',
   noPicture: 'This browser can’t show this video’s picture, only play its sound.',
   noWaveform: 'This browser can’t decode this audio, so there is no waveform.',

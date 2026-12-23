@@ -184,6 +184,18 @@ export function Timeline({ player, file, channels }: TimelineProps) {
             </svg>
           </div>
         </div>
+        {lanes > 1 &&
+          // The order of surround channels differs between formats, so those are only numbered.
+          Array.from({ length: lanes }, (_, lane) => (
+            <span
+              key={lane}
+              title={lanes === 2 ? t(lane ? 'right' : 'left') : undefined}
+              className="absolute left-0 flex w-4 items-center justify-center font-mono text-[11px] font-semibold text-tx2"
+              style={{ top: RULER + lane * laneHeight(lanes), height: laneHeight(lanes) }}
+            >
+              {lanes === 2 ? 'LR'[lane] : lane + 1}
+            </span>
+          ))}
         {(silent || !channels) && (
           <p
             className="pointer-events-none absolute inset-x-4 bottom-0 m-0 flex items-center justify-center text-center text-[13px] text-mu"

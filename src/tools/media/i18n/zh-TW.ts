@@ -17,6 +17,8 @@ const zh: Mirror<typeof en> = {
   unmute: '取消靜音',
   fullScreen: '全螢幕',
   playhead: '播放位置',
+  left: '左聲道',
+  right: '右聲道',
   cantPlay: '這個瀏覽器無法播放這個檔案。',
   noPicture: '這個瀏覽器無法顯示這部影片的畫面，只能播放聲音。',
   noWaveform: '這個瀏覽器無法解碼這段音訊，因此沒有波形。',
