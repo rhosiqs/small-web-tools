@@ -136,7 +136,7 @@ export function CodonTool() {
 
   return (
     <ToolPage id="codon" fill>
-      <div className="grid items-start gap-4 lg:min-h-[362px] lg:grow lg:basis-0 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch lg:gap-3">
+      <div className="grid items-start gap-4 lg:grow lg:basis-0 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-stretch lg:gap-3">
         <Card className="relative flex min-w-0 flex-col gap-3 sm:p-4 lg:gap-2 lg:p-3">
           {/* biome-ignore lint/a11y/useSemanticElements: labelled chip group */}
           <div
@@ -211,8 +211,9 @@ export function CodonTool() {
           </div>
           {editing && <GroupEditor onSave={saveGroup} onCancel={() => setEditing(false)} />}
 
-          {/* On desktop the 19 rows share the height that is left, and the type grows with them. */}
-          <div className="overflow-x-auto lg:@container-[size] lg:min-h-0 lg:grow lg:basis-0 lg:overflow-visible">
+          {/* On desktop the 19 rows share the height that is left, and the type grows with them. Rows stay
+              at least 25px high so codons are easy to click; in a lower window the page scrolls. */}
+          <div className="overflow-x-auto lg:@container-[size] lg:min-h-[477px] lg:grow lg:basis-0 lg:overflow-visible">
             <section
               aria-label={t('table')}
               className="grid min-w-[660px] grid-cols-[26px_42px_repeat(4,minmax(0,1.15fr)_minmax(0,1fr))_30px_26px] auto-rows-[30px] overflow-hidden rounded-[14px] border border-bd bg-sf font-mono text-[14px] lg:h-full lg:min-w-0 lg:auto-rows-[minmax(0,1fr)] lg:text-[clamp(12px,min(2.5cqh,2.3cqw),19px)]"
@@ -414,7 +415,7 @@ export function CodonTool() {
               </div>
             </div>
           </Card>
-          <Card className="flex flex-col gap-3 lg:min-h-0 lg:grow lg:p-3 low:gap-2">
+          <Card className="flex flex-col gap-3 lg:min-h-0 lg:grow lg:p-3">
             {selected && selectedAmino ? (
               <AminoDetails codon={selected} amino={selectedAmino} />
             ) : (
@@ -431,9 +432,9 @@ export function CodonTool() {
 }
 
 /**
- * The selected codon. Normally stacked: name, structure beside its side chain, synonymous codons.
- * In a low panel the structure takes the whole left column instead. Sizes follow the panel height
- * (`--u` is the length of one drawing unit), so the longest side chain still fits.
+ * The selected codon: name, structure beside its side chain, synonymous codons.
+ * The structure's size follows the panel height (`--u` is the length of one drawing unit), so the
+ * longest side chain still fits.
  */
 function AminoDetails({ codon, amino }: { codon: string; amino: AminoCode }) {
   const { t } = useTranslation(['codon', 'common']);
@@ -447,38 +448,33 @@ function AminoDetails({ codon, amino }: { codon: string; amino: AminoCode }) {
   return (
     <div
       className={cn(
-        'grid gap-y-3 lg:gap-y-2.5 low:gap-y-1.5',
+        'grid gap-y-3 lg:gap-y-2.5',
         stop
           ? 'grid-cols-1'
-          : 'grid-cols-[auto_minmax(0,1fr)] [--u:0.8px] lg:[--u:clamp(.66px,(100cqh_-_340px)/246,1.3px)] low:[--u:clamp(.62px,(100cqh_-_198px)/246,.8px)]',
+          : 'grid-cols-[auto_minmax(0,1fr)] [--u:0.8px] lg:[--u:clamp(.8px,(100cqh_-_340px)/246,1.3px)]',
       )}
       aria-live="polite"
     >
-      <div
-        className={cn(
-          'flex items-center gap-3.5 low:gap-2.5',
-          !stop && 'col-span-2 low:col-span-1 low:col-start-2',
-        )}
-      >
+      <div className={cn('flex items-center gap-3.5', !stop && 'col-span-2')}>
         <div
-          className="flex size-16 shrink-0 items-center justify-center rounded-[16px] font-head text-[30px] font-extrabold lg:size-14 lg:text-[26px] low:size-11 low:rounded-[12px] low:text-[22px]"
+          className="flex size-16 shrink-0 items-center justify-center rounded-[16px] font-head text-[30px] font-extrabold lg:size-14 lg:text-[26px]"
           style={tile}
         >
           {stop ? '■' : ONE_LETTER[amino]}
         </div>
         <div className="min-w-0">
-          <h2 className="m-0 font-head text-[22px] leading-tight font-extrabold low:text-[18px]">{name}</h2>
-          <p className="m-0 text-[14px] text-mu low:text-[12.5px]">
+          <h2 className="m-0 font-head text-[22px] leading-tight font-extrabold">{name}</h2>
+          <p className="m-0 text-[14px] text-mu">
             <span className="font-mono text-tx">{codon}</span> · {amino} · {t(`groups.${group}`)}
           </p>
         </div>
       </div>
       {!stop && (
         <>
-          <div className="col-start-1 flex items-center justify-center rounded-l-[14px] bg-sf2 p-3 low:row-span-4 low:row-start-1 low:mr-3 low:rounded-[12px] low:p-1.5">
+          <div className="col-start-1 flex items-center justify-center rounded-l-[14px] bg-sf2 p-3">
             <Fischer amino={amino as Amino} label={t('fischer', { name: t(`aminos.${amino}`) })} />
           </div>
-          <div className="flex min-w-0 flex-col justify-center rounded-r-[14px] bg-sf2 py-3 pr-3 text-[14px] leading-normal low:bg-transparent low:p-0 low:text-[13px] low:leading-snug">
+          <div className="flex min-w-0 flex-col justify-center rounded-r-[14px] bg-sf2 py-3 pr-3 text-[14px] leading-normal">
             <div className="text-[12px] font-semibold tracking-[.06em] text-mu uppercase">
               {t('sideChain')}
             </div>
@@ -490,21 +486,16 @@ function AminoDetails({ codon, amino }: { codon: string; amino: AminoCode }) {
       {stop && (
         <p className="m-0 rounded-[12px] bg-sf2 px-3 py-2.5 text-[14px] leading-normal">{t('stopNote')}</p>
       )}
-      <div
-        className={cn(
-          'flex flex-col gap-2 low:gap-1.5',
-          !stop && 'col-span-2 low:col-span-1 low:col-start-2',
-        )}
-      >
-        <h3 className="m-0 text-[14px] font-medium low:text-[13px]">
+      <div className={cn('flex flex-col gap-2', !stop && 'col-span-2')}>
+        <h3 className="m-0 text-[14px] font-medium">
           {stop ? t('otherStops') : t('same', { count: synonyms.length })}
         </h3>
-        <div className="flex flex-wrap gap-1.5 low:gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {synonyms.map((synonym) => (
             <span
               key={synonym}
               className={cn(
-                'rounded-[8px] px-2.5 py-1 font-mono text-[14px] font-medium lg:px-2 low:py-0.5 low:text-[13px]',
+                'rounded-[8px] px-2.5 py-1 font-mono text-[14px] font-medium lg:px-2',
                 synonym === codon && 'ring-2 ring-ac',
               )}
               style={tile}

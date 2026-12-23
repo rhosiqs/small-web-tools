@@ -1,4 +1,4 @@
 {
-  "en": "Codon Table and Mermaid Converter fill the browser window on a computer, so the page no longer scrolls. Mermaid diagrams shrink to fit the preview until you zoom.",
-  "zh-TW": "在電腦上，密碼子表與 Mermaid 轉換器會剛好填滿瀏覽器視窗，頁面不需捲動。Mermaid 圖表會自動縮到預覽框的大小，也可以手動縮放。"
+  "en": "Codon Table and Mermaid Converter fill a large browser window exactly, so the page no longer scrolls there. Mermaid diagrams shrink to fit the preview until you zoom.",
+  "zh-TW": "密碼子表與 Mermaid 轉換器在大螢幕視窗會剛好填滿頁面，不需捲動。Mermaid 圖表會自動縮到預覽框的大小，也可以手動縮放。"
 }

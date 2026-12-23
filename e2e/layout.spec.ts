@@ -50,6 +50,8 @@ for (const lang of ['en', 'zh-TW'] as const) {
       await page.goto(path);
       await page.waitForLoadState('networkidle');
       for (const [width, height] of WINDOWS) {
+        // The codon table keeps comfortable rows, so it needs a taller window.
+        if (path.startsWith('/codon') && height < 730) continue;
         await page.setViewportSize({ width, height });
         await expect
           .poll(
@@ -74,6 +76,23 @@ for (const lang of ['en', 'zh-TW'] as const) {
     });
   }
 }
+
+test('Codon Table: a low window scrolls instead of squeezing the rows', async ({ page }) => {
+  await fresh(page);
+  await page.setViewportSize({ width: 1280, height: 585 });
+  await page.goto('/codon?codon=CGU');
+  const codon = page.getByRole('button', { name: 'Codon CGU: Arginine' });
+  await expect(codon).toBeVisible();
+  const height = await codon.evaluate((element) => element.parentElement?.getBoundingClientRect().height);
+  expect(height).toBeGreaterThanOrEqual(24.5);
+  const spills = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('main section')].filter(
+        (card) => card.scrollHeight > card.clientHeight + 1,
+      ).length,
+  );
+  expect(spills).toBe(0);
+});
 
 test('Mermaid: the diagram fits the preview until someone zooms', async ({ page }) => {
   await fresh(page);
@@ -100,7 +119,7 @@ test('Mermaid: the diagram fits the preview until someone zooms', async ({ page 
 
 test('Codon Table: the group editor opens over the table and Escape closes it', async ({ page }) => {
   await fresh(page);
-  await page.setViewportSize({ width: 1280, height: 585 });
+  await page.setViewportSize({ width: 1280, height: 790 });
   await page.goto('/codon');
   await page.getByRole('button', { name: 'Custom group' }).click();
   await expect(page.getByLabel('Group name')).toBeFocused();
