@@ -1,7 +1,7 @@
 # Architecture
 
-One Cloudflare Worker serves the site (static assets) and three small APIs. Everything else runs
-in the browser.
+One Cloudflare Worker serves the site (static assets) and four small API endpoints. Everything
+else runs in the browser.
 
 ```
 index.html → src/main.tsx → TanStack Router (src/routes/*, file based)
@@ -16,7 +16,7 @@ worker/index.ts → /api/rates, /api/ip, /api/fonts, /api/font-file; 301s for ol
 
 | Path                              | What it holds                                                                                                      |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `src/tools/registry.ts`           | The 23 tools: id, path, category, icon, and whether they use the server. Home order.                               |
+| `src/tools/registry.ts`           | Every tool: id, path, category, icon, and whether it uses the server. Home order.                                  |
 | `src/tools/<id>/`                 | One tool: component, pure logic with unit tests, `i18n/en.ts` + `i18n/zh-TW.ts`.                                   |
 | `src/routes/<id>.tsx`             | Route file: search-param validation and the tool component. Keep it tiny so the tool stays out of the entry chunk. |
 | `src/components/layout/`          | Header, footer, command palette, `ToolPage` (title row, tabs), `DocPage`.                                          |
