@@ -7,7 +7,19 @@ const zh: Mirror<typeof en> = {
   add: '加入',
   emptyHint: 'MP4、MOV、MKV、WebM、AVI、MP3、WAV、FLAC、M4A、Ogg',
   unreadable: '{{name}} 不是這個工具能讀取的音訊或影片檔。',
-  play: '播放 {{name}}',
+  play: '播放',
+  pause: '暫停',
+  previousFrame: '上一格',
+  nextFrame: '下一格',
+  back: '倒退 0.1 秒',
+  forward: '前進 0.1 秒',
+  mute: '靜音',
+  unmute: '取消靜音',
+  fullScreen: '全螢幕',
+  playhead: '播放位置',
+  cantPlay: '這個瀏覽器無法播放這個檔案。',
+  noPicture: '這個瀏覽器無法顯示這部影片的畫面，只能播放聲音。',
+  noWaveform: '這個瀏覽器無法解碼這段音訊，因此沒有波形。',
   tabs: { info: '詳細資料', tags: '移除標籤', split: '分離音訊與影片' },
   sections: '區塊',
   exportJson: '匯出 JSON',
@@ -83,7 +95,6 @@ const zh: Mirror<typeof en> = {
   aviAudioCodec: '這個 AVI 的聲音格式（例如 AAC）無法直接取出。',
   aviAudioOrder: '這個 AVI 把聲音放在畫面之前，不重新編碼就無法移除聲音。',
   noPlayback: '瀏覽器無法播放 AVI 檔，因此沒有預覽。',
-  waveform: '波形',
 };
 
 export default zh;

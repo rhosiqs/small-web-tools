@@ -1,8 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { Trans, useTranslation } from 'react-i18next';
 import { DocPage, TextLink, textLink, useLongDate } from '@/components/layout/DocPage';
+import { Card, CardHeader } from '@/components/ui/Card';
 import { registerStrings } from '@/i18n';
-import { CONTACT_EMAIL, LICENSE_URL, POLICY_UPDATED } from '@/lib/site';
+import { CONTACT_EMAIL, LICENSE_URL, POLICY_UPDATED, THIRD_PARTY_LICENSES } from '@/lib/site';
+import licenseText from '../../../LICENSE?raw';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 
@@ -19,12 +21,19 @@ const SECTIONS = [
   'contact',
 ] as const;
 
+/** The LICENSE file itself, unwrapped so it fits any width. A change to the file changes the page. */
+const LICENSE_PARAGRAPHS = licenseText
+  .trim()
+  .split(/\n\s*\n/)
+  .map((paragraph) => paragraph.replace(/\s*\n\s*/g, ' '));
+
 export function TermsPage() {
   const { t } = useTranslation('terms');
   const date = useLongDate(POLICY_UPDATED);
   const components = {
     privacy: <Link to="/privacy" className={textLink} />,
     license: <TextLink href={LICENSE_URL} />,
+    others: <TextLink href={THIRD_PARTY_LICENSES} />,
     mail: <TextLink href={`mailto:${CONTACT_EMAIL}`} />,
   };
   return (
@@ -47,6 +56,39 @@ export function TermsPage() {
           </li>
         ))}
       </ol>
+      <LicenceCard />
     </DocPage>
+  );
+}
+
+function LicenceCard() {
+  const { t } = useTranslation('terms');
+  return (
+    <Card>
+      <CardHeader
+        title={t('licence.title')}
+        actions={<span className="text-right text-[13px] text-mu">{t('licence.binding')}</span>}
+        className="mb-1 flex-wrap"
+      />
+      <dl className="m-0 grid gap-x-8 gap-y-2 text-[14.5px] leading-relaxed md:grid-cols-3">
+        {(['may', 'must', 'noWarranty'] as const).map((key) => (
+          <div key={key}>
+            <dt className="font-semibold">{t(`licence.${key}`)}</dt>
+            <dd className="m-0 text-tx2">{t(`licence.${key}Body`)}</dd>
+          </div>
+        ))}
+      </dl>
+      <section
+        aria-label={t('licence.text')}
+        lang="en"
+        className="mt-3 border-bd border-t pt-3 text-[13px] leading-relaxed text-tx2 md:columns-2 md:gap-8"
+      >
+        {LICENSE_PARAGRAPHS.map((paragraph) => (
+          <p key={paragraph} className="m-0 mb-2 last:mb-0">
+            {paragraph}
+          </p>
+        ))}
+      </section>
+    </Card>
   );
 }

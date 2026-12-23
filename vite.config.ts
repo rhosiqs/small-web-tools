@@ -3,7 +3,9 @@ import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
-import { routePreload } from './scripts/route-preload';
+import { changelog } from './scripts/changelog.ts';
+import { fontLicenses } from './scripts/font-licenses.ts';
+import { routePreload } from './scripts/route-preload.ts';
 
 function appVersion(): string {
   if (process.env.APP_VERSION) return process.env.APP_VERSION;
@@ -19,6 +21,9 @@ function appVersion(): string {
   }
 }
 
+/** Licences of everything the site ships, linked from the Terms page. */
+const LICENSES = 'third-party-licenses.txt';
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
@@ -30,7 +35,9 @@ export default defineConfig({
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
     tailwindcss(),
+    changelog(),
     routePreload(),
+    fontLicenses(LICENSES),
   ],
   server: {
     // API routes run in the Worker: start it with `npm run dev:worker` (wrangler dev on port 8787).
@@ -38,6 +45,7 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    license: { fileName: LICENSES },
     chunkSizeWarningLimit: 1200,
   },
   test: {

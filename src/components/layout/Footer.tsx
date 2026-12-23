@@ -28,6 +28,9 @@ export function Footer() {
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <nav aria-label={t('footer.documents')} className="flex items-center gap-4">
+            <Link to="/changelog" className={textLink}>
+              {t('footer.changelog')}
+            </Link>
             <Link to="/privacy" className={textLink}>
               {t('footer.privacy')}
             </Link>

@@ -77,7 +77,7 @@ export default {
   },
   links: {
     title: 'Links you choose to open',
-    body: 'Some results link to other sites: OpenStreetMap for photo and IP locations, Google Fonts for similar fonts, DuckDuckGo to search scanned text, GitHub for the source code, and the maintainer’s website from the footer. Those sites only learn of you if you open the link.',
+    body: 'Some results link to other sites: OpenStreetMap for photo and IP locations, Google Fonts for similar fonts, DuckDuckGo to search scanned text, GitHub for the source code and past versions, and the maintainer’s website from the footer. Those sites only learn of you if you open the link.',
   },
   storage: {
     title: 'Saved in this browser',

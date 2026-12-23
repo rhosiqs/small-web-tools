@@ -3,6 +3,7 @@
 //   - no empty strings
 //   - the same {{placeholders}} and <tags> on both sides
 //   - zh-TW uses full-width punctuation next to Chinese characters
+// and does the same for the changelog entries in changelog/,
 // and flags English text written straight into JSX instead of going through t().
 // Run with: npm run check:i18n  (Node 22.18+ strips the TypeScript types itself.)
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -82,6 +83,25 @@ for (const file of walk('src')) {
       const match = jsxText.exec(line);
       if (match) fail(`${relative('.', file)}:${index + 1}`, `untranslated text "${match[1].trim()}"`);
     });
+}
+
+// The changelog keeps both languages side by side in JSON: one file per change, plus history.json.
+const CHANGELOG = 'changelog';
+const checkPair = (where, en, zh) => {
+  if (typeof en !== 'string' || !en.trim()) fail(where, 'needs an "en" text');
+  if (typeof zh !== 'string' || !zh.trim()) fail(where, 'needs a "zh-TW" text');
+  else if (HALF_WIDTH.test(zh)) fail(where, `half-width punctuation next to Chinese: ${zh}`);
+};
+for (const name of readdirSync(CHANGELOG)) {
+  const file = join(CHANGELOG, name);
+  const entry = JSON.parse(readFileSync(file, 'utf8'));
+  if (name !== 'history.json') {
+    checkPair(file, entry.en, entry['zh-TW']);
+    continue;
+  }
+  for (const [tag, { en, 'zh-TW': zh }] of Object.entries(entry))
+    for (let index = 0; index < Math.max(en.length, zh.length); index += 1)
+      checkPair(`${file} ${tag} #${index + 1}`, en[index], zh[index]);
 }
 
 if (errors.length) {
