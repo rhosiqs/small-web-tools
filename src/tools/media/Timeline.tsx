@@ -2,22 +2,28 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type Ref,
+  useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/ui/Button';
+import { Overview } from './Overview';
+import { paintTimeline } from './paint';
 import type { Player } from './player';
 import { rulerFor, timecode } from './timecode';
+import { clampView, closestSpan, contains, openingView, type View, zoomView } from './view';
 import { type Peaks, readPeaks } from './waveform';
 
 const RULER = 24;
 /** Room for one timecode label and a little air. */
 const LABEL_GAP = 96;
-/** Quiet recordings are enlarged to stay readable, but never so far that silence looks like sound. */
-const MAX_GAIN = 8;
+/** Dragging the playhead this close to an edge, or past it, scrolls the timeline. */
+const EDGE = 12;
 
 const laneHeight = (channels: number) => (channels <= 1 ? 112 : channels === 2 ? 72 : 28);
 
@@ -28,7 +34,10 @@ interface TimelineProps {
   channels: number;
 }
 
-/** Transport buttons, ruler and waveform. Drag anywhere on the ruler or waveform to move the playhead. */
+/**
+ * Transport buttons, ruler, waveform and overview. Drag on the ruler or waveform to move the
+ * playhead; zoom with the buttons, + and −, or Ctrl and the wheel; scroll with the overview or the wheel.
+ */
 export function Timeline({ player, file, channels }: TimelineProps) {
   const { t } = useTranslation('media');
   const { duration, fps } = player;
@@ -36,24 +45,71 @@ export function Timeline({ player, file, channels }: TimelineProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLSpanElement>(null);
-  const drag = useRef<{ from: number; resume: boolean } | null>(null);
+  const drag = useRef<{ from: number; resume: boolean; downX: number; x: number; moved: boolean } | null>(
+    null,
+  );
   const [width, setWidth] = useState(0);
-  const [silent, setSilent] = useState(false);
+  // Undefined while the sound is being read, null when this browser can't decode it.
+  const [peaks, setPeaks] = useState<Peaks | null | undefined>(undefined);
+  const [slow, setSlow] = useState(false);
+  const silent = peaks === null;
   const lanes = silent ? 0 : Math.min(8, channels);
   const height = RULER + (lanes ? lanes * laneHeight(lanes) : 40);
 
+  // Null until the person zooms or scrolls, so the opening scale can still follow the card's width.
+  const [chosen, setChosen] = useState<View | null>(null);
+  const view = useMemo(
+    () => (chosen ? clampView(chosen, duration, width || 1) : openingView(duration, width || 1)),
+    [chosen, duration, width],
+  );
+  // Pointer moves and playback need the newest view before the next render.
+  const latest = useRef(view);
+  latest.current = view;
+  const show = useCallback(
+    (next: View) => {
+      latest.current = clampView(next, duration, track.current?.clientWidth || 1);
+      setChosen(latest.current);
+    },
+    [duration],
+  );
+  const zoom = useCallback(
+    (factor: number, anchor?: number) => {
+      const now = latest.current;
+      const middle = contains(now, player.time) ? player.time : now.start + now.span / 2;
+      show(zoomView(now, factor, anchor ?? middle, duration, track.current?.clientWidth || 1));
+    },
+    [player, duration, show],
+  );
+
   // The playhead moves up to once per screen refresh, so it is written straight to the page.
+  const place = useCallback(() => {
+    const { start, span } = latest.current;
+    const code = timecode(player.time, fps);
+    if (head.current) {
+      head.current.style.left = `${((player.time - start) / span) * 100}%`;
+      head.current.hidden = !contains(latest.current, player.time);
+    }
+    if (readout.current) readout.current.textContent = code;
+    track.current?.setAttribute('aria-valuenow', player.time.toFixed(3));
+    track.current?.setAttribute('aria-valuetext', code);
+  }, [player, fps]);
   useEffect(() => {
-    const show = () => {
-      const code = timecode(player.time, fps);
-      if (head.current) head.current.style.left = `${(player.time / duration) * 100}%`;
-      if (readout.current) readout.current.textContent = code;
-      track.current?.setAttribute('aria-valuenow', player.time.toFixed(3));
-      track.current?.setAttribute('aria-valuetext', code);
-    };
-    show();
-    return player.subscribe(show);
-  }, [player, duration, fps]);
+    let time = player.time;
+    let playing = player.playing;
+    return player.subscribe(() => {
+      const before = time;
+      const started = player.playing && !playing;
+      time = player.time;
+      playing = player.playing;
+      const now = latest.current;
+      if ((time !== before || started) && !drag.current && !contains(now, time)) {
+        // Playback turns the page at the edge, unless the person has scrolled elsewhere meanwhile.
+        if (playing && (started || contains(now, before))) show({ ...now, start: time });
+        else if (!playing) show({ ...now, start: time - now.span / 2 });
+      }
+      place();
+    });
+  }, [player, place, show]);
 
   useEffect(() => {
     const element = track.current;
@@ -63,49 +119,109 @@ export function Timeline({ player, file, channels }: TimelineProps) {
     return () => observer.disconnect();
   }, []);
 
-  // Decoding fills `peaks` in place; `draw` paints whatever is there.
-  const peaks = useRef<Peaks | null>(null);
-  const draw = useRef(() => {});
-  useEffect(() => {
-    draw.current = () => {
-      if (canvas.current && width) paint(canvas.current, width, height, lanes, peaks.current, duration, fps);
+  // Before the browser paints, so ruler, waveform and playhead scroll as one.
+  useLayoutEffect(() => {
+    const draw = () => {
+      const size = { width, height, ruler: RULER, gap: LABEL_GAP };
+      if (canvas.current && width) paintTimeline(canvas.current, size, view, lanes, peaks ?? null, fps);
     };
-    draw.current();
-    const theme = new MutationObserver(() => draw.current());
+    draw();
+    place();
+    const theme = new MutationObserver(draw);
     theme.observe(document.documentElement, { attributeFilter: ['class'] });
     return () => theme.disconnect();
-  }, [width, height, lanes, duration, fps]);
+  }, [width, height, lanes, view, peaks, fps, place]);
 
   useEffect(() => {
+    if (!channels) return;
     const abort = new AbortController();
-    let frame = 0;
-    const show = (now: Peaks | null) => {
-      peaks.current = now;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => draw.current());
-    };
-    show(null);
-    setSilent(false);
-    if (channels)
-      void readPeaks(file, duration, abort.signal, show).then((done) => {
-        if (abort.signal.aborted) return;
-        show(done);
-        setSilent(!done);
-      });
+    setPeaks(undefined);
+    setSlow(false);
+    // The waveform appears once, complete. Only a wait worth explaining gets a line of text.
+    const timer = setTimeout(() => setSlow(true), 500);
+    void readPeaks(file, duration, abort.signal).then((done) => {
+      if (abort.signal.aborted) return;
+      clearTimeout(timer);
+      setPeaks(done);
+    });
     return () => {
+      clearTimeout(timer);
       abort.abort();
-      cancelAnimationFrame(frame);
     };
   }, [file, duration, channels]);
 
-  const seekTo = (event: PointerEvent) => {
+  // React listens for the wheel passively, which could not stop the page from zooming too.
+  useEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    const onWheel = (event: WheelEvent) => {
+      const unit = event.deltaMode === 1 ? 16 : 1;
+      const { start, span } = latest.current;
+      const box = element.getBoundingClientRect();
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        const by = Math.min(50, Math.max(-50, event.deltaY * unit));
+        zoom(Math.exp(by * 0.008), start + ((event.clientX - box.left) / box.width) * span);
+        return;
+      }
+      const sideways = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+      if (span >= duration || Math.abs(sideways) < Math.abs(event.shiftKey ? 0 : event.deltaY)) return;
+      if (!sideways) return;
+      event.preventDefault();
+      show({ start: start + ((sideways * unit) / box.width) * span, span });
+    };
+    element.addEventListener('wheel', onWheel, { passive: false });
+    return () => element.removeEventListener('wheel', onWheel);
+  }, [duration, show, zoom]);
+
+  /** Puts the playhead under the pointer; held at an edge, the timeline scrolls along. */
+  const scrub = (scrollFor: number) => {
     const box = track.current?.getBoundingClientRect();
-    if (box) player.seek(((event.clientX - box.left) / box.width) * duration);
+    const now = drag.current;
+    if (!box || !now) return;
+    const x = now.x - box.left;
+    const past = x < EDGE ? x - EDGE : Math.max(0, x - (box.width - EDGE));
+    const { start, span } = latest.current;
+    if (scrollFor && now.moved && past && span < duration)
+      show({
+        start: start + ((Math.max(-80, Math.min(80, past)) * 10 * scrollFor) / box.width) * span,
+        span,
+      });
+    const seconds = latest.current.start + Math.min(1, Math.max(0, x / box.width)) * span;
+    if (!scrollFor || Math.abs(seconds - player.time) > 1e-6) player.seek(seconds);
   };
+  const loop = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(loop.current), []);
   const release = () => {
-    if (drag.current?.resume) player.play();
+    cancelAnimationFrame(loop.current);
+    const resume = drag.current?.resume;
     drag.current = null;
+    if (resume) player.play();
   };
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const x = event.clientX;
+    drag.current = { from: player.time, resume: player.playing, downX: x, x, moved: false };
+    player.pause();
+    scrub(0);
+    let before = performance.now();
+    const tick = (now: number) => {
+      scrub(Math.min(0.05, Math.max(0.001, (now - before) / 1000)));
+      before = now;
+      loop.current = requestAnimationFrame(tick);
+    };
+    cancelAnimationFrame(loop.current);
+    loop.current = requestAnimationFrame(tick);
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    const now = drag.current;
+    if (!now || !event.isPrimary) return;
+    now.x = event.clientX;
+    if (Math.abs(now.x - now.downX) > 4) now.moved = true;
+    scrub(0);
+  };
+
   const onKey = (event: KeyboardEvent) => {
     const moves: Record<string, () => void> = {
       ArrowLeft: () => (event.shiftKey ? player.seek(player.time - 1) : player.step(-1)),
@@ -116,6 +232,9 @@ export function Timeline({ player, file, channels }: TimelineProps) {
       PageUp: () => player.seek(player.time + duration / 10),
       Home: () => player.seek(0),
       End: () => player.seek(duration),
+      '+': () => zoom(0.5),
+      '=': () => zoom(0.5),
+      '-': () => zoom(2),
       ' ': () => player.toggle(),
     };
     const move = moves[event.key];
@@ -124,11 +243,21 @@ export function Timeline({ player, file, channels }: TimelineProps) {
     move();
   };
 
-  const { major } = rulerFor(duration, width, fps, LABEL_GAP);
-  const labels: number[] = [];
+  const { major } = rulerFor(view.span, width, fps, LABEL_GAP);
+  const labels: { seconds: number; left: number }[] = [];
   // A label starts at its mark; one that would run past the end is left out.
-  for (let n = 0; width && n * major < duration; n += 1)
-    if (((n * major) / duration) * width + LABEL_GAP - 14 <= width) labels.push(n * major);
+  for (let n = Math.ceil(view.start / major - 1e-6); width && n * major < view.start + view.span; n += 1) {
+    const left = (n * major - view.start) / view.span;
+    if (left * width + LABEL_GAP - 14 <= width) labels.push({ seconds: n * major, left });
+  }
+  const all = view.span >= duration;
+  const note = !channels
+    ? t('noAudioTrack')
+    : silent
+      ? t('noWaveform')
+      : peaks === undefined && slow
+        ? t('readingSound')
+        : '';
 
   return (
     <div className="border-bd border-t">
@@ -145,14 +274,8 @@ export function Timeline({ player, file, channels }: TimelineProps) {
           className="relative cursor-ew-resize touch-pan-y select-none"
           style={{ height }}
           onKeyDown={onKey}
-          onPointerDown={(event) => {
-            if (event.button !== 0) return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            drag.current = { from: player.time, resume: player.playing };
-            player.pause();
-            seekTo(event);
-          }}
-          onPointerMove={(event) => drag.current && seekTo(event)}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
           onPointerUp={release}
           onPointerCancel={() => {
             // The finger turned out to be scrolling the page.
@@ -161,12 +284,12 @@ export function Timeline({ player, file, channels }: TimelineProps) {
           }}
         >
           <canvas ref={canvas} className="absolute inset-0 size-full" />
-          {labels.map((seconds) => (
+          {labels.map(({ seconds, left }) => (
             <span
               key={seconds}
               aria-hidden="true"
               className="absolute top-0 pl-1 font-mono text-[11px] leading-[13px] text-mu"
-              style={{ left: `${(seconds / duration) * 100}%` }}
+              style={{ left: `${left * 100}%` }}
             >
               {timecode(seconds, fps)}
             </span>
@@ -196,14 +319,45 @@ export function Timeline({ player, file, channels }: TimelineProps) {
               {lanes === 2 ? 'LR'[lane] : lane + 1}
             </span>
           ))}
-        {(silent || !channels) && (
+        {note && (
           <p
             className="pointer-events-none absolute inset-x-4 bottom-0 m-0 flex items-center justify-center text-center text-[13px] text-mu"
             style={{ top: RULER }}
           >
-            {t(channels ? 'noWaveform' : 'noAudioTrack')}
+            {note}
           </p>
         )}
+      </div>
+      <div className="flex items-center gap-1 border-bd border-t py-1 pr-3 pl-4">
+        <Overview player={player} peaks={peaks ?? null} view={view} onView={show} />
+        <IconButton
+          icon="minus"
+          size="sm"
+          variant="ghost"
+          label={t('zoomOut')}
+          disabled={all}
+          whyDisabled={t('allShown')}
+          onClick={() => zoom(2)}
+          className="ml-1"
+        />
+        <IconButton
+          icon="plus"
+          size="sm"
+          variant="ghost"
+          label={t('zoomIn')}
+          disabled={view.span <= closestSpan(duration, width || 1) * 1.0001}
+          whyDisabled={t('closest')}
+          onClick={() => zoom(0.5)}
+        />
+        <IconButton
+          icon="fitWidth"
+          size="sm"
+          variant="ghost"
+          label={t('showAll')}
+          disabled={all}
+          whyDisabled={t('allShown')}
+          onClick={() => show({ start: 0, span: duration })}
+        />
       </div>
     </div>
   );
@@ -265,67 +419,4 @@ function Transport({
       </div>
     </div>
   );
-}
-
-/** Ruler ticks, then one lane per channel: peaks as thin columns with the average level inside them. */
-function paint(
-  canvas: HTMLCanvasElement,
-  width: number,
-  height: number,
-  lanes: number,
-  peaks: Peaks | null,
-  duration: number,
-  fps: number | null,
-) {
-  const scale = window.devicePixelRatio || 1;
-  const columns = Math.round(width * scale);
-  canvas.width = columns;
-  canvas.height = Math.round(height * scale);
-  const context = canvas.getContext('2d');
-  if (!context) return;
-  const style = getComputedStyle(canvas);
-  const colour = (name: string) => style.getPropertyValue(name).trim();
-  const line = Math.max(1, Math.round(scale));
-  const top = Math.round(RULER * scale);
-
-  context.fillStyle = colour('--mu');
-  const { major, divisions } = rulerFor(duration, width, fps, LABEL_GAP);
-  const minor = major / divisions;
-  for (let n = 0; n * minor <= duration; n += 1) {
-    const x = Math.min(columns - line, Math.round(((n * minor) / duration) * columns));
-    const size = Math.round((n % divisions ? 5 : RULER) * scale);
-    context.globalAlpha = n % divisions ? 0.7 : 0.45;
-    context.fillRect(x, top - size, line, size);
-  }
-  context.globalAlpha = 1;
-  context.fillStyle = colour('--sf');
-  context.fillRect(0, top, columns, canvas.height - top);
-  if (!lanes) return;
-
-  const lane = (canvas.height - top) / lanes;
-  const gain = peaks?.top ? Math.min(MAX_GAIN, 1 / peaks.top) : 0;
-  for (let channel = 0; channel < lanes; channel += 1) {
-    const middle = Math.round(top + lane * (channel + 0.5));
-    const reach = (lane / 2 - 2 * scale) * gain;
-    const outer = new Path2D();
-    const inner = new Path2D();
-    for (let x = 0; peaks && x < columns; x += 1) {
-      const { min, max, rms } = peaks.column(channel, x / columns, (x + 1) / columns);
-      if (max === min) continue;
-      outer.rect(x, middle - max * reach, 1, (max - min) * reach);
-      const low = Math.max(min, -rms);
-      const high = Math.min(max, rms);
-      if (high > low) inner.rect(x, middle - high * reach, 1, (high - low) * reach);
-    }
-    context.fillStyle = colour('--cat-files-fg');
-    context.globalAlpha = 0.5;
-    context.fill(outer);
-    context.globalAlpha = 1;
-    context.fill(inner);
-    context.fillRect(0, middle, columns, 1);
-    if (channel) {
-      context.fillStyle = colour('--bd2');
-      context.fillRect(0, Math.round(top + lane * channel), columns, line);
-    }
-  }
 }

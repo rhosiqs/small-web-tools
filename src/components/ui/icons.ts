@@ -52,6 +52,7 @@ export const ICONS = {
   phone: `<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path>`,
   text: `<path d="M4 7V5h16v2M9 19h6M12 5v14"></path>`,
   barcode: `<path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M20.5 5v14"></path>`,
+  fitWidth: `<path d="M4 5v14M20 5v14M7.5 12h9M10 9.5 7.5 12l2.5 2.5M14 9.5l2.5 2.5-2.5 2.5"></path>`,
   minus: `<path d="M5 12h14"></path>`,
   plus: `<path d="M12 5v14M5 12h14"></path>`,
   sparkle: `<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path>`,
