@@ -37,6 +37,9 @@ test('dragging the timeline moves the picture and the timecode', async ({ page }
   const timeline = await open(page);
   await expect(timeline).toHaveAttribute('aria-valuetext', '00:00:00:00');
   await expect.poll(() => drawnColumns(page)).toBeGreaterThan(0.3);
+  // Without labels, the two channels of a stereo track look like two tracks.
+  await expect(page.getByTitle('Left channel')).toHaveText('L');
+  await expect(page.getByTitle('Right channel')).toHaveText('R');
 
   const box = (await timeline.boundingBox()) as { x: number; y: number; width: number; height: number };
   await page.mouse.move(box.x + 5, box.y + 60);
