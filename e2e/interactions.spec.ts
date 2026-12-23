@@ -137,6 +137,25 @@ test('Random Picker imports lists from text, CSV and Excel files', async ({ page
   expectClean();
 });
 
+test('Random Picker copies the shuffled entries without a title or numbers', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fresh(page);
+  await page.goto('/random');
+  await page.getByRole('textbox', { name: /^Entries/ }).fill('Amy\nBen\nChloe');
+  await page.getByRole('tab', { name: 'Shuffle & groups' }).click();
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  const shown = () => page.locator('section ol li span:last-child').allTextContents();
+
+  await page.getByRole('button', { name: 'Copy' }).click();
+  await expect.poll(clipboard).toBe((await shown()).join('\n'));
+
+  // Groups keep their titles, or the pasted text would not show where one ends.
+  await page.getByLabel('Split into').selectOption('2');
+  const [first, second, third] = await shown();
+  await page.getByRole('button', { name: /^(Copy|Copied)/ }).click();
+  await expect.poll(clipboard).toBe(`Group 1\n${first}\n${second}\n\nGroup 2\n${third}`);
+});
+
 test('Random Picker imports a dropped file', async ({ page }) => {
   await fresh(page);
   await page.goto('/random');

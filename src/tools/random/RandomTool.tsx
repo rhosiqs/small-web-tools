@@ -12,7 +12,7 @@ import { cn } from '@/lib/cn';
 import { randomInt, shuffle } from '@/lib/random';
 import { useMode } from '@/lib/useMode';
 import { useStored, useStoredText } from '@/lib/useStored';
-import { parseEntries, rotationFor, sortEntries, splitIntoGroups } from './entries';
+import { groupsAsText, parseEntries, rotationFor, sortEntries, splitIntoGroups } from './entries';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 import {
@@ -467,14 +467,7 @@ function Shuffler({ entries, sample }: { entries: string[]; sample: boolean }) {
   useEffect(() => setOrder(shuffle(entries)), [key]);
 
   const groups = splitIntoGroups(order, groupCount);
-  const asText = groups
-    .map((items, g) =>
-      [
-        groupCount === 1 ? t('order') : t('group', { n: g + 1 }),
-        ...items.map((item, i) => `${i + 1}. ${item}`),
-      ].join('\n'),
-    )
-    .join('\n\n');
+  const asText = groupsAsText(groups, (n) => t('group', { n }));
 
   return (
     <Card className="flex flex-col gap-3.5 self-start">

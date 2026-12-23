@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseEntries, rotationFor, sortEntries, splitIntoGroups, widthInEms } from './entries';
+import { groupsAsText, parseEntries, rotationFor, sortEntries, splitIntoGroups, widthInEms } from './entries';
 
 describe('random picker helpers', () => {
   it('parses entries one per line', () => {
@@ -11,6 +11,12 @@ describe('random picker helpers', () => {
       [2, 4],
     ]);
     expect(splitIntoGroups([1, 2], 0)).toEqual([[1, 2]]);
+  });
+  it('copies entries without numbers, and titles only between groups', () => {
+    const title = (n: number) => `Group ${n}`;
+    expect(groupsAsText([['Ben', 'Amy']], title)).toBe('Ben\nAmy');
+    expect(groupsAsText([['Ben', 'Amy'], ['Ella']], title)).toBe('Group 1\nBen\nAmy\n\nGroup 2\nElla');
+    expect(groupsAsText([[]], title)).toBe('');
   });
   it('lands the chosen segment under the pointer', () => {
     const rotation = rotationFor(100, 2, 8);
