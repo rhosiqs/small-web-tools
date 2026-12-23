@@ -113,3 +113,41 @@ test('the terms show the LICENSE file and link the licences of what is bundled',
   for (const name of ['react', 'mediabunny', '@fontsource-variable/noto-sans-tc'])
     expect(licences).toContain(`## ${name} - `);
 });
+
+for (const width of [1440, 390]) {
+  test(`the changelog highlights the version group being read (${width} px)`, async ({ page }) => {
+    const { expectClean } = watch(page);
+    await fresh(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/changelog');
+    const nav = page.getByRole('navigation', { name: 'Version groups' });
+    const current = nav.locator('[aria-current]');
+    await expect(current).toHaveText('v1.0');
+
+    // Scrolling through the page visits every group in order, and its link stays visible.
+    const visited = new Set<string>();
+    const groups = await nav.getByRole('link').allInnerTexts();
+    await page.mouse.move(width / 2, 500);
+    for (let step = 0; step < 400 && !visited.has(groups.at(-1) ?? ''); step += 1) {
+      await page.mouse.wheel(0, 30);
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      );
+      const group = await current.innerText();
+      if (visited.has(group)) continue;
+      visited.add(group);
+      await expect(current).toBeInViewport({ ratio: 0.99 });
+    }
+    expect([...visited]).toEqual(groups);
+
+    // A link marks its own group, even one too short to reach the top of the window.
+    for (const group of ['v0.2', 'v0.9', 'v0.3']) {
+      await nav.getByRole('link', { name: group, exact: true }).click();
+      await expect(current).toHaveText(group);
+      await expect(page.locator(`[id="${group}"] a`).first()).toBeInViewport({ ratio: 1 });
+      await page.waitForTimeout(150);
+      await expect(current).toHaveText(group);
+    }
+    expectClean();
+  });
+}

@@ -1,11 +1,13 @@
 import releases from 'virtual:changelog';
-import { Link } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DocPage, TextLink, textLink } from '@/components/layout/DocPage';
 import { currentLang, registerStrings } from '@/i18n';
+import { cn } from '@/lib/cn';
 import { REPO_URL } from '@/lib/site';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
+import { useCurrentSection } from './useCurrentSection';
 
 registerStrings('changelog', en, zh);
 
@@ -16,6 +18,7 @@ const seriesOf = (tag: string) => tag.split('.').slice(0, 2).join('.');
 const SERIES = [...new Set(releases.map((release) => seriesOf(release.tag)))].map(
   (series) => [series, releases.filter((release) => seriesOf(release.tag) === series)] as const,
 );
+const SERIES_IDS = SERIES.map(([series]) => series);
 
 /** Every version on GitHub, read from its tags when the site is built (scripts/changelog.ts). */
 export function ChangelogPage() {
@@ -32,29 +35,15 @@ export function ChangelogPage() {
       }
     >
       {SERIES.length === 0 && <p className="m-0 text-[14.5px] text-tx2">{t('none')}</p>}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-3 lg:grid-cols-[72px_minmax(0,1fr)]">
-        <nav aria-label={t('series')}>
-          <ul className="scrollbar-none m-0 flex list-none gap-x-4 overflow-x-auto p-0 lg:sticky lg:top-[72px] lg:flex-col">
-            {SERIES.map(([series]) => (
-              <li key={series}>
-                <Link
-                  to="/changelog"
-                  hash={series}
-                  className="flex h-8 items-center font-mono text-[13.5px] text-tx2 no-underline hover:text-ac hover:underline"
-                >
-                  {series}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <div className="flex flex-col gap-x-4 lg:grid lg:grid-cols-[72px_minmax(0,1fr)]">
+        <SeriesNav />
         <div className="flex min-w-0 flex-col gap-3">
           {SERIES.map(([series, list]) => (
             <section
               key={series}
               id={series}
               aria-labelledby={`${series}-title`}
-              className="scroll-mt-[72px]"
+              className="scroll-mt-[112px] lg:scroll-mt-[72px]"
             >
               <h2 id={`${series}-title`} className="sr-only">
                 {series}
@@ -69,6 +58,55 @@ export function ChangelogPage() {
         </div>
       </div>
     </DocPage>
+  );
+}
+
+/** Links to the version groups. The one being read is highlighted and kept in view within the list. */
+function SeriesNav() {
+  const { t } = useTranslation('changelog');
+  const { current, jumpTo } = useCurrentSection(SERIES_IDS);
+  const list = useRef<HTMLUListElement>(null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when another link becomes current
+  useEffect(() => {
+    const box = list.current;
+    const link = box?.querySelector<HTMLElement>('[aria-current]');
+    if (!box || !link) return;
+    // Scrolls only the list: scrollIntoView would also move the page.
+    const outer = box.getBoundingClientRect();
+    const inner = link.getBoundingClientRect();
+    box.scrollBy({
+      left: inner.left + inner.width / 2 - (outer.left + outer.width / 2),
+      top: inner.top + inner.height / 2 - (outer.top + outer.height / 2),
+    });
+  }, [current]);
+
+  return (
+    <nav
+      aria-label={t('series')}
+      className="max-lg:sticky max-lg:top-14 max-lg:z-10 max-lg:-mx-4 max-lg:bg-bg max-lg:px-4 max-lg:py-2 sm:max-lg:-mx-8 sm:max-lg:px-8"
+    >
+      <ul
+        ref={list}
+        className="scrollbar-none m-0 flex list-none gap-1 overflow-auto p-0 lg:sticky lg:top-[72px] lg:max-h-[calc(100dvh-88px)] lg:flex-col lg:gap-0.5"
+      >
+        {SERIES_IDS.map((series) => (
+          <li key={series} className="shrink-0">
+            <a
+              href={`#${series}`}
+              aria-current={series === current ? 'location' : undefined}
+              onClick={() => jumpTo(series)}
+              className={cn(
+                'flex h-8 items-center rounded-[8px] px-2.5 font-mono text-[13.5px] no-underline transition-colors focus-visible:-outline-offset-2',
+                series === current ? 'bg-pr text-prf' : 'text-tx2 hover:bg-sf2 hover:text-tx',
+              )}
+            >
+              {series}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
