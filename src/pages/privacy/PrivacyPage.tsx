@@ -8,8 +8,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { registerStrings } from '@/i18n';
 import { useServerConsent } from '@/lib/consent';
 import { CONTACT_EMAIL, ISSUES_URL, POLICY_UPDATED } from '@/lib/site';
-import { storedKeys } from '@/lib/storage';
-import { clearAllStored } from '@/lib/useStored';
+import { clearAllStored, useStoredCount } from '@/lib/useStored';
 import { getTool, type ToolId } from '@/tools/registry';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
@@ -133,11 +132,10 @@ export function PrivacyPage() {
 
 function StorageCard() {
   const { t } = useTranslation(['privacy', 'common']);
-  const [count, setCount] = useState(() => storedKeys().length);
+  const count = useStoredCount();
   const [cleared, setCleared] = useState(false);
   const clear = () => {
     clearAllStored();
-    setCount(storedKeys().length);
     setCleared(true);
   };
   return (
@@ -158,7 +156,7 @@ function StorageCard() {
       </p>
       <div className="mt-auto flex flex-wrap items-center gap-3 border-bd border-t pt-4 max-lg:mt-4">
         <span className="text-[14px] text-tx2" aria-live="polite">
-          {cleared ? t('storage.cleared') : t('storage.count', { count })}
+          {cleared && count === 0 ? t('storage.cleared') : t('storage.count', { count })}
         </span>
         <Button
           variant="danger"

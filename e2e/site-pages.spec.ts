@@ -1,0 +1,115 @@
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+import { fresh, PAGES, watch } from './helpers';
+
+const savedKeys = (page: Page) => page.evaluate(() => Object.keys(localStorage));
+const trash = (page: Page) => page.locator('header').getByRole('button', { name: 'Clear stored data' });
+
+test('the header button clears saved data only after the question is confirmed', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/markdown');
+  await page.getByRole('button', { name: 'Add to favourites' }).click();
+  const editor = page.locator('textarea').first();
+  await editor.fill('# My notes');
+  await expect.poll(() => savedKeys(page)).toContain('swt.favourites');
+
+  const panel = page.getByRole('dialog', { name: 'Clear stored data' });
+  await trash(page).click();
+  await expect(panel.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  const axe = await new AxeBuilder({ page }).include('header').analyze();
+  expect(axe.violations.map((violation) => violation.id)).toEqual([]);
+
+  // A second press of Enter, Escape or a click elsewhere all keep the data.
+  await page.keyboard.press('Enter');
+  await expect(panel).toBeHidden();
+  await trash(page).click();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await trash(page).click();
+  await page.getByRole('heading', { name: 'Markdown & HTML' }).click();
+  await expect(panel).toBeHidden();
+  expect(await savedKeys(page)).toContain('swt.favourites');
+  await expect(editor).toHaveValue('# My notes');
+
+  await trash(page).click();
+  await panel.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(page.getByText('Stored data cleared')).toBeVisible();
+  await expect(editor).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Add to favourites' })).toBeVisible();
+  expect(await savedKeys(page)).toEqual([]);
+
+  await trash(page).click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByText('Nothing is saved in this browser.')).toBeVisible();
+  expectClean();
+});
+
+test('no page saves something again right after a clear', async ({ page }) => {
+  test.slow();
+  await fresh(page);
+  for (const path of PAGES) {
+    await page.goto(path);
+    await page.evaluate(() => localStorage.setItem('swt.theme', '"light"'));
+    await trash(page).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Clear', exact: true }).click();
+    await page.waitForLoadState('networkidle');
+    expect(await savedKeys(page), path).toEqual([]);
+  }
+});
+
+test('clearing takes back a remembered server permission on the open page', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/currency');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: /^Allow/ }).click();
+  await expect.poll(() => savedKeys(page)).toContain('swt.consent.rates');
+  await trash(page).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Allow/ })).toBeVisible();
+});
+
+test('the site name never wraps in the header of a narrow phone', async ({ page }) => {
+  await fresh(page);
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 740 });
+    for (const path of ['/', '/qr']) {
+      await page.goto(path);
+      await expect(trash(page)).toBeInViewport({ ratio: 1 });
+      const name = await page.locator('header a span').boundingBox();
+      expect(name?.height ?? 0, `${path} at ${width}`).toBeLessThan(30);
+    }
+  }
+});
+
+test('the changelog lists every version tag, newest first', async ({ page }) => {
+  const tags = execSync("git tag --list 'v[0-9]*'").toString().split('\n').filter(Boolean);
+  await fresh(page);
+  await page.goto('/');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Changelog' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Changelog' })).toBeVisible();
+  const links = page.locator('main a[href*="/releases/tag/"]');
+  const listed = await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')?.split('/').pop()));
+  expect([...listed].sort()).toEqual([...tags].sort());
+  expect(listed.indexOf('v0.13.1')).toBeLessThan(listed.indexOf('v0.13.1-beta'));
+  expect(listed.at(-1)).toBe('v0.1.0-alpha');
+  await page.getByRole('navigation', { name: 'Version groups' }).getByRole('link', { name: 'v0.9' }).click();
+  await expect(page.locator('a[href$="v0.9.14-beta"]')).toBeInViewport();
+});
+
+test('the terms show the LICENSE file and link the licences of what is bundled', async ({
+  page,
+  request,
+}) => {
+  await fresh(page, 'zh-TW');
+  await page.goto('/terms');
+  const words = (text: string) => text.split(/\s+/).filter(Boolean).join(' ');
+  const shown = await page.getByRole('region', { name: '授權條款全文' }).innerText();
+  expect(words(shown)).toBe(words(readFileSync('LICENSE', 'utf8')));
+  const href = await page.getByRole('link', { name: '各自的授權' }).getAttribute('href');
+  const licences = await (await request.get(href ?? '')).text();
+  for (const name of ['react', 'mediabunny', '@fontsource-variable/noto-sans-tc'])
+    expect(licences).toContain(`## ${name} - `);
+});

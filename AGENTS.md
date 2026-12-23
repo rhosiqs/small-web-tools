@@ -21,6 +21,9 @@ place these rules live; other documents link here.
   Terry asks. Tag the merge commit after each merge that warrants a release. The build reads the
   version with `git describe`, and pushing the tag redeploys,
   so the footer shows the released version.
+- A pull request that people using the site would notice adds one file, `changelog/<slug>.json`:
+  `{ "en": "…", "zh-TW": "…" }`. The Changelog page lists it under the first tag that contains it, so no
+  version number is needed. A release without such a file shows its commit titles, in English only.
 
 ## Stop and ask Terry only for
 

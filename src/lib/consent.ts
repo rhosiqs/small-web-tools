@@ -10,8 +10,9 @@ export function useServerConsent(key: string) {
   const allowed = stored || session;
   const allow = useCallback(
     (remember: boolean) => {
-      setSession(true);
+      // Only one of the two, so clearing the saved data also takes back a remembered permission.
       if (remember) setStored(true);
+      else setSession(true);
     },
     [setStored],
   );
