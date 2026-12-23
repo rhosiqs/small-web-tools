@@ -1,4 +1,4 @@
 {
-  "en": "Folder Analyzer: the folder tree now shows on the page as a terminal prints it, with no copying needed. Switch to the table for lines and sizes.",
-  "zh-TW": "資料夾分析：頁面上直接顯示終端機樣式的樹狀圖，不必先複製。切換到表格可看行數與大小。"
+  "en": "Folder Analyzer: switch the structure from the table to a tree, shown on the page as a terminal prints it, with no copying needed.",
+  "zh-TW": "資料夾分析：「結構」可以從表格切換成終端機樣式的樹狀圖，直接在頁面上看，不必先複製。"
 }

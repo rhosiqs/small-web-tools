@@ -67,7 +67,6 @@ const TYPE_COLOURS: Record<TypeId, string> = {
 const VISIBLE_CHILDREN = 50;
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
 type View = 'tree' | 'table';
-const isView = (value: unknown): value is View => value === 'tree' || value === 'table';
 const isNames = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 let nextId = 1;
@@ -99,6 +98,8 @@ export function FolderTool() {
   const [activeId, setActiveId] = useState<number | null>(null);
   const [gitignore, setGitignore] = useStored('folder.gitignore', true, isBoolean);
   const [skip, setSkip] = useStored('folder.skip', DEFAULT_SKIP, isNames);
+  // Kept here so a new scan or another folder keeps the view; every visit starts on the table.
+  const [view, setView] = useState<View>('table');
   const [scanning, setScanning] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -348,7 +349,13 @@ export function FolderTool() {
             />
             {result.truncated && <Banner tone="warn">{t('truncated', { limit: FILE_LIMIT })}</Banner>}
             <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-              <StructureCard key={active?.id} result={result} onDownload={download} />
+              <StructureCard
+                key={active?.id}
+                result={result}
+                view={view}
+                onView={setView}
+                onDownload={download}
+              />
               <TypesCard result={result} />
             </div>
           </>
@@ -405,16 +412,19 @@ function SkipChips({ skip, onChange }: { skip: string[]; onChange: (value: strin
 
 function StructureCard({
   result,
+  view,
+  onView,
   onDownload,
 }: {
   result: ScanResult;
+  view: View;
+  onView: (view: View) => void;
   onDownload: (kind: 'txt' | 'svg', sort: SortKey) => void;
 }) {
   const { t, i18n } = useTranslation('folder');
   const [open, setOpen] = useState(() => initialOpen(result.root));
   const [showAll, setShowAll] = useState(() => new Set<string>());
   const [sort, setSort] = useState<SortKey>('name');
-  const [view, setView] = useStored<View>('folder.view', 'tree', isView);
   const number = useMemo(() => new Intl.NumberFormat(i18n.language), [i18n.language]);
 
   const toggle = (path: string) =>
@@ -487,10 +497,10 @@ function StructureCard({
             size="sm"
             label={t('view')}
             value={view}
-            onChange={setView}
+            onChange={onView}
             options={[
-              { value: 'tree', label: t('viewTree') },
               { value: 'table', label: t('viewTable') },
+              { value: 'tree', label: t('viewTree') },
             ]}
           />
         </div>

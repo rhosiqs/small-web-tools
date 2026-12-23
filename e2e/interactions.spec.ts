@@ -444,7 +444,11 @@ test('Folder Analyzer shows the tree on the page, the same text it copies and sa
     '│   └── main.ts',
     '└── README.md',
   ].join('\n');
+  // The table comes first; the tree is one click away.
   const tree = page.getByRole('region', { name: 'Tree' });
+  await expect(page.getByRole('button', { name: 'Sort by Size' })).toBeVisible();
+  await expect(tree).toBeHidden();
+  await page.getByRole('button', { name: 'Tree', exact: true }).click();
   await expect(tree).toBeVisible();
   expect((await tree.innerText()).trimEnd()).toBe(expected);
 
@@ -467,7 +471,7 @@ test('Folder Analyzer shows the tree on the page, the same text it copies and sa
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
 
-  // The table's order carries over to the tree and to the saved file, and the view is remembered.
+  // The table's order carries over to the tree and to the saved file.
   await page.getByRole('button', { name: 'Table', exact: true }).click();
   await expect(tree).toBeHidden();
   await page.getByRole('button', { name: 'Sort by Size' }).click();
@@ -476,5 +480,13 @@ test('Folder Analyzer shows the tree on the page, the same text it copies and sa
   const saved = page.waitForEvent('download');
   await page.getByRole('button', { name: '.txt' }).click();
   expect(readFileSync(await (await saved).path(), 'utf8').trimEnd()).toBe((await tree.innerText()).trimEnd());
+
+  // A new scan keeps the view; a new visit starts on the table again.
+  await page.getByLabel('Follow .gitignore').click();
+  await expect(tree).toBeVisible();
+  await page.reload();
+  await page.locator('input[type=file]').setInputFiles(folder);
+  await expect(page.getByRole('button', { name: 'Sort by Size' })).toBeVisible();
+  await expect(tree).toBeHidden();
   expectClean();
 });
