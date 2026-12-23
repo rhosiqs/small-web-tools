@@ -1,17 +1,34 @@
 import type { Amino } from './aminoAcids';
-import { ALPHA, AMINO_N, type Atom, item, STRUCTURES } from './structures';
+import { ALPHA, type Atom, item, STRUCTURES } from './structures';
 
 const HALF_HEIGHT = 9;
 const H_BELOW = 16;
 
-function halfWidth(label: string) {
-  return label.length * 4.3 + 2;
+/** Advance of one character of the 14-unit monospace label font. */
+const CHAR = 8.4;
+const PAD = 2;
+
+/** How far a label reaches left and right of its element, which sits on the atom's position. */
+function reach(label: string) {
+  const before = label.search(/[CNOS]/);
+  const element = Math.max(before, 0);
+  return {
+    left: (element + 0.5) * CHAR + PAD,
+    right: (label.length - element - 0.5) * CHAR + PAD,
+  };
+}
+
+/** Where to centre a label so that its element lands on `x`. */
+function labelX(label: string, x: number) {
+  const { left, right } = reach(label);
+  return round(x + (right - left) / 2);
 }
 
 /** Fraction of the bond vector hidden under an atom's label. */
 function trim(atom: Atom, dx: number, dy: number) {
   if (!atom.label) return 0;
-  const w = halfWidth(atom.label) / Math.abs(dx || 1e-9);
+  const { left, right } = reach(atom.label);
+  const w = (dx < 0 ? left : right) / Math.abs(dx || 1e-9);
   const h = HALF_HEIGHT / Math.abs(dy || 1e-9);
   return Math.min(w, h);
 }
@@ -20,7 +37,7 @@ function segment(a: Atom, b: Atom) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const ta = trim(a, dx, dy);
-  const tb = trim(b, dx, dy);
+  const tb = trim(b, -dx, -dy);
   return { x1: a.x + dx * ta, y1: a.y + dy * ta, x2: b.x - dx * tb, y2: b.y - dy * tb };
 }
 
@@ -82,14 +99,14 @@ export function Fischer({ amino, label }: { amino: Amino; label: string }) {
   let maxX = 160;
   let maxY = 0;
   for (const atom of side) {
-    const w = atom.label ? halfWidth(atom.label) : 2;
-    minX = Math.min(minX, atom.x - w - 6);
-    maxX = Math.max(maxX, atom.x + w + 6);
+    const { left, right } = atom.label ? reach(atom.label) : { left: PAD, right: PAD };
+    minX = Math.min(minX, atom.x - left - 6);
+    maxX = Math.max(maxX, atom.x + right + 6);
     maxY = Math.max(maxY, atom.y + (atom.h ? H_BELOW : 0));
   }
   const width = maxX - minX;
   const height = maxY + 20;
-  const pro = amino === 'Pro';
+  const amine = item(atoms, 1);
   return (
     <svg
       viewBox={`${minX} 0 ${width} ${height}`}
@@ -109,11 +126,11 @@ export function Fischer({ amino, label }: { amino: Amino; label: string }) {
         textAnchor="middle"
         dominantBaseline="central"
       >
-        <text x={ALPHA.x} y={16}>
+        <text x={labelX('COO⁻', ALPHA.x)} y={16}>
           COO⁻
         </text>
-        <text x={AMINO_N.x} y={AMINO_N.y}>
-          {pro ? 'H₂N⁺' : 'H₃N⁺'}
+        <text x={labelX(amine.label ?? '', amine.x)} y={amine.y}>
+          {amine.label}
         </text>
         <text x={124} y={ALPHA.y}>
           H
@@ -124,7 +141,7 @@ export function Fischer({ amino, label }: { amino: Amino; label: string }) {
         {side.map((atom, index) =>
           atom.label ? (
             <g key={index}>
-              <text x={round(atom.x)} y={round(atom.y)}>
+              <text x={labelX(atom.label, atom.x)} y={round(atom.y)}>
                 {atom.label}
               </text>
               {atom.h && (

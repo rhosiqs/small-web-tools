@@ -4,6 +4,9 @@ import { AMINOS, type Amino } from './aminoAcids';
  * Skeletal side chains for the Fischer projections, as charged at pH 7. Every atom that is not a
  * ring carbon is written out; ring carbons are bare vertices, as in a skeletal formula. Atom 0 is
  * the alpha carbon and atom 1 the alpha nitrogen (proline bonds back to it).
+ *
+ * A position is the centre of the C, N, O or S itself, not of its label: the hydrogens hang off to
+ * one side (CH₂ to the right, H₂C to the left), so bonds meet the element and angles read true.
  */
 export interface Atom {
   x: number;
@@ -25,8 +28,10 @@ export interface Structure {
 }
 
 export const ALPHA = { x: 80, y: 52 };
-export const AMINO_N = { x: 36, y: 52 };
+export const AMINO_N = { x: 40, y: 52 };
 const STEP = 30;
+/** Length of the two bonds of a fork; longer than STEP because slanted labels hide more of them. */
+const BRANCH = 36;
 
 type Point = [number, number];
 type Five = [number, number, number, number, number];
@@ -105,6 +110,15 @@ class Builder {
     return last;
   }
 
+  /** Two atoms below `from`, lower left and lower right, with 120° between all three bonds. */
+  fork(from: number, left: string, right: string, rightOrder?: 2) {
+    const { x, y } = this.at(from);
+    const dx = BRANCH * Math.sin(Math.PI / 3);
+    const dy = BRANCH / 2;
+    this.add(x + dx, y + dy, right, from, rightOrder);
+    this.add(x - dx, y + dy, left, from);
+  }
+
   ring(points: Point[], centre: Point): number[] {
     this.rings.push(centre);
     return points.map(([x, y]) => this.add(x, y));
@@ -152,10 +166,7 @@ function benzyl(b: Builder, from: number): number {
 
 /** Carboxylate or amide carbon with its oxygen lower right and `other` lower left. */
 function carbonyl(b: Builder, from: number, other: string) {
-  const c = b.chain(from, ['C']);
-  const { x, y } = b.at(c);
-  b.add(x + 28, y + 24, 'O', c, 2);
-  b.add(x - 28, y + 24, other, c);
+  b.fork(b.chain(from, ['C']), other, 'O', 2);
 }
 
 function build(amino: Amino): Structure {
@@ -168,21 +179,16 @@ function build(amino: Amino): Structure {
     case 'Ala':
       b.chain(a, ['CH₃']);
       break;
-    case 'Val': {
-      const c = b.chain(a, ['CH']);
-      b.add(50, 112, 'CH₃', c);
-      b.add(110, 112, 'CH₃', c);
+    case 'Val':
+      b.fork(b.chain(a, ['CH']), 'H₃C', 'CH₃');
       break;
-    }
-    case 'Leu': {
-      const c = b.chain(a, ['CH₂', 'CH']);
-      b.add(50, 142, 'CH₃', c);
-      b.add(110, 142, 'CH₃', c);
+    case 'Leu':
+      b.fork(b.chain(a, ['CH₂', 'CH']), 'H₃C', 'CH₃');
       break;
-    }
     case 'Ile': {
+      // A second Fischer centre, (3S): methyl left, hydrogen right. Mirrored it is allo-isoleucine.
       const c = b.chain(a, ['CH']);
-      b.add(126, 82, 'CH₃', c);
+      b.add(ALPHA.x - BRANCH, b.at(c).y, 'H₃C', c);
       b.chain(c, ['CH₂', 'CH₃']);
       break;
     }
@@ -228,9 +234,18 @@ function build(amino: Amino): Structure {
       break;
     }
     case 'Pro': {
-      const cb = b.add(ALPHA.x, ALPHA.y + 32, 'CH₂', a);
-      const cg = b.add(58, 116, 'CH₂', cb);
-      const cd = b.add(AMINO_N.x, ALPHA.y + 32, 'CH₂', cg);
+      // Regular pentagon hanging from the bond between the alpha nitrogen and the alpha carbon.
+      const side = ALPHA.x - AMINO_N.x;
+      const r = side / (2 * Math.sin(Math.PI / 5));
+      const cy = ALPHA.y + r * Math.cos(Math.PI / 5);
+      const at = (k: number): Point => {
+        const angle = -Math.PI / 2 + Math.PI / 5 + (2 * Math.PI * k) / 5;
+        return [(ALPHA.x + AMINO_N.x) / 2 + r * Math.cos(angle), cy + r * Math.sin(angle)];
+      };
+      b.label(1, 'H₂N⁺');
+      const cb = b.add(...at(1), 'CH₂', a);
+      const cg = b.add(...at(2), 'CH₂', cb);
+      const cd = b.add(...at(3), 'H₂C', cg);
       b.bonds.push([cd, 1]);
       break;
     }
@@ -238,8 +253,9 @@ function build(amino: Amino): Structure {
       b.chain(a, ['CH₂', 'OH']);
       break;
     case 'Thr': {
-      const c = b.chain(a, ['CH']);
-      b.add(122, 82, 'OH', c);
+      // A second Fischer centre, (3R): hydrogen left, hydroxyl right.
+      const c = b.chain(a, ['HC']);
+      b.add(ALPHA.x + BRANCH, b.at(c).y, 'OH', c);
       b.chain(c, ['CH₃']);
       break;
     }
@@ -247,25 +263,23 @@ function build(amino: Amino): Structure {
       b.chain(a, ['CH₂', 'SH']);
       break;
     case 'Asn':
-      carbonyl(b, b.chain(a, ['CH₂']), 'NH₂');
+      carbonyl(b, b.chain(a, ['CH₂']), 'H₂N');
       break;
     case 'Gln':
-      carbonyl(b, b.chain(a, ['CH₂', 'CH₂']), 'NH₂');
+      carbonyl(b, b.chain(a, ['CH₂', 'CH₂']), 'H₂N');
       break;
     case 'Asp':
-      carbonyl(b, b.chain(a, ['CH₂']), 'O⁻');
+      carbonyl(b, b.chain(a, ['CH₂']), '⁻O');
       break;
     case 'Glu':
-      carbonyl(b, b.chain(a, ['CH₂', 'CH₂']), 'O⁻');
+      carbonyl(b, b.chain(a, ['CH₂', 'CH₂']), '⁻O');
       break;
     case 'Lys':
       b.chain(a, ['CH₂', 'CH₂', 'CH₂', 'CH₂', 'NH₃⁺']);
       break;
     case 'Arg': {
       const c = b.chain(a, ['CH₂', 'CH₂', 'CH₂', 'NH', 'C']);
-      const { x, y } = b.at(c);
-      b.add(x + 28, y + 24, 'NH₂⁺', c, 2);
-      b.add(x - 28, y + 24, 'NH₂', c);
+      b.fork(c, 'H₂N', 'NH₂⁺', 2);
       break;
     }
     case 'His': {
