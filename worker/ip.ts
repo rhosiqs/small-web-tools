@@ -1,6 +1,7 @@
 import ipaddr from 'ipaddr.js';
 import type { IpResponse } from '../src/shared/api';
 import { fail, json, readLimited, USER_AGENT, upstreamFail } from './http';
+import { repairEncoding } from './mojibake';
 
 export function classify(input: string): { ip: string; version: 4 | 6; range: string } | null {
   const text = input.trim();
@@ -75,7 +76,7 @@ function fromIpWho(base: Base, payload: IpWhoPayload): IpResponse {
     },
     network: {
       asn: num(payload.connection?.asn),
-      isp: payload.connection?.isp || payload.connection?.org || undefined,
+      isp: repairEncoding(payload.connection?.isp || payload.connection?.org),
     },
   };
 }
@@ -108,7 +109,7 @@ export async function handleIp(request: Request, fetcher: typeof fetch = fetch):
         longitude: num(cf.longitude),
         timezone: cf.timezone,
       },
-      network: { asn: cf.asn, isp: cf.asOrganization },
+      network: { asn: cf.asn, isp: repairEncoding(cf.asOrganization) },
     };
     return json(body);
   }
@@ -161,7 +162,7 @@ function fromIpSb(base: Base, payload: IpSbPayload): IpResponse {
       longitude: num(payload.longitude),
       timezone: payload.timezone || undefined,
     },
-    network: { asn: num(payload.asn), isp: payload.isp || payload.organization || undefined },
+    network: { asn: num(payload.asn), isp: repairEncoding(payload.isp || payload.organization) },
   };
 }
 
