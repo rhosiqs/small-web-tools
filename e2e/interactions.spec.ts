@@ -212,6 +212,48 @@ test('Random Picker announces the picked entry in a large popup', async ({ page 
   expectClean();
 });
 
+test('Random Picker wheel labels are large and stay inside their slices', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/random');
+  const list = page.getByRole('textbox', { name: /^Entries/ });
+  const labels = page.locator('svg[aria-label^="Wheel with"] text');
+  const measure = () =>
+    labels.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const text = node as SVGTextElement;
+        const scale = text.ownerSVGElement!.getScreenCTM()!.a;
+        const width = text.getComputedTextLength();
+        const middle = Math.hypot(Number(text.getAttribute('x')), Number(text.getAttribute('y')));
+        const pixels = Number.parseFloat(getComputedStyle(text).fontSize) * scale;
+        return { pixels, inner: middle - width / 2, outer: middle + width / 2 };
+      }),
+    );
+  const mixed = [
+    '🎁禮券！！',
+    ...Array(10).fill('🤹'),
+    'WWWWWWWWWW',
+    '🍧雪碧！！',
+    'OQOQOQOQOQ',
+    ...Array(9).fill('🤹'),
+  ];
+  for (const entries of [
+    mixed,
+    ['Amy', 'Ben', 'Christopher', '陳小華'],
+    Array(40).fill('一二三四五六七八'),
+  ]) {
+    await list.fill(entries.join('\n'));
+    await expect(labels).toHaveCount(entries.length);
+    for (const { pixels, inner, outer } of await measure()) {
+      expect(pixels).toBeGreaterThan(13);
+      expect(inner).toBeGreaterThan(14);
+      expect(outer).toBeLessThan(104);
+    }
+  }
+  await list.fill(mixed.join('\n'));
+  await expect(labels).toHaveCount(mixed.length);
+  expect((await measure())[1]!.pixels).toBeGreaterThan(28);
+});
+
 test('Random Picker popup keeps its buttons in view for a very long entry', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await fresh(page);

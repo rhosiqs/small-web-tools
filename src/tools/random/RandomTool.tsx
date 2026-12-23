@@ -12,7 +12,7 @@ import { cn } from '@/lib/cn';
 import { randomInt, shuffle } from '@/lib/random';
 import { useMode } from '@/lib/useMode';
 import { useStored, useStoredText } from '@/lib/useStored';
-import { groupsAsText, parseEntries, rotationFor, sortEntries, splitIntoGroups } from './entries';
+import { groupsAsText, parseEntries, rotationFor, sortEntries, splitIntoGroups, wheelLabel } from './entries';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 import {
@@ -335,14 +335,16 @@ function Wheel({
         : `M0,0L${(r * Math.cos(a0)).toFixed(2)},${(r * Math.sin(a0)).toFixed(2)}A${r},${r} 0 ${big} 1 ${(r * Math.cos(a1)).toFixed(2)},${(r * Math.sin(a1)).toFixed(2)}Z`;
     const deg = ((mid * 180) / Math.PI + 360) % 360;
     const flip = deg > 90 && deg < 270;
+    const { text, size, radius } = wheelLabel(label, drawn);
     return {
       key: `${i}-${label}`,
       d,
       fill: palette[i % palette.length],
-      tx: (62 * Math.cos(mid)).toFixed(2),
-      ty: (62 * Math.sin(mid)).toFixed(2),
+      tx: (radius * Math.cos(mid)).toFixed(2),
+      ty: (radius * Math.sin(mid)).toFixed(2),
       angle: (flip ? deg + 180 : deg).toFixed(1),
-      label: Array.from(label).length > 10 ? `${Array.from(label).slice(0, 9).join('')}…` : label,
+      size: size.toFixed(2),
+      label: text,
     };
   });
 
@@ -372,7 +374,7 @@ function Wheel({
                     transform={`rotate(${segment.angle} ${segment.tx} ${segment.ty})`}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize={drawn > 16 ? 7 : 9.5}
+                    fontSize={segment.size}
                     fontWeight="600"
                     fill={onSlice}
                   >
