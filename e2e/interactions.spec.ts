@@ -22,6 +22,34 @@ test('Phred table rows are clickable across the whole row', async ({ page }) => 
   await expect(page.locator('input').first()).toHaveValue('30');
 });
 
+test('Phred scale marker can be dragged and moved with the keyboard', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/phred');
+  const input = page.locator('input').first();
+  const slider = page.getByRole('slider');
+  await expect(input).toHaveValue('');
+  const box = (await slider.boundingBox())!;
+  // The slider reaches 12px past each end of the bar.
+  const at = (q: number) => box.x + 12 + ((box.width - 24) * q) / 60;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(at(30), y);
+  await page.mouse.down();
+  await page.mouse.move(at(25), y, { steps: 4 });
+  await expect(input).toHaveValue('25');
+  await page.mouse.move(at(20), y, { steps: 4 });
+  await page.mouse.up();
+  await expect(input).toHaveValue('20');
+  await expect(page.locator('dl')).toContainText('99%');
+  await expect(page.locator('tbody tr', { hasText: '0.01' }).first()).toHaveClass(/bg-acs/);
+
+  await page.mouse.click(at(60), y);
+  await expect(input).toHaveValue('60');
+  await slider.press('ArrowLeft');
+  await expect(input).toHaveValue('59');
+  await slider.press('Home');
+  await expect(input).toHaveValue('0');
+});
+
 test('Passwords start hidden, copy while hidden and show on request', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await fresh(page);
