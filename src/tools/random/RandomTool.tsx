@@ -1,4 +1,4 @@
-import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type DragEvent, Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -222,7 +222,7 @@ export function RandomTool() {
             value={text}
             onChange={(event) => edit(event.target.value)}
             placeholder={SAMPLE}
-            className="min-h-60 flex-1 bg-bg lg:min-h-[380px]"
+            className="min-h-60 flex-1 bg-bg lg:min-h-[300px]"
           />
           {problem ? (
             <p role="alert" className="m-0 flex items-start gap-1.5 text-[13px] text-bad">
@@ -232,6 +232,17 @@ export function RandomTool() {
           ) : (
             <p className="m-0 text-[13px] text-mu">{t('hint')}</p>
           )}
+          <div className="border-t border-bd pt-2 text-[13px] text-mu">
+            <h2 className="m-0 mb-0.5 text-[13px] font-semibold text-tx">{t('import.formats')}</h2>
+            <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-0.5">
+              {(['list', 'table'] as const).map((kind) => (
+                <Fragment key={kind}>
+                  <dt className="text-tx2">{t(`import.layout.${kind}.files`)}</dt>
+                  <dd className="m-0">{t(`import.layout.${kind}.rule`)}</dd>
+                </Fragment>
+              ))}
+            </dl>
+          </div>
         </Card>
         {mode === 'wheel' ? (
           <Wheel

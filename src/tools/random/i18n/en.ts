@@ -6,6 +6,11 @@ const en = {
   import: {
     button: 'Import',
     types: 'TXT, CSV or Excel (.xlsx)',
+    formats: 'Files you can import',
+    layout: {
+      list: { files: 'TXT', rule: 'One entry per line' },
+      table: { files: 'CSV, TSV, XLSX', rule: 'One entry per row, in any column. A title row is optional.' },
+    },
     replaced: 'List replaced with {{name}}',
     column: 'Column',
     columnOption: 'Column {{n}} ({{sample}})',

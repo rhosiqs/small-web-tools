@@ -9,6 +9,11 @@ const zh: Mirror<typeof en> = {
   import: {
     button: '匯入',
     types: 'TXT、CSV 或 Excel（.xlsx）',
+    formats: '可匯入的檔案',
+    layout: {
+      list: { files: 'TXT', rule: '每行一個項目' },
+      table: { files: 'CSV、TSV、XLSX', rule: '每列一個項目，放哪一欄都可以，標題列可有可無' },
+    },
     replaced: '清單已換成 {{name}}',
     column: '欄位',
     columnOption: '第 {{n}} 欄（{{sample}}）',

@@ -62,6 +62,7 @@ test('Random Picker imports lists from text, CSV and Excel files', async ({ page
   await page.goto('/random');
   const list = page.getByRole('textbox', { name: /^Entries/ });
   const input = page.locator('input[type=file]');
+  await expect(page.getByText('CSV, TSV, XLSX')).toBeVisible();
   await input.setInputFiles({
     name: 'names.txt',
     mimeType: 'text/plain',
