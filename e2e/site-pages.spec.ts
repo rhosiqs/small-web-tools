@@ -84,6 +84,15 @@ test('the site name never wraps in the header of a narrow phone', async ({ page 
   }
 });
 
+test('the footer shows the latest release only, and the page names the exact build', async ({ page }) => {
+  const describe = (options = '') =>
+    execSync(`git describe --tags --match "v[0-9]*.[0-9]*.[0-9]*" ${options}`).toString().trim();
+  await fresh(page);
+  await page.goto('/');
+  await expect(page.getByRole('contentinfo').getByText(/^v\d/)).toHaveText(describe('--abbrev=0'));
+  await expect(page.locator('meta[name="build"]')).toHaveAttribute('content', describe());
+});
+
 test('the changelog lists every version tag, newest first', async ({ page }) => {
   const tags = execSync("git tag --list 'v[0-9]*'").toString().split('\n').filter(Boolean);
   await fresh(page);
