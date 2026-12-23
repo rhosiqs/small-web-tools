@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -29,6 +30,7 @@ import { useStored, useStoredText } from '@/lib/useStored';
 import { BLOCK_GROUPS, BLOCKS, type Block, insertBlock } from './blocks';
 import { CodeBlock, SaveCodeImage } from './CodeBlock';
 import { CodeImagePanel, useCodeImageExport } from './CodeImagePanel';
+import { EditorStatus } from './EditorStatus';
 import { applyFormat, type Edit, FORMATS, type FormatKind } from './format';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
@@ -139,7 +141,11 @@ export function MarkdownTool() {
 
   const openFile = async (file: File | undefined) => {
     if (!file) return;
-    setSource(await file.text());
+    const content = await file.text();
+    // Start at the top, as editors do; setting the text alone leaves the caret at the end.
+    flushSync(() => setSource(content));
+    editor.current?.setSelectionRange(0, 0);
+    editor.current?.scrollTo(0, 0);
     setFileName((names) => ({ ...names, [textMode]: baseName(file.name) || names[textMode] }));
   };
   const onDrop = (event: DragEvent) => {
@@ -306,9 +312,6 @@ export function MarkdownTool() {
                     )}
                   </div>
                 )}
-                <span className="px-1.5 text-[13px] text-mu tabular-nums">
-                  {t('chars', { count: source.length })}
-                </span>
               </div>
               <textarea
                 ref={editor}
@@ -322,6 +325,7 @@ export function MarkdownTool() {
                   bulkClass(source),
                 )}
               />
+              <EditorStatus text={source} editor={editor} />
             </Card>
 
             <Card
@@ -361,6 +365,9 @@ export function MarkdownTool() {
               </div>
               <SaveCodeImage.Provider value={saveBlockImage}>
                 <article
+                  // biome-ignore lint/a11y/noNoninteractiveTabindex: a long preview must scroll from the keyboard
+                  tabIndex={0}
+                  aria-label={t('preview')}
                   className={cn(
                     'md-body min-h-0 flex-1 overflow-auto bg-sf px-6 pt-4 pb-6',
                     isSample && 'md-sample',

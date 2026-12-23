@@ -89,6 +89,8 @@ function Generator() {
   const [settings, setSettings] = useStored<Settings>('password.settings', DEFAULT_SETTINGS, isSettings);
   const [words, setWords] = useState<readonly string[] | null>(null);
   const [batch, setBatch] = useState<string[]>([]);
+  // Hidden on every visit, so nobody nearby reads a password; copying works without showing it.
+  const [visible, setVisible] = useState(false);
   const needsWords = settings.kind === 'words';
 
   useEffect(() => {
@@ -113,13 +115,16 @@ function Generator() {
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
       <Card className="flex flex-col gap-3.5">
         <div className="flex items-stretch gap-2">
-          <output
-            aria-live="polite"
-            aria-label={t('generated')}
-            className="min-h-16 min-w-0 flex-1 rounded-[12px] bg-sf2 px-4 py-3.5 font-mono text-[22px] leading-[1.35] font-medium break-all"
-          >
-            {password ?? ''}
-          </output>
+          <div className="relative min-w-0 flex-1">
+            <output
+              aria-live="polite"
+              aria-label={t('generated')}
+              className="block h-full min-h-16 rounded-[12px] bg-sf2 py-3.5 pr-14 pl-4 font-mono text-[22px] leading-[1.35] font-medium break-all"
+            >
+              <Secret value={password ?? ''} visible={visible} />
+            </output>
+            <VisibilityButton visible={visible} onChange={setVisible} className="absolute top-3 right-2" />
+          </div>
           <IconButton
             icon="refresh"
             label={t('another')}
@@ -240,13 +245,54 @@ function Generator() {
               }}
               className="flex min-h-11 cursor-pointer items-center gap-2 border-t border-bd py-0.5 pr-2 pl-4 hover:bg-sf2"
             >
-              <span className="min-w-0 flex-1 truncate font-mono text-[14px]">{value}</span>
-              <CopyButton value={value} variant="ghost" iconOnly label={t('copyCandidate', { value })} />
+              <span className="min-w-0 flex-1 truncate font-mono text-[14px]">
+                <Secret value={value} visible={visible} />
+              </span>
+              <CopyButton
+                value={value}
+                variant="ghost"
+                iconOnly
+                label={visible ? t('copyCandidate', { value }) : t('copyHidden', { n: index + 1 })}
+              />
             </li>
           ))}
         </ul>
       </Card>
     </div>
+  );
+}
+
+/** A password, or one dot per character so the layout stays put when it is shown. */
+function Secret({ value, visible }: { value: string; visible: boolean }) {
+  const { t } = useTranslation('password');
+  if (visible || !value) return value;
+  // The dots of a new password look like the old ones, so it fades in to show that it changed.
+  return (
+    <span key={value} className="animate-[appear_300ms_ease-out]">
+      <span aria-hidden="true">{'•'.repeat(value.length)}</span>
+      <span className="sr-only">{t('hidden')}</span>
+    </span>
+  );
+}
+
+function VisibilityButton({
+  visible,
+  onChange,
+  className,
+}: {
+  visible: boolean;
+  onChange: (visible: boolean) => void;
+  className: string;
+}) {
+  const { t } = useTranslation('password');
+  return (
+    <IconButton
+      icon={visible ? 'eyeOff' : 'eye'}
+      variant="ghost"
+      label={visible ? t('hide') : t('show')}
+      onClick={() => onChange(!visible)}
+      className={className}
+    />
   );
 }
 
@@ -310,14 +356,7 @@ function Checker() {
             spellCheck={false}
             className="h-14 pr-14 font-mono text-[20px]"
           />
-          <IconButton
-            icon="eye"
-            variant="ghost"
-            label={visible ? t('hide') : t('show')}
-            aria-pressed={visible}
-            onClick={() => setVisible((v) => !v)}
-            className="absolute top-2 right-2"
-          />
+          <VisibilityButton visible={visible} onChange={setVisible} className="absolute top-2 right-2" />
         </div>
         <div className="flex items-center gap-3">
           <StrengthBar level={result?.level ?? null} label={result ? t(`levels.l${result.level}`) : '—'} />

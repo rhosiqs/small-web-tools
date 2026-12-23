@@ -1,4 +1,5 @@
-const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
+import { countLines, graphemes, splitWords } from '@/lib/textCount';
+
 const STOP = new Set([
   'the',
   'and',
@@ -48,19 +49,12 @@ export interface TextStats {
   topWords: { word: string; count: number }[];
 }
 
-function graphemes(text: string): string[] {
-  const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-  return Array.from(segmenter.segment(text), (part) => part.segment);
-}
-
-/** CJK characters count as one word each; other words are runs of letters, digits, apostrophes and hyphens. */
 export function textStats(text: string): TextStats {
-  const cjk = text.match(CJK)?.length ?? 0;
-  const otherWords = text.replace(CJK, ' ').match(/[\p{L}\p{N}\p{M}]+(?:['’-][\p{L}\p{N}\p{M}]+)*/gu) ?? [];
+  const { cjk, others } = splitWords(text);
   const chars = graphemes(text);
   const sentences = text.match(/[^.!?。！？\n]*[\p{L}\p{N}][^.!?。！？\n]*(?:[.!?。！？]+|\n|$)/gu) ?? [];
   const freq = new Map<string, number>();
-  for (const word of otherWords) {
+  for (const word of others) {
     const lower = word.toLocaleLowerCase();
     if (lower.length < 3 || STOP.has(lower) || /^\d+$/.test(lower)) continue;
     freq.set(lower, (freq.get(lower) ?? 0) + 1);
@@ -70,13 +64,13 @@ export function textStats(text: string): TextStats {
     .slice(0, 5)
     .map(([word, count]) => ({ word, count }));
   return {
-    words: otherWords.length + cjk,
+    words: others.length + cjk,
     characters: chars.length,
     noSpaces: chars.filter((char) => !/^\s+$/u.test(char)).length,
     cjk,
     sentences: sentences.filter((s) => s.trim()).length,
     paragraphs: text.split(/\n\s*\n/).filter((p) => p.trim()).length,
-    lines: text ? text.split('\n').length : 0,
+    lines: countLines(text),
     topWords,
   };
 }

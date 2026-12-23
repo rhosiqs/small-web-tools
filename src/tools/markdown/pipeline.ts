@@ -121,10 +121,14 @@ function images(options: RenderOptions) {
   };
 }
 
-/** Task-list checkboxes get their item's text as a name, so screen readers say what is ticked. */
-function taskLabels() {
+/**
+ * Task-list checkboxes get their item's text as a name, so screen readers say what is ticked, and an
+ * explicit unticked state: without one, React leaves a box ticked after `[x]` is edited to `[ ]`.
+ */
+function taskBoxes() {
   return (tree: Root) => {
     visit(tree, 'element', (node: Element) => {
+      if (node.tagName === 'input') node.properties.checked = Boolean(node.properties.checked);
       if (node.tagName !== 'li') return;
       const box = node.children.find(
         (child): child is Element =>
@@ -145,7 +149,7 @@ export function renderMarkdown(source: string, options: RenderOptions): Rendered
     .use(collectRemoved(removed))
     .use(rehypeSanitize, schema)
     .use(alerts)
-    .use(taskLabels)
+    .use(taskBoxes)
     .use(images(options));
   const tree = processor.runSync(processor.parse(source)) as Root;
   return {

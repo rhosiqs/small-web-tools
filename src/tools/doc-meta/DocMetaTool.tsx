@@ -18,11 +18,11 @@ import { useToast } from '@/components/ui/Toast';
 import { registerStrings } from '@/i18n';
 import { baseName, safeFileName, saveBlob, saveText } from '@/lib/download';
 import { formatSize, prettyName } from '@/lib/format';
+import { ZipLimitError } from '@/lib/zip';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 import { MIME, readDocument, stripDocument, UnsupportedDocument } from './read';
 import { DOC_GROUPS, type DocInfo, type DocKind, type DocRow } from './types';
-import { ZipLimitError } from './zip';
 
 registerStrings('doc-meta', en, zh);
 

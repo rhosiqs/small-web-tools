@@ -1,4 +1,5 @@
 import type { Element } from 'hast';
+import { visit } from 'unist-util-visit';
 import { describe, expect, it } from 'vitest';
 import { codeLanguage, codeText, renderMarkdown } from './pipeline';
 
@@ -10,6 +11,14 @@ describe('renderMarkdown', () => {
     expect(html).toContain('<table>');
     expect(html).toContain('type="checkbox"');
     expect(html).toContain('<del>old</del>');
+  });
+
+  it('gives every task checkbox an explicit state', () => {
+    const states: unknown[] = [];
+    visit(render('- [ ] a\n\n- [x] b').tree, 'element', (node: Element) => {
+      if (node.tagName === 'input') states.push(node.properties.checked);
+    });
+    expect(states).toEqual([false, true]);
   });
 
   it('keeps the HTML GitHub keeps and reports what it drops', () => {

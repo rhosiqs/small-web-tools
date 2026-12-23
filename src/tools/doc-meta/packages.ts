@@ -1,6 +1,7 @@
 /** Office Open XML (docx/xlsx/pptx) and OpenDocument (odt/ods/odp/odg) metadata: read and clean. */
+
+import { bytesOf, type Entries, text } from '@/lib/zip';
 import { type DocGroup, type DocKind, type DocRow, duration, isoMinutes, PATH_LIKE, stamp } from './types';
-import { bytesOf, type Entries, text } from './zip';
 
 const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n';
 const MAX_PEOPLE = 20;

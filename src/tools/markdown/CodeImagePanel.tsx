@@ -24,6 +24,7 @@ import {
   PADDING,
   snippetName,
 } from './codeImage';
+import { EditorStatus } from './EditorStatus';
 import {
   guessLanguage,
   highlight,
@@ -158,6 +159,7 @@ export function CodeImagePanel({ exporter }: { exporter: Exporter }) {
   const guessed = useMemo(() => guessLanguage(shown), [shown]);
   const language: Language | null = choice === 'auto' ? guessed : choice === 'plain' ? null : choice;
   const tokens = useTokens(shown, language);
+  const editor = useRef<HTMLTextAreaElement>(null);
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
@@ -263,39 +265,43 @@ export function CodeImagePanel({ exporter }: { exporter: Exporter }) {
           />
         </div>
       </Card>
-      <Card className="checkerboard flex min-h-[520px] items-center justify-center overflow-auto p-6 sm:p-6">
-        <div className={cn('max-w-full', isSample && 'opacity-50')}>
-          <CodeWindow
-            ref={windowRef}
-            tokens={tokens}
-            settings={settings}
-            editor={
-              <textarea
-                aria-label={t('code.editor')}
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                spellCheck={false}
-                wrap="off"
-                style={{
-                  gridArea: '1 / 1',
-                  margin: 0,
-                  padding: 0,
-                  border: 0,
-                  background: 'transparent',
-                  color: 'transparent',
-                  caretColor: settings.theme === 'dark' ? '#E6EDF3' : '#1F2328',
-                  font: 'inherit',
-                  lineHeight: 'inherit',
-                  whiteSpace: 'pre',
-                  resize: 'none',
-                  overflow: 'hidden',
-                  outline: 'none',
-                  tabSize: 2,
-                }}
-              />
-            }
-          />
+      <Card className="flex min-h-[520px] flex-col overflow-hidden p-0 sm:p-0">
+        <div className="checkerboard flex flex-1 items-center justify-center overflow-auto p-6">
+          <div className={cn('max-w-full', isSample && 'opacity-50')}>
+            <CodeWindow
+              ref={windowRef}
+              tokens={tokens}
+              settings={settings}
+              editor={
+                <textarea
+                  ref={editor}
+                  aria-label={t('code.editor')}
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  spellCheck={false}
+                  wrap="off"
+                  style={{
+                    gridArea: '1 / 1',
+                    margin: 0,
+                    padding: 0,
+                    border: 0,
+                    background: 'transparent',
+                    color: 'transparent',
+                    caretColor: settings.theme === 'dark' ? '#E6EDF3' : '#1F2328',
+                    font: 'inherit',
+                    lineHeight: 'inherit',
+                    whiteSpace: 'pre',
+                    resize: 'none',
+                    overflow: 'hidden',
+                    outline: 'none',
+                    tabSize: 2,
+                  }}
+                />
+              }
+            />
+          </div>
         </div>
+        <EditorStatus text={code} editor={editor} />
       </Card>
     </div>
   );
