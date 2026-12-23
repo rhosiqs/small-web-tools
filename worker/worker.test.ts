@@ -6,6 +6,7 @@ import { collectFamilies, familyFromFile, parseCss, parseHtml } from './fontPars
 import { handleFonts } from './fonts';
 import { type Env, route } from './index';
 import { classify, handleIp } from './ip';
+import { repairEncoding } from './mojibake';
 import { handleRates, pickRates } from './rates';
 import { publicUrl } from './safeFetch';
 
@@ -158,6 +159,33 @@ describe('ip', () => {
       source: 'cloudflare',
       location: { city: 'Taipei', countryCode: 'TW' },
     });
+  });
+  it('repairs a network name that Cloudflare sends as misread UTF-8', async () => {
+    const isp = async (asOrganization: string) => {
+      const request = new Request('https://x.test/api/ip', { headers: { 'cf-connecting-ip': '1.1.1.1' } });
+      Object.defineProperty(request, 'cf', { value: { asn: 64500, asOrganization } });
+      return ((await (await handleIp(request)).json()) as any).network.isp;
+    };
+    const name = 'Network Technology Group, Chunghwa Telecom Co., Ltd.';
+    const misread = 'ä¸\u00adæ–‡åœ°å\u009d€:å\u008f°åŒ—å¸‚ä¿¡ç¾©è·¯ä¸€æ®µ21è™Ÿ';
+    expect(await isp(`${name}, ${misread}`)).toBe(`${name}, 中文地址:台北市信義路一段21號`);
+    // With the control characters replaced by spaces, two characters are gone for good.
+    expect(await isp(`${name}, ${misread.replace(/[\u0080-\u009f]/g, ' ')}`)).toBe(name);
+  });
+  it('leaves correct network names alone', () => {
+    for (const name of [
+      'Google LLC',
+      'Telefónica de España, S.A.U.',
+      'São Paulo Informática, Ltda',
+      'Société NESTLÉ® Générale',
+      'Türk Telekomünikasyon Anonim Şirketi',
+      '中華電信股份有限公司',
+      'ООО «Сеть»',
+    ])
+      expect(repairEncoding(name)).toBe(name);
+    expect(repairEncoding('TelefÃ³nica, España')).toBe('Telefónica, España');
+    expect(repairEncoding('')).toBeUndefined();
+    expect(repairEncoding(undefined)).toBeUndefined();
   });
 });
 
