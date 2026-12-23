@@ -73,6 +73,59 @@ test('keys and buttons step by frame, and play runs the timecode', async ({ page
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
+test('the timeline zooms, scrolls and follows the playhead', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  const timeline = await open(page);
+  await expect.poll(() => drawnColumns(page)).toBeGreaterThan(0.3);
+  const labels = timeline.locator('span[aria-hidden]');
+  const box = (await timeline.boundingBox()) as { x: number; y: number; width: number; height: number };
+  const middle = () => page.mouse.click(box.x + box.width / 2, box.y + 60);
+  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+  const showAll = page.getByRole('button', { name: 'Show the whole file' });
+  const all = await labels.allTextContents();
+
+  // A short file opens whole, so there is nothing to zoom out to, and the button says so.
+  await showAll.click({ force: true });
+  await expect(page.getByText('The whole file is already in view.')).toBeVisible();
+
+  // Zoomed in at the start: the middle of the timeline is now 0.75 s instead of 1.5 s.
+  await zoomIn.click();
+  await middle();
+  await expect(timeline).toHaveAttribute('aria-valuetext', /^00:00:00:2[23]$/);
+  expect(await labels.allTextContents()).not.toEqual(all);
+
+  // Dragging the window in the overview to its end shows the last half.
+  const strip = page.locator('[data-overview]');
+  const over = (await strip.boundingBox()) as { x: number; y: number; width: number; height: number };
+  await page.mouse.move(over.x + 10, over.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(over.x + over.width, over.y + 10, { steps: 5 });
+  await page.mouse.up();
+  await expect(timeline).toHaveAttribute('aria-valuetext', /^00:00:00:2[23]$/);
+  await middle();
+  await expect(timeline).toHaveAttribute('aria-valuetext', /^00:00:02:0[678]$/);
+
+  // Moving the playhead out of view brings the timeline along.
+  await timeline.focus();
+  await page.keyboard.press('Home');
+  await expect(labels.first()).toHaveText('00:00:00:00');
+  await page.keyboard.press('Space');
+  await expect(labels.first()).not.toHaveText('00:00:00:00', { timeout: 10_000 });
+  await page.keyboard.press('Space');
+
+  await showAll.click();
+  await expect.poll(() => labels.allTextContents()).toEqual(all);
+  // Ctrl and the wheel zoom at the pointer, without zooming the page.
+  await page.mouse.move(box.x + 1, box.y + 60);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await expect.poll(() => labels.allTextContents()).not.toEqual(all);
+  await expect(labels.first()).toHaveText(/^00:00:00:[01]\d$/);
+  expectClean();
+});
+
 test('the upload box goes away once a file is open, and files can still be dropped or added', async ({
   page,
 }) => {
