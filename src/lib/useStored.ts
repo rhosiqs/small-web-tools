@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { dropHandoff } from './handoff';
 import { readStored, removeStored, storedKeys, writeStored } from './storage';
 
 const EVENT = 'swt-storage';
@@ -69,9 +70,24 @@ export function useStoredText(key: string, ...samples: string[]) {
 }
 
 /** Removes everything this site saved and tells every useStored hook to fall back to its default. */
-export function clearAllStored(): number {
+export function clearAllStored(): void {
   const keys = storedKeys();
   for (const key of keys) removeStored(key);
+  dropHandoff();
   for (const key of keys) announce({ key });
-  return keys.length;
+}
+
+/** How many items this site has saved, kept current while the page is open. */
+export function useStoredCount(): number {
+  return useSyncExternalStore(
+    (changed) => {
+      window.addEventListener('storage', changed);
+      window.addEventListener(EVENT, changed);
+      return () => {
+        window.removeEventListener('storage', changed);
+        window.removeEventListener(EVENT, changed);
+      };
+    },
+    () => storedKeys().length,
+  );
 }

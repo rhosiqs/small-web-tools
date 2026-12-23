@@ -5,6 +5,17 @@ const zh: Mirror<typeof en> = {
   title: '使用條款',
   updated: '更新於 {{date}}',
   note: '以白話撰寫的條款，由 AI 協助起草，未經律師審閱。',
+  licence: {
+    title: 'MIT 授權條款：原始碼可以怎麼用',
+    may: '你可以',
+    mayBody: '使用、複製、修改、發布和販售，包括商業用途，不必事先詢問或付費。',
+    must: '你必須',
+    mustBody: '在每一份副本或主要部分中保留著作權聲明和授權條款全文。',
+    noWarranty: '不提供保證',
+    noWarrantyBody: '原始碼依「現狀」提供，作者不為使用後的結果負責。',
+    binding: '以上只是摘要，以英文授權條款全文為準。',
+    text: '授權條款全文',
+  },
   sections: {
     service: {
       title: '服務內容',
@@ -28,7 +39,7 @@ const zh: Mirror<typeof en> = {
     },
     license: {
       title: '原始碼與授權',
-      body: '原始碼以 <license>MIT 授權條款</license>釋出。內含的第三方函式庫各自保留其授權。你放進工具的內容仍屬於你。',
+      body: '原始碼公開在 GitHub，以 <license>MIT 授權條款</license>釋出，全文列在本頁最後。內含的第三方函式庫和字型保留<others>各自的授權</others>。你放進工具的內容和用工具做出的成果都屬於你。',
     },
     changes: {
       title: '條款變更',

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { aviPoster, extractAviAudio, inspectAvi, isAvi, removeAviTags, silentAvi } from './avi';
+import { aviFrames, extractAviAudio, inspectAvi, isAvi, removeAviTags, silentAvi } from './avi';
 
 const fixture = (name: string) => new Blob([readFileSync(`e2e/fixtures/${name}`)]);
 const ascii = async (blob: Blob) => new TextDecoder('latin1').decode(await blob.arrayBuffer());
@@ -64,10 +64,15 @@ describe('AVI', () => {
     expect(await ascii(silent)).not.toMatch(/01wb/);
   });
 
-  it('finds a Motion JPEG frame for the preview', async () => {
-    const poster = await aviPoster(fixture('mjpeg-pcm.avi'));
-    const bytes = new Uint8Array(await (poster as Blob).slice(0, 2).arrayBuffer());
-    expect([...bytes]).toEqual([0xff, 0xd8]);
-    expect(await aviPoster(fixture('h264-mp3.avi'))).toBeNull();
+  it('finds every Motion JPEG frame, so the picture can follow the playhead', async () => {
+    const first: Blob[] = [];
+    const frames = await aviFrames(fixture('mjpeg-pcm.avi'), (frame) => first.push(frame));
+    expect(frames).toHaveLength(10);
+    expect(first).toEqual([frames?.[0]]);
+    for (const frame of frames ?? []) {
+      const bytes = new Uint8Array(await frame.slice(0, 2).arrayBuffer());
+      expect([...bytes]).toEqual([0xff, 0xd8]);
+    }
+    expect(await aviFrames(fixture('h264-mp3.avi'), noop)).toBeNull();
   });
 });

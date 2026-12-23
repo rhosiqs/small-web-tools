@@ -17,6 +17,9 @@ const zh: Mirror<typeof en> = {
     otherLang: 'EN',
     themeToLight: '切換為淺色主題',
     themeToDark: '切換為深色主題',
+    clearData: '清除儲存的資料',
+    clearAsk: '要清除這個網站存在瀏覽器裡的所有資料嗎？最愛、設定和最後輸入的內容都會移除，無法復原。',
+    cleared: '已清除儲存的資料',
   },
   home: {
     searchPlaceholder: '搜尋工具，例如 QR、base64、密碼子…',
@@ -37,6 +40,7 @@ const zh: Mirror<typeof en> = {
   footer: {
     tagline: '本機優先的工具。',
     copyright: '© Rhosiqs · {{year}}',
+    changelog: '更新紀錄',
     privacy: '隱私權',
     terms: '使用條款',
     email: '寄信給 Rhosiqs',

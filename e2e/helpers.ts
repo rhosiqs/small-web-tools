@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { TOOLS } from '../src/tools/registry';
 
 const TOOL_PATHS = TOOLS.map((tool) => tool.path);
-export const PAGES = ['/', ...TOOL_PATHS, '/privacy', '/terms'];
+export const PAGES = ['/', ...TOOL_PATHS, '/changelog', '/privacy', '/terms'];
 
 /** Collects page errors, console errors and CSP violations; call `expectClean()` at the end. */
 export function watch(page: Page) {

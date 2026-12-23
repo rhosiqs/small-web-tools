@@ -340,11 +340,12 @@ export async function inspectMedia(file: Blob): Promise<MediaInfo> {
 /** 167.214 → "00:02:47.214"; with short=true → "02:47". */
 export function clock(seconds: number, short = false): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '';
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
+  const total = Math.round(seconds * 1000);
+  const whole = Math.floor(short ? seconds : total / 1000);
+  const h = Math.floor(whole / 3600);
+  const m = Math.floor((whole % 3600) / 60);
+  const s = whole % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
   if (short) return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
-  const ms = Math.round((seconds % 1) * 1000);
-  return `${pad(h)}:${pad(m)}:${pad(s)}.${String(ms).padStart(3, '0')}`;
+  return `${pad(h)}:${pad(m)}:${pad(s)}.${String(total % 1000).padStart(3, '0')}`;
 }
