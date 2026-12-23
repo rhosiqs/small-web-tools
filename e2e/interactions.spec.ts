@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { strToU8, zipSync } from 'fflate';
@@ -413,4 +413,68 @@ test('a blocked button says why when clicked', async ({ page }) => {
   // Playwright treats aria-disabled as not clickable; people can still click it.
   await download.click({ force: true });
   await expect(page.getByText('Type something first.')).toBeVisible();
+});
+
+test('Folder Analyzer shows the tree on the page, the same text it copies and saves', async ({
+  page,
+  context,
+}, testInfo) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // The folder input is the way in that a test can drive; the picker is a system window.
+  await page.addInitScript(() => Reflect.deleteProperty(window, 'showDirectoryPicker'));
+  const { expectClean } = watch(page);
+  await fresh(page);
+  const folder = testInfo.outputPath('app');
+  mkdirSync(`${folder}/src/components`, { recursive: true });
+  mkdirSync(`${folder}/public`);
+  writeFileSync(`${folder}/README.md`, '# App\n');
+  writeFileSync(`${folder}/public/logo.svg`, '<svg xmlns="http://www.w3.org/2000/svg"/>\n');
+  writeFileSync(`${folder}/src/main.ts`, 'const a = 1;\n'.repeat(40));
+  writeFileSync(`${folder}/src/components/Button.tsx`, 'export {};\n');
+  await page.goto('/folder');
+  await page.locator('input[type=file]').setInputFiles(folder);
+
+  const expected = [
+    'app/',
+    '├── public/',
+    '│   └── logo.svg',
+    '├── src/',
+    '│   ├── components/',
+    '│   │   └── Button.tsx',
+    '│   └── main.ts',
+    '└── README.md',
+  ].join('\n');
+  const tree = page.getByRole('region', { name: 'Tree' });
+  await expect(tree).toBeVisible();
+  expect((await tree.innerText()).trimEnd()).toBe(expected);
+
+  // Selecting the tree by hand copies what a terminal would.
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText().then((text) => text.trimEnd()));
+  await tree.locator('pre').evaluate((node) => getSelection()?.selectAllChildren(node));
+  await page.keyboard.press('ControlOrMeta+c');
+  await expect.poll(clipboard).toBe(expected);
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await page.getByRole('button', { name: 'Copy tree' }).click();
+  await expect.poll(clipboard).toBe(expected);
+
+  // Every level starts in the same column, whichever font draws the text.
+  const left = (name: string) =>
+    tree.getByText(name, { exact: true }).evaluate((node) => node.getBoundingClientRect().left);
+  const [parent, child, grandchild] = [await left('src/'), await left('main.ts'), await left('Button.tsx')];
+  expect(await left('logo.svg')).toBeCloseTo(child, 1);
+  expect(grandchild - child).toBeCloseTo(child - parent, 1);
+
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations).toEqual([]);
+
+  // The table's order carries over to the tree and to the saved file, and the view is remembered.
+  await page.getByRole('button', { name: 'Table', exact: true }).click();
+  await expect(tree).toBeHidden();
+  await page.getByRole('button', { name: 'Sort by Size' }).click();
+  await page.getByRole('button', { name: 'Tree', exact: true }).click();
+  await expect(tree.locator('pre > div').nth(1)).toHaveText('├── src/');
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: '.txt' }).click();
+  expect(readFileSync(await (await saved).path(), 'utf8').trimEnd()).toBe((await tree.innerText()).trimEnd());
+  expectClean();
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countLines, DEFAULT_SKIP, scanFolder, treeSvg, treeText, typeOf } from './scan';
+import { countLines, DEFAULT_SKIP, scanFolder, treeRows, treeSvg, treeText, typeOf } from './scan';
 import { fromFileList, type SourceDir, type SourceEntry } from './source';
 
 type Spec = { [name: string]: string | Uint8Array | Spec };
@@ -95,6 +95,17 @@ describe('scanFolder', () => {
         '',
       ].join('\n'),
     );
+    expect(treeRows(result.root).find((row) => row.name === 'Button.tsx')).toEqual({
+      guides: ['│   ', '│   ', '└── '],
+      name: 'Button.tsx',
+      dir: false,
+      path: 'src/components/Button.tsx',
+    });
+    // The page, the copy and the files follow the order chosen in the table.
+    expect(treeText(result.root, 'size').split('\n').slice(1, 3)).toEqual([
+      '├── src/',
+      '│   ├── components/',
+    ]);
     const svg = treeSvg(result.root);
     expect(svg.startsWith('<svg')).toBe(true);
     expect(svg).toContain('Button.tsx');
