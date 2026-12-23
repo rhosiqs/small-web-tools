@@ -116,19 +116,23 @@ test('the terms show the LICENSE file and link the licences of what is bundled',
 
 for (const width of [1440, 390]) {
   test(`the changelog highlights the version group being read (${width} px)`, async ({ page }) => {
+    test.setTimeout(90_000); // Scrolls the whole page, which grows with every release.
     const { expectClean } = watch(page);
     await fresh(page);
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/changelog');
     const nav = page.getByRole('navigation', { name: 'Version groups' });
     const current = nav.locator('[aria-current]');
-    await expect(current).toHaveText('v1.0');
+    // Every release adds to this page, so nothing here may name the newest version or assume a length.
+    await expect(nav.getByRole('link').first()).toBeVisible();
+    const groups = await nav.getByRole('link').allInnerTexts();
+    await expect(current).toHaveText(groups[0] ?? '');
 
     // Scrolling through the page visits every group in order, and its link stays visible.
     const visited = new Set<string>();
-    const groups = await nav.getByRole('link').allInnerTexts();
+    const steps = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight / 30));
     await page.mouse.move(width / 2, 500);
-    for (let step = 0; step < 400 && !visited.has(groups.at(-1) ?? ''); step += 1) {
+    for (let step = 0; step < steps && !visited.has(groups.at(-1) ?? ''); step += 1) {
       await page.mouse.wheel(0, 30);
       await page.evaluate(
         () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
