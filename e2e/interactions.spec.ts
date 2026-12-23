@@ -169,6 +169,60 @@ test('Random Picker imports a dropped file', async ({ page }) => {
   await expect(list).toHaveValue('Ella\nFarah');
 });
 
+test('Random Picker announces the picked entry in a large popup', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/random');
+  const list = page.getByRole('textbox', { name: /^Entries/ });
+  const spin = page.getByRole('button', { name: 'Spin', exact: true });
+  const popup = page.getByRole('dialog', { name: 'The wheel picked' });
+  await list.fill('Ella\nElla\nElla');
+
+  // It opens when the wheel stops, not before, and is large.
+  await spin.click();
+  await expect(page.getByRole('button', { name: 'Spinning…' })).toBeVisible();
+  await expect(popup).toHaveCount(0);
+  await expect(popup).toBeVisible({ timeout: 8000 });
+  await expect(popup.getByText('Ella', { exact: true })).toBeVisible();
+  expect((await popup.boundingBox())!.width).toBeGreaterThan(600);
+  const { violations } = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
+
+  // Closing keeps the entry and gives the focus back to the button.
+  await page.keyboard.press('Escape');
+  await expect(popup).toHaveCount(0);
+  await expect(spin).toBeFocused();
+  await expect(list).toHaveValue('Ella\nElla\nElla');
+
+  // The entry can be removed from the popup.
+  await spin.click();
+  await popup.getByRole('button', { name: 'Remove from list' }).click({ timeout: 8000 });
+  await expect(popup).toHaveCount(0);
+  await expect(list).toHaveValue('Ella\nElla');
+
+  // With automatic removal it is already gone, and the wheel keeps its slices until the popup closes.
+  await page.getByRole('checkbox', { name: 'Remove the winner after each spin' }).check();
+  await spin.click();
+  await expect(popup).toBeVisible({ timeout: 8000 });
+  await expect(list).toHaveValue('Ella');
+  await expect(popup.getByRole('button', { name: 'Remove from list' })).toHaveCount(0);
+  await expect(page.locator('svg[aria-label="Wheel with 2 entries"]')).toBeVisible();
+  await popup.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('img', { name: 'Wheel with 1 entries' })).toBeVisible();
+  expectClean();
+});
+
+test('Random Picker popup keeps its buttons in view for a very long entry', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await fresh(page);
+  await page.goto('/random');
+  const long = 'a very long entry '.repeat(200).trim();
+  await page.getByRole('textbox', { name: /^Entries/ }).fill(`${long}\n${long}`);
+  await page.getByRole('button', { name: 'Spin', exact: true }).click();
+  const popup = page.getByRole('dialog', { name: 'The wheel picked' });
+  await expect(popup.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
+});
+
 test('Markdown editor shows caret position, words, characters and lines', async ({ page }) => {
   const { expectClean } = watch(page);
   await fresh(page);

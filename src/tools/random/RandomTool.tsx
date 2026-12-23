@@ -24,6 +24,7 @@ import {
   readTable,
   type Table,
 } from './importList';
+import { WinnerDialog } from './WinnerDialog';
 
 registerStrings('random', en, zh);
 
@@ -278,6 +279,10 @@ function Wheel({
   const dark = useDark();
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  // The list and slice of the current spin. It stays drawn until the popup closes, so the pointer
+  // keeps showing the picked slice even when the entry has already left the list.
+  const [round, setRound] = useState<{ entries: string[]; index: number; removed: boolean } | null>(null);
+  const spinButton = useRef<HTMLButtonElement>(null);
   const [winner, setWinner] = useState<string | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [removeWinner, setRemoveWinner] = useStored(
@@ -290,14 +295,16 @@ function Wheel({
 
   const n = entries.length;
   const palette = dark ? DARK : LIGHT;
-  const showLabels = n <= 40;
+  const shown = round?.entries ?? entries;
+  const showLabels = shown.length <= 40;
 
   const spin = () => {
-    if (n < 2 || spinning) return;
+    if (n < 2 || round) return;
     const index = randomInt(n);
     const name = entries[index]!;
     const instant = reducedMotion();
     setRotation((current) => rotationFor(current, index, n, instant ? 0 : 6));
+    setRound({ entries, index, removed: removeWinner });
     setSpinning(true);
     setWinner(null);
     timer.current = window.setTimeout(
@@ -313,8 +320,9 @@ function Wheel({
 
   // Past MAX_SLICES the slices are thinner than a pixel, and thousands of animated paths freeze
   // the page, so the wheel draws equal colour bands. The winner is still picked from all entries.
-  const slices = n > MAX_SLICES ? Array.from({ length: MAX_SLICES }, () => '') : entries;
+  const slices = shown.length > MAX_SLICES ? Array.from({ length: MAX_SLICES }, () => '') : shown;
   const drawn = slices.length;
+  const onSlice = dark ? '#fff' : '#1C1B18';
   const segments = slices.map((label, i) => {
     const a0 = (i / drawn) * 2 * Math.PI - Math.PI / 2;
     const a1 = ((i + 1) / drawn) * 2 * Math.PI - Math.PI / 2;
@@ -344,7 +352,7 @@ function Wheel({
         <svg
           viewBox="-110 -116 220 226"
           role="img"
-          aria-label={t('wheel', { count: n })}
+          aria-label={t('wheel', { count: shown.length })}
           className={cn('size-full overflow-visible', sample && 'opacity-40')}
         >
           <g
@@ -353,7 +361,7 @@ function Wheel({
               transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(.17,.67,.12,1)` : 'none',
             }}
           >
-            {n === 0 && <circle r={104} fill="var(--sf2)" />}
+            {drawn === 0 && <circle r={104} fill="var(--sf2)" />}
             {segments.map((segment) => (
               <g key={segment.key}>
                 <path d={segment.d} fill={segment.fill} stroke="var(--sf)" strokeWidth="1.5" />
@@ -364,9 +372,9 @@ function Wheel({
                     transform={`rotate(${segment.angle} ${segment.tx} ${segment.ty})`}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize={n > 16 ? 7 : 9.5}
+                    fontSize={drawn > 16 ? 7 : 9.5}
                     fontWeight="600"
-                    fill={dark ? '#fff' : '#1C1B18'}
+                    fill={onSlice}
                   >
                     {segment.label}
                   </text>
@@ -380,6 +388,7 @@ function Wheel({
       </div>
       <div className="flex flex-col gap-3">
         <Button
+          ref={spinButton}
           variant="accent"
           size="lg"
           icon="wheel"
@@ -426,6 +435,21 @@ function Wheel({
           </div>
         )}
       </div>
+      {round && winner !== null && (
+        <WinnerDialog
+          name={winner}
+          strip={{
+            background: palette[Math.floor((round.index / round.entries.length) * drawn) % palette.length],
+            color: onSlice,
+          }}
+          onRemove={round.removed ? undefined : () => onRemove(winner)}
+          onClose={() => {
+            setRound(null);
+            // The button was disabled during the spin, so the browser cannot return the focus itself.
+            spinButton.current?.focus();
+          }}
+        />
+      )}
     </Card>
   );
 }

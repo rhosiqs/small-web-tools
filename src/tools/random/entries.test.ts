@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupsAsText, parseEntries, rotationFor, sortEntries, splitIntoGroups } from './entries';
+import { groupsAsText, parseEntries, rotationFor, sortEntries, splitIntoGroups, widthInEms } from './entries';
 
 describe('random picker helpers', () => {
   it('parses entries one per line', () => {
@@ -26,5 +26,12 @@ describe('random picker helpers', () => {
   });
   it('sorts naturally', () => {
     expect(sortEntries(['item 10', 'Item 2', 'apple'], 'en')).toEqual(['apple', 'Item 2', 'item 10']);
+  });
+  it('estimates how wide an entry is', () => {
+    expect(widthInEms('Amy')).toBeCloseTo(1.95);
+    expect(widthInEms('陳小華！')).toBe(4);
+    // One picture made of several code points counts once.
+    expect(widthInEms('👨‍👩‍👧')).toBeCloseTo(1.4);
+    expect(widthInEms('')).toBeGreaterThan(0);
   });
 });

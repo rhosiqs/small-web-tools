@@ -34,3 +34,16 @@ export function sortEntries(items: readonly string[], locale: string): string[] 
   const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
   return items.slice().sort(collator.compare);
 }
+
+/**
+ * Rough width of a text in ems, for choosing a font size: CJK and emoji are wide, the rest is not.
+ * Past 200 characters every text gets the smallest size, so the rest is not measured.
+ */
+export function widthInEms(text: string): number {
+  let width = 0;
+  for (const { segment } of new Intl.Segmenter().segment(text.slice(0, 200))) {
+    if (/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(segment)) width += 1.4;
+    else width += /[\u1100-\u11ff\u2e80-\ud7ff\uf900-\ufaff\uff00-\uff60]/.test(segment) ? 1 : 0.65;
+  }
+  return Math.max(width, 0.65);
+}

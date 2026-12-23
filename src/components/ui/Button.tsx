@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon, type IconName } from './Icon';
 import { useToast } from './Toast';
@@ -24,6 +24,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: keyof typeof SIZES;
   icon?: IconName;
   iconSize?: number;
+  ref?: Ref<HTMLButtonElement>;
   children?: ReactNode;
   /**
    * Why the button is disabled. With a reason, a disabled button still answers a click (and
