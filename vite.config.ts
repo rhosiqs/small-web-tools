@@ -1,32 +1,40 @@
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { changelog } from './scripts/changelog.ts';
 import { fontLicenses } from './scripts/font-licenses.ts';
 import { routePreload } from './scripts/route-preload.ts';
 
-function appVersion(): string {
-  if (process.env.APP_VERSION) return process.env.APP_VERSION;
+function describe(...options: string[]): string {
   try {
-    // Exactly "v1.2.3" on a release tag; "v1.2.3-4-gabc1234" for commits after it.
-    return execSync('git describe --tags --match "v[0-9]*.[0-9]*.[0-9]*"', {
+    return execFileSync('git', ['describe', '--tags', '--match', 'v[0-9]*.[0-9]*.[0-9]*', ...options], {
+      encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
-    })
-      .toString()
-      .trim();
+    }).trim();
   } catch {
     return 'dev';
   }
 }
+
+/** The footer shows the latest release, "v1.2.3", also when the build holds newer commits. */
+const version = describe('--abbrev=0');
+/** `<meta name="build">` names the exact commit: "v1.2.3-4-gabc1234" is 4 commits after v1.2.3. */
+const buildId = (): Plugin => ({
+  name: 'build-id',
+  transformIndexHtml: () => [
+    { tag: 'meta', attrs: { name: 'build', content: describe() }, injectTo: 'head' },
+  ],
+});
 
 /** Licences of everything the site ships, linked from the Terms page. */
 const LICENSES = 'third-party-licenses.txt';
 
 export default defineConfig({
   define: {
-    __APP_VERSION__: JSON.stringify(appVersion()),
+    __APP_VERSION__: JSON.stringify(version),
   },
   resolve: {
     alias: { '@': new URL('./src', import.meta.url).pathname },
@@ -35,6 +43,7 @@ export default defineConfig({
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
     tailwindcss(),
+    buildId(),
     changelog(),
     routePreload(),
     fontLicenses(LICENSES),

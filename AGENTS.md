@@ -19,9 +19,9 @@ place these rules live; other documents link here.
 
 - Semantic Versioning, tags `vMAJOR.MINOR.PATCH` on `main` only.
 - MINOR when a feature ships or behaviour changes noticeably; PATCH for fixes; MAJOR only when
-  Terry asks. Tag the merge commit after each merge that warrants a release. The build reads the
-  version with `git describe`, and pushing the tag redeploys,
-  so the footer shows the released version.
+  Terry asks. Tag the merge commit after each merge that warrants a release. Pushing the
+  tag redeploys. The footer shows only the latest released version, also when `main` has newer
+  commits; `<meta name="build">` in the page source names the exact commit.
 - A pull request that people using the site would notice adds one file, `changelog/<slug>.json`:
   `{ "en": "…", "zh-TW": "…" }`. The Changelog page lists it under the first tag that contains it, so no
   version number is needed. A release without such a file shows its commit titles, in English only.
