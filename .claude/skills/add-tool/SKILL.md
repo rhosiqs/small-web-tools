@@ -22,6 +22,8 @@ description: "Add, rename or remove a tool in small-web-tools: registry entry, r
    split into its own chunk, and search-param helpers. Anything `validateSearch` uses lands in the
    entry chunk.
 6. **README.** Update the tool count and the category table in `README.md` and `README.zh-TW.md`.
+   Retake the home page screenshots in `docs/screenshots/` (both languages, light and dark): they
+   show the whole tool grid.
 7. **Server use.** If data leaves the browser, ask Terry first. Then: a Worker endpoint in `worker/`
    with a rate limit (`wrangler.jsonc`), `useServerConsent`, and the privacy steps in AGENTS.md.
 8. **Check.** Run the commands in AGENTS.md, "Before you push" (the page sweep picks the tool up
