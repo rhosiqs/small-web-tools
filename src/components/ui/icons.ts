@@ -57,6 +57,7 @@ export const ICONS = {
   sparkle: `<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path>`,
   alert: `<circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5M12 16.5h.01"></path>`,
   eye: `<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"></path><circle cx="12" cy="12" r="3"></circle>`,
+  eyeOff: `<path d="M9.5 5.4A9 9 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6 7.2A16 16 0 0 0 2.5 12S6 19 12 19a9 9 0 0 0 4.3-1.1M10 10a3 3 0 0 0 4.1 4.1M3.5 3.5l17 17"></path>`,
   refresh: `<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"></path>`,
   trash: `<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"></path>`,
   camera: `<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13.5" r="3.5"></circle>`,

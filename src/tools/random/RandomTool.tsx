@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
-import { Button } from '@/components/ui/Button';
+import { Button, IconButton } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Check, Select, Textarea } from '@/components/ui/Field';
+import { Icon } from '@/components/ui/Icon';
+import { useToast } from '@/components/ui/Toast';
 import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { randomInt, shuffle } from '@/lib/random';
@@ -13,6 +15,15 @@ import { useStored, useStoredText } from '@/lib/useStored';
 import { parseEntries, rotationFor, sortEntries, splitIntoGroups } from './entries';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
+import {
+  columnEntries,
+  guessColumn,
+  hasTitleRow,
+  IMPORT_ACCEPT,
+  ImportError,
+  readTable,
+  type Table,
+} from './importList';
 
 registerStrings('random', en, zh);
 
@@ -39,14 +50,76 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 const SAMPLE = 'Amy\nBen\nChloe\nDiego\nElla\nFarah\nGeorge\nGrace';
 const LEGACY_SAMPLE = 'Amy\nBen\n陳小華\nDiego\nElla\nFarah\n林志明\nGrace';
 
+/** The last imported file, kept so its column can be changed until the list is edited. */
+interface Imported {
+  name: string;
+  table: Table;
+  column: number;
+  titled: boolean;
+  text: string;
+}
+const importedText = (table: Table, column: number, titled: boolean) =>
+  columnEntries(table, column, titled).join('\n');
+
 export function RandomTool() {
-  const { t } = useTranslation(['random', 'common']);
+  const { t, i18n } = useTranslation(['random', 'common']);
+  const toast = useToast();
   const [mode, setMode] = useMode(MODES, 'wheel');
   const [text, setText] = useStoredText('random.entries', LEGACY_SAMPLE);
+  const [imported, setImported] = useState<Imported | null>(null);
+  const [problem, setProblem] = useState<ImportError['reason'] | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   // An empty list shows greyed example names (also the placeholder); nothing can be drawn from them.
   const isSample = text.trim() === '';
   const entries = useMemo(() => parseEntries(isSample ? SAMPLE : text), [text, isSample]);
-  const { i18n } = useTranslation();
+
+  const edit = (next: string) => {
+    setProblem(null);
+    setText(next);
+  };
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const table = await readTable(file);
+      const titled = hasTitleRow(table);
+      const column = guessColumn(table, titled);
+      const next = importedText(table, column, titled);
+      edit(next);
+      setImported({ name: file.name, table, column, titled, text: next });
+      if (!isSample && next !== text) toast(t('import.replaced', { name: file.name }), () => edit(text));
+    } catch (error) {
+      setProblem(error instanceof ImportError ? error.reason : 'unreadable');
+    }
+  };
+  const reimport = (patch: Partial<Pick<Imported, 'column' | 'titled'>>) => {
+    if (!imported) return;
+    const next = { ...imported, ...patch };
+    next.text = importedText(next.table, next.column, next.titled);
+    setImported(next);
+    edit(next.text);
+  };
+  // Once the list is edited, sorted or drawn from, changing the column would throw that away.
+  const source = imported?.text === text && imported.table.length > 1 ? imported : null;
+  const adjustable = source && (source.titled || source.table[0]!.length > 1);
+
+  const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files');
+  const drop = {
+    onDragOver: (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      setDragging(true);
+    },
+    onDragLeave: (event: DragEvent) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+    },
+    onDrop: (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      setDragging(false);
+      void importFile(event.dataTransfer.files[0]);
+    },
+  };
 
   return (
     <ToolPage
@@ -56,7 +129,10 @@ export function RandomTool() {
       onTab={setMode}
     >
       <div className="grid items-stretch gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
-        <Card className="flex flex-col gap-2">
+        <Card
+          className={cn('flex flex-col gap-2', dragging && 'border-ac shadow-[0_0_0_3px_var(--acs)]')}
+          {...drop}
+        >
           <CardHeader
             as="label"
             htmlFor="random-entries"
@@ -67,26 +143,95 @@ export function RandomTool() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => setText(sortEntries(entries, i18n.language).join('\n'))}
+                  title={t('import.types')}
+                  onClick={() => fileInput.current?.click()}
+                  className="px-2"
+                >
+                  {t('import.button')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => edit(sortEntries(entries, i18n.language).join('\n'))}
                   disabled={isSample || entries.length < 2}
                   whyDisabled={isSample ? t('common:blocked.typeFirst') : t('common:blocked.needTwo')}
+                  className="px-2"
                 >
                   {t('sort')}
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => setText('')} disabled={!text}>
+                <Button variant="ghost" size="sm" onClick={() => edit('')} disabled={!text} className="px-2">
                   {t('common:actions.clear')}
                 </Button>
               </>
             }
           />
+          <input
+            ref={fileInput}
+            type="file"
+            accept={IMPORT_ACCEPT}
+            hidden
+            onChange={(event) => {
+              void importFile(event.target.files?.[0]);
+              event.target.value = '';
+            }}
+          />
+          {source && adjustable && (
+            <div className="flex flex-col gap-1.5 rounded-[10px] bg-sf2 p-2 pl-3">
+              <div className="flex items-center gap-2 text-[13px] text-tx2">
+                <Icon name="file" size={15} />
+                <span className="min-w-0 flex-1 truncate" title={source.name}>
+                  {source.name}
+                </span>
+                <IconButton
+                  icon="x"
+                  variant="ghost"
+                  size="sm"
+                  iconSize={14}
+                  label={t('common:actions.dismiss')}
+                  onClick={() => setImported(null)}
+                  className="-my-1 size-7"
+                />
+              </div>
+              {source.table[0]!.length > 1 && (
+                <Select
+                  aria-label={t('import.column')}
+                  value={source.column}
+                  onChange={(event) => reimport({ column: Number(event.target.value) })}
+                >
+                  {source.table[0]!.map((cell, column) => (
+                    <option key={column} value={column}>
+                      {source.titled && cell
+                        ? cell
+                        : t('import.columnOption', {
+                            n: column + 1,
+                            sample: columnEntries(source.table, column, source.titled)[0] ?? '',
+                          })}
+                    </option>
+                  ))}
+                </Select>
+              )}
+              <Check
+                label={t('import.titled')}
+                checked={source.titled}
+                onChange={(titled) => reimport({ titled })}
+              />
+            </div>
+          )}
           <Textarea
             id="random-entries"
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => edit(event.target.value)}
             placeholder={SAMPLE}
             className="min-h-60 flex-1 bg-bg lg:min-h-[380px]"
           />
-          <p className="m-0 text-[13px] text-mu">{t('hint')}</p>
+          {problem ? (
+            <p role="alert" className="m-0 flex items-start gap-1.5 text-[13px] text-bad">
+              <Icon name="alert" size={14} className="mt-0.5" />
+              {t(`import.errors.${problem}`)}
+            </p>
+          ) : (
+            <p className="m-0 text-[13px] text-mu">{t('hint')}</p>
+          )}
         </Card>
         {mode === 'wheel' ? (
           <Wheel
@@ -95,8 +240,9 @@ export function RandomTool() {
             onRemove={(name) =>
               setText((previous) => {
                 const list = parseEntries(previous);
-                list.splice(list.indexOf(name), 1);
-                return list.join('\n');
+                // The list can change while the wheel turns, for example by importing another file.
+                const index = list.indexOf(name);
+                return index < 0 ? previous : list.toSpliced(index, 1).join('\n');
               })
             }
           />

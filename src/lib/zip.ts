@@ -1,4 +1,4 @@
-/** Bounded ZIP access for Office and OpenDocument packages (fflate, loaded on first use). */
+/** Bounded ZIP access for Office and OpenDocument packages and spreadsheets (fflate, loaded on first use). */
 
 const MAX_ENTRIES = 5000;
 const MAX_TOTAL = 400 * 1024 * 1024;

@@ -1,8 +1,9 @@
 /** Detects a document's format and reads its metadata; cleans a copy on request. */
+
+import { isZip, readZip, writeZip } from '@/lib/zip';
 import { odfKind, officeKind, readOdf, readOffice, stripOdf, stripOffice, wantedPart } from './packages';
 import { isPdf, readPdf, stripPdf } from './pdf';
 import type { DocInfo, DocKind } from './types';
-import { isZip, readZip, writeZip } from './zip';
 
 export class UnsupportedDocument extends Error {
   constructor(readonly reason: 'legacy' | 'unknown') {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { strToU8, zipSync } from 'fflate';
 import { fresh, watch } from './helpers';
 
 // Reference tables: a click anywhere on a row uses that row, not only the first cell.
@@ -21,14 +22,136 @@ test('Phred table rows are clickable across the whole row', async ({ page }) => 
   await expect(page.locator('input').first()).toHaveValue('30');
 });
 
-test('Password suggestions copy when the row is clicked', async ({ page, context }) => {
+test('Passwords start hidden, copy while hidden and show on request', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await fresh(page);
   await page.goto('/password');
+  const output = page.locator('output');
   const item = page.locator('li', { has: page.getByRole('button', { name: /copy/i }) }).first();
-  const value = (await item.locator('span').first().innerText()).trim();
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  await expect(output).toContainText('•'.repeat(20));
+
+  // A click anywhere on a suggestion's row copies it, without the password being on the page.
   await item.locator('span').first().click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(value);
+  const suggestion = await clipboard();
+  expect(suggestion).toHaveLength(20);
+  await page.getByRole('button', { name: 'Copy', exact: true }).click();
+  await expect.poll(clipboard).not.toBe(suggestion);
+  const password = await clipboard();
+  const html = await page.content();
+  for (const secret of [password, suggestion]) {
+    const escaped = await page.evaluate((text) => {
+      const node = document.createElement('p');
+      node.title = text;
+      node.textContent = text;
+      return [node.innerHTML, node.title];
+    }, secret);
+    for (const form of escaped) expect(html).not.toContain(form);
+  }
+
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(output).toHaveText(password);
+  await expect(item.locator('span').first()).toHaveText(suggestion);
+  await page.reload();
+  await expect(output).toContainText('•');
+});
+
+test('Random Picker imports lists from text, CSV and Excel files', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/random');
+  const list = page.getByRole('textbox', { name: /^Entries/ });
+  const input = page.locator('input[type=file]');
+  await input.setInputFiles({
+    name: 'names.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Amy\r\nBen\n'),
+  });
+  await expect(list).toHaveValue('Amy\nBen');
+  await expect(page.getByLabel('Column')).toHaveCount(0);
+
+  // A table: the name column is found, another one can be chosen, and the old list can come back.
+  const csv = 'No.,Name,Team\n1,Chloe,Red\n2,Diego,Blue\n';
+  await input.setInputFiles({ name: 'team.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await expect(list).toHaveValue('Chloe\nDiego');
+  await page.getByLabel('Column').selectOption('Team');
+  await expect(list).toHaveValue('Red\nBlue');
+  await page.getByLabel('First row is a title').uncheck();
+  await expect(list).toHaveValue('Team\nRed\nBlue');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(list).toHaveValue('Amy\nBen');
+  await expect(page.getByLabel('Column')).toHaveCount(0);
+
+  const xlsx = zipSync({
+    'xl/workbook.xml': strToU8(
+      '<workbook xmlns:r="r"><sheets><sheet name="A" r:id="r1"/></sheets></workbook>',
+    ),
+    'xl/_rels/workbook.xml.rels': strToU8(
+      '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
+    ),
+    'xl/sharedStrings.xml': strToU8('<sst><si><t>王小明</t></si><si><t>林志明</t></si></sst>'),
+    'xl/worksheets/sheet1.xml': strToU8(
+      '<worksheet><sheetData><row><c r="A1" t="s"><v>0</v></c></row><row><c r="A2" t="s"><v>1</v></c></row></sheetData></worksheet>',
+    ),
+  });
+  await input.setInputFiles({ name: 'class.xlsx', mimeType: '', buffer: Buffer.from(xlsx) });
+  await expect(list).toHaveValue('王小明\n林志明');
+
+  // A file it cannot use says so and leaves the list alone.
+  await input.setInputFiles({
+    name: 'photo.csv',
+    mimeType: '',
+    buffer: readFileSync('e2e/fixtures/gps.jpg'),
+  });
+  await expect(page.getByRole('alert')).toContainText('That file can’t be read.');
+  await expect(list).toHaveValue('王小明\n林志明');
+  expectClean();
+});
+
+test('Random Picker imports a dropped file', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/random');
+  const list = page.getByRole('textbox', { name: /^Entries/ });
+  await list.evaluate((area) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File(['Ella\nFarah'], 'names.txt'));
+    for (const type of ['dragover', 'drop'])
+      area.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }));
+  });
+  await expect(list).toHaveValue('Ella\nFarah');
+});
+
+test('Markdown editor shows caret position, words, characters and lines', async ({ page }) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  await page.goto('/markdown');
+  const editor = page.getByRole('textbox', { name: 'Markdown source' });
+  await expect(page.getByText('0 words')).toBeVisible();
+  await editor.fill('# 週會\n\n- [x] done 👍🏽\n');
+  for (const text of ['4 words', '19 characters', '4 lines', 'Ln 4, Col 1'])
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Shift+End');
+  await expect(page.getByText('Ln 3, Col 1')).toBeVisible();
+  await expect(page.getByText('(12 selected)')).toBeVisible();
+
+  // Unticking a task in the source unticks it in the preview.
+  const box = page.getByRole('checkbox', { name: /done/ });
+  await expect(box).toBeChecked();
+  await editor.fill('- [ ] done');
+  await expect(box).not.toBeChecked();
+
+  // An opened file starts at the top, whatever its line endings.
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'a.md', mimeType: 'text/markdown', buffer: Buffer.from('one\r\ntwo\r\n') });
+  for (const text of ['Ln 1, Col 1', '2 words', '8 characters', '3 lines'])
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Code to image' }).click();
+  await page.getByRole('textbox', { name: 'Code' }).fill('let a = 1;\nlet b = 2;');
+  await expect(page.getByText('2 lines', { exact: true })).toBeVisible();
+  expectClean();
 });
 
 test('Codon Table: a codon or an amino acid selects every synonymous codon', async ({ page }) => {
