@@ -211,34 +211,36 @@ export async function silentVideo(file: Blob, onProgress: (value: number) => voi
   );
 }
 
-/** Peak levels (0–1) at `bins` evenly spaced points, or null when the audio can't be decoded here. */
-export async function waveform(file: Blob, duration: number, bins = 96): Promise<number[] | null> {
-  // An AVI would have to be read end to end first; the waveform is skipped there.
-  if (await (await loadAvi()).isAvi(file)) return null;
-  const mb = await loadMediabunny();
-  const input = await openInput(file);
+const sources = new WeakMap<Blob, Promise<Blob | null>>();
+
+/** The file to decode audio from: the file itself, or for an AVI its audio copied into WAV or MP3. */
+export function audioSource(file: Blob): Promise<Blob | null> {
+  let source = sources.get(file);
+  if (!source) {
+    source = loadAvi().then(async (avi) => {
+      if (!(await avi.isAvi(file))) return file;
+      return avi
+        .extractAviAudio(file, () => undefined)
+        .then(
+          ({ blob }) => blob,
+          () => null,
+        );
+    });
+    sources.set(file, source);
+  }
+  return source;
+}
+
+/** Whether this browser can decode the audio track, which MP3 and WAV exports need. */
+export async function canDecodeAudio(file: Blob): Promise<boolean> {
+  const source = await audioSource(file);
+  if (!source) return false;
+  const input = await openInput(source);
   try {
     const track = await input.getPrimaryAudioTrack();
-    if (!track || !(await track.canDecode()) || !(duration > 0)) return null;
-    const sink = new mb.AudioSampleSink(track);
-    const times = Array.from({ length: bins }, (_, i) => ((i + 0.5) / bins) * duration);
-    const peaks: number[] = [];
-    for await (const sample of sink.samplesAtTimestamps(times)) {
-      if (!sample) {
-        peaks.push(0);
-        continue;
-      }
-      const data = new Float32Array(sample.allocationSize({ planeIndex: 0, format: 'f32-planar' }) / 4);
-      sample.copyTo(data, { planeIndex: 0, format: 'f32-planar' });
-      let peak = 0;
-      for (const value of data) peak = Math.max(peak, Math.abs(value));
-      peaks.push(peak);
-      sample.close();
-    }
-    const top = Math.max(...peaks, 0.001);
-    return peaks.map((peak) => peak / top);
+    return Boolean(track && (await track.canDecode()));
   } catch {
-    return null;
+    return false;
   } finally {
     input.dispose();
   }

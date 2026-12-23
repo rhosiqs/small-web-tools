@@ -348,24 +348,22 @@ async function walkMovi(file: Blob, avi: Layout, visit: Visit, onProgress: (valu
     const end = Math.min(file.size, riff.offset + 8 + riff.size);
     const top = await children(reader, riff.offset + 12, end);
     for (const movi of top.filter((chunk) => chunk.type === 'movi')) {
-      const stack: [number, number][] = [[movi.offset + 12, Math.min(end, movi.offset + 8 + movi.size)]];
-      while (stack.length) {
-        const [from, to] = stack.pop() as [number, number];
-        let offset = from;
-        let steps = 0;
-        while (offset + 8 <= to) {
-          const head = await reader.read(offset, 12);
-          if (head.byteLength < 8) break;
-          const id = fourcc(head);
-          const size = head.getUint32(4, true);
-          if (id === 'LIST' && head.byteLength >= 12) {
-            stack.push([offset + 12, Math.min(to, offset + 8 + size)]);
-          } else {
-            visit({ id, offset, size });
-          }
-          offset += 8 + size + (size & 1);
-          if (++steps % 2000 === 0) onProgress(offset / file.size);
+      const to = Math.min(end, movi.offset + 8 + movi.size);
+      let offset = movi.offset + 12;
+      let steps = 0;
+      while (offset + 8 <= to) {
+        const head = await reader.read(offset, 12);
+        if (head.byteLength < 8) break;
+        const id = fourcc(head);
+        if (id === 'LIST') {
+          // Step into a rec list, so its chunks come in the order they play.
+          offset += 12;
+          continue;
         }
+        const size = head.getUint32(4, true);
+        visit({ id, offset, size });
+        offset += 8 + size + (size & 1);
+        if (++steps % 2000 === 0) onProgress(offset / file.size);
       }
     }
   }
@@ -480,30 +478,28 @@ export async function silentAvi(file: Blob, onProgress: (value: number) => void)
   return apply(file, patches);
 }
 
-/** The first frame of a Motion JPEG stream, for a preview picture. Null for other codecs. */
-export async function aviPoster(file: Blob): Promise<Blob | null> {
+/**
+ * The frames of a Motion JPEG stream, in order, for showing the picture at any time. Null for other
+ * codecs, which need a decoder. `onFirst` gets the first frame at once; finding them all takes a walk
+ * through the file.
+ */
+export async function aviFrames(file: Blob, onFirst: (frame: Blob) => void): Promise<Blob[] | null> {
   const avi = await layout(file);
   const vids = avi.streams.find((stream) => stream.kind === 'vids');
   if (!vids || videoCodec(vids) !== 'MJPEG') return null;
-  const reader = new Reader(file);
-  const first = avi.riffs[0] as Chunk;
-  const top = await children(reader, first.offset + 12, Math.min(file.size, first.offset + 8 + first.size));
-  const movi = top.find((chunk) => chunk.type === 'movi');
-  if (!movi) return null;
-  let offset = movi.offset + 12;
-  const end = movi.offset + 8 + movi.size;
-  for (let steps = 0; offset + 8 <= end && steps < 500; steps += 1) {
-    const head = await reader.read(offset, 12);
-    const id = fourcc(head);
-    const size = head.getUint32(4, true);
-    if (id === 'LIST') {
-      offset += 12;
-      continue;
-    }
-    if (streamOf(id) === vids.index && /^\d\dd[cb]$/.test(id) && size > 0) {
-      return file.slice(offset + 8, offset + 8 + size, 'image/jpeg');
-    }
-    offset += 8 + size + (size & 1);
-  }
-  return null;
+  const frames: Blob[] = [];
+  await walkMovi(
+    file,
+    avi,
+    ({ id, offset, size }) => {
+      if (streamOf(id) !== vids.index || !/^\d\dd[cb]$/.test(id)) return;
+      // An empty chunk means "same picture as before".
+      const frame = size > 0 ? file.slice(offset + 8, offset + 8 + size, 'image/jpeg') : frames.at(-1);
+      if (!frame) return;
+      if (!frames.length) onFirst(frame);
+      frames.push(frame);
+    },
+    () => undefined,
+  );
+  return frames;
 }

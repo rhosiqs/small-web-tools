@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
 import { useFileList } from '@/components/meta/MetaKit';
@@ -13,18 +13,22 @@ import { registerStrings } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { baseName, safeFileName, saveBlob, saveText } from '@/lib/download';
 import { formatSize, prettyName } from '@/lib/format';
+import { useWindowDrop } from '@/lib/useWindowDrop';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
 import { clock, inspectMedia, type MediaInfo } from './inspect';
+import { AviMonitor, Monitor } from './Monitor';
+import { Player } from './player';
 import {
   type AudioChoice,
+  canDecodeAudio,
   extractAudio,
   type Job,
   removeTags,
   silentVideo,
   UnsupportedMedia,
-  waveform,
 } from './process';
+import { Timeline } from './Timeline';
 
 registerStrings('media', en, zh);
 
@@ -56,7 +60,7 @@ export function MediaTool() {
   const [running, setRunning] = useState<Running | null>(null);
   const runningRef = useRef<Running | null>(null);
   runningRef.current = running;
-  const { add, setBusy } = files;
+  const { add, setBusy, setSelected } = files;
   const number = useCallback(
     (value: number, digits = 0) =>
       new Intl.NumberFormat(i18n.language, { maximumFractionDigits: digits }).format(value),
@@ -66,11 +70,16 @@ export function MediaTool() {
   const addFiles = useCallback(
     async (list: File[]) => {
       setBusy((count) => count + list.length);
+      let first = true;
       for (const file of list) {
         try {
           const info = await inspectMedia(file);
           if (!info.video && !info.audio) throw new Error('no tracks');
-          add({ id: nextId++, file, url: URL.createObjectURL(file), info, cleaned: null });
+          const id = nextId++;
+          add({ id, file, url: URL.createObjectURL(file), info, cleaned: null });
+          // Adding a file while another is open means "show me this one".
+          if (first) setSelected(id);
+          first = false;
         } catch {
           setErrors((all) => [t('unreadable', { name: file.name }), ...all].slice(0, 3));
         } finally {
@@ -78,12 +87,20 @@ export function MediaTool() {
         }
       }
     },
-    [add, setBusy, t],
+    [add, setBusy, setSelected, t],
   );
 
   useEffect(() => () => runningRef.current?.job?.cancel(), []);
 
   const current = files.current;
+  const id = current?.id;
+  const info = current?.info;
+  // One playhead per file; tag changes on the same file keep it.
+  const player = useMemo(
+    () => (id && info ? new Player(info.duration, info.video?.fps ?? null, info.playable !== false) : null),
+    [id, info],
+  );
+  const dragging = useWindowDrop((list) => void addFiles(list), files.items.length > 0);
   const effectiveTab: Tab = tab === 'split' && !current?.info.video ? 'info' : tab;
 
   const start = async (
@@ -162,26 +179,52 @@ export function MediaTool() {
 
   return (
     <ToolPage id="media">
-      <div className="flex flex-col gap-4">
+      <div className="relative flex flex-col gap-4">
+        {dragging > 0 && (
+          <div className="pointer-events-none absolute -inset-1 z-10 flex items-center justify-center rounded-[16px] border-2 border-dashed border-ac bg-acs/95 font-semibold text-ac">
+            {t('common:states.release', { count: dragging })}
+          </div>
+        )}
         {errorList}
-        <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-          <FileList
-            items={files.items}
-            activeId={current?.id ?? null}
-            busy={files.busy > 0}
-            onSelect={files.setSelected}
-            onRemove={files.remove}
-            onFiles={(list) => void addFiles(list)}
-          />
-          {current && (
+        <div className="grid items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-4">
+            {current?.info.video &&
+              player &&
+              (current.info.playable === false ? (
+                <AviMonitor key={current.id} player={player} file={current.file} />
+              ) : (
+                <Monitor key={current.id} player={player} file={current.file} url={current.url} />
+              ))}
+            <FileList
+              items={files.items}
+              activeId={current?.id ?? null}
+              busy={files.busy > 0}
+              onSelect={files.setSelected}
+              onRemove={files.remove}
+              onFiles={(list) => void addFiles(list)}
+            />
+          </div>
+          {current && player && (
             <Card className="overflow-hidden p-0 sm:p-0">
               <Header item={current} onJson={exportJson} number={number} />
+              {!current.info.video && (
+                // biome-ignore lint/a11y/useMediaCaption: the person's own file; no captions exist
+                <audio key={current.id} ref={player.attach} src={current.url} preload="auto" hidden />
+              )}
+              {player.duration > 0 && (
+                <Timeline
+                  key={current.id}
+                  player={player}
+                  file={current.file}
+                  channels={current.info.audio?.channels ?? 0}
+                />
+              )}
               <Tabs
                 value={effectiveTab}
                 onChange={setTab}
                 label={t('sections')}
                 idPrefix="media"
-                className="px-3"
+                className="border-t px-3"
                 options={[
                   { value: 'info' as const, label: t('tabs.info') },
                   { value: 'tags' as const, label: t('tabs.tags') },
@@ -264,14 +307,14 @@ function FileList({
           }}
         />
       </div>
-      <ul className="m-0 list-none border-bd border-t p-0">
+      <ul className="m-0 max-h-[214px] list-none overflow-y-auto border-bd border-t p-0 lg:max-h-[366px]">
         {items.map((item) => {
           const on = item.id === activeId;
           return (
             <li
               key={item.id}
               className={cn(
-                'group relative flex items-center gap-3 border-bd border-b px-4 py-2.5',
+                'group relative flex items-center gap-3 border-bd border-b px-4 py-2.5 last:border-b-0',
                 on && 'bg-acs shadow-[inset_3px_0_0_var(--color-ac)]',
               )}
             >
@@ -302,11 +345,8 @@ function FileList({
             </li>
           );
         })}
-        {busy && (
-          <li className="border-bd border-b px-4 py-3 text-[13.5px] text-mu">{t('common:meta.reading')}</li>
-        )}
+        {busy && <li className="px-4 py-3 text-[13.5px] text-mu">{t('common:meta.reading')}</li>}
       </ul>
-      <DropZone onFiles={onFiles} accept={ACCEPT} types={t('emptyHint')} className="m-3 min-h-24 py-4" />
     </Card>
   );
 }
@@ -316,7 +356,6 @@ type NumberFormat = (value: number, digits?: number) => string;
 function Header({ item, onJson, number }: { item: Item; onJson: () => void; number: NumberFormat }) {
   const { t } = useTranslation('media');
   const { info } = item;
-  const [playing, setPlaying] = useState(false);
   const chips = [
     info.video?.codec.split(' ')[0],
     info.video && `${info.video.width} × ${info.video.height}`,
@@ -329,44 +368,8 @@ function Header({ item, onJson, number }: { item: Item; onJson: () => void; numb
     item.file.size && info.duration ? `${number((item.file.size * 8) / info.duration / 1e6, 1)} Mb/s` : '',
   ].filter(Boolean) as string[];
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 p-4 sm:grid-cols-[168px_minmax(0,1fr)_auto]">
-      {info.video && info.playable === false ? (
-        <AviPreview item={item} />
-      ) : info.video ? (
-        <div className="relative col-span-2 aspect-video w-full overflow-hidden rounded-[12px] bg-[#1A1916] sm:col-span-1 sm:h-[94px]">
-          <video
-            key={item.url}
-            src={`${item.url}#t=0.1`}
-            preload="metadata"
-            controls={playing}
-            muted={!playing}
-            playsInline
-            className="size-full object-cover"
-          />
-          {!playing && (
-            <button
-              type="button"
-              onClick={(event) => {
-                setPlaying(true);
-                const video = event.currentTarget.parentElement?.querySelector('video');
-                void video?.play().catch(() => undefined);
-              }}
-              aria-label={t('play', { name: item.file.name })}
-              className="absolute inset-0 flex cursor-pointer items-center justify-center text-white"
-            >
-              <Icon name="play" size={26} />
-              <span className="absolute right-1.5 bottom-1.5 rounded-[5px] bg-black/60 px-1.5 py-px font-mono text-[11.5px]">
-                {clock(info.duration, true)}
-              </span>
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="col-span-2 flex h-[94px] w-full items-center justify-center rounded-[12px] bg-sf2 text-tx2 sm:col-span-1">
-          <Icon name="music" size={30} />
-        </div>
-      )}
-      <div className="min-w-0 flex-1">
+    <div className="flex items-start justify-between gap-4 p-4">
+      <div className="min-w-0">
         <h2 className="m-0 truncate font-head text-[19px] font-bold">{item.file.name}</h2>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {chips.map((chip) => (
@@ -378,16 +381,6 @@ function Header({ item, onJson, number }: { item: Item; onJson: () => void; numb
             </span>
           ))}
         </div>
-        {!info.video && (
-          // biome-ignore lint/a11y/useMediaCaption: a preview of the person's own file; no captions exist
-          <audio
-            key={item.url}
-            src={item.url}
-            controls
-            preload="metadata"
-            className="mt-2 h-9 w-full max-w-md"
-          />
-        )}
       </div>
       <Button variant="secondary" onClick={onJson}>
         {t('exportJson')}
@@ -548,26 +541,6 @@ function TagsPanel({
   );
 }
 
-function Waveform({ peaks }: { peaks: number[] | null }) {
-  const { t } = useTranslation('media');
-  const bars = peaks ?? Array.from({ length: 96 }, () => 0.06);
-  return (
-    <div
-      role="img"
-      aria-label={t('waveform')}
-      className="flex h-16 items-center gap-[2px] rounded-[12px] bg-sf2 px-3"
-    >
-      {bars.map((peak, index) => (
-        <span
-          key={index}
-          className={cn('flex-1 rounded-full', peaks ? 'bg-ac/80' : 'bg-bd2')}
-          style={{ height: `${Math.max(6, peak * 100)}%` }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function SplitPanel({
   item,
   running,
@@ -584,15 +557,14 @@ function SplitPanel({
   const { t, i18n } = useTranslation('media');
   const { info } = item;
   const [choice, setChoice] = useState<AudioChoice>('original');
-  const [peaks, setPeaks] = useState<number[] | null | undefined>(undefined);
+  const [canDecode, setCanDecode] = useState(true);
   useEffect(() => {
     let live = true;
-    if (info.audio) void waveform(item.file, info.duration).then((value) => live && setPeaks(value));
+    if (info.audio) void canDecodeAudio(item.file).then((value) => live && setCanDecode(value));
     return () => {
       live = false;
     };
-  }, [item.file, info.audio, info.duration]);
-  const canDecode = peaks !== null;
+  }, [item.file, info.audio]);
   const audioBits = info.audio?.bitrate ?? 128_000;
   const audioSize =
     choice === 'mp3'
@@ -607,7 +579,6 @@ function SplitPanel({
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      {info.audio && <Waveform peaks={peaks ?? null} />}
       <div className="grid gap-4 md:grid-cols-2">
         <section className="flex flex-col gap-3 rounded-[14px] border border-bd p-4">
           <h3 className="m-0 font-head text-[16px] font-bold">{t('audioOnly')}</h3>
@@ -638,7 +609,7 @@ function SplitPanel({
                   </label>
                 ))}
               </fieldset>
-              {peaks === null && <p className="m-0 text-[13px] text-mu">{t('cantDecode')}</p>}
+              {!canDecode && <p className="m-0 text-[13px] text-mu">{t('cantDecode')}</p>}
               <div className="mt-auto flex items-center gap-3">
                 <Button variant="accent" icon="download" disabled={busy} onClick={() => onAudio(choice)}>
                   {t('save')}
@@ -673,44 +644,6 @@ function SplitPanel({
           onCancel={() => running.job?.cancel()}
         />
       )}
-    </div>
-  );
-}
-
-/** Browsers can't play AVI: show the first frame when it is Motion JPEG, otherwise a video icon. */
-function AviPreview({ item }: { item: Item }) {
-  const { t } = useTranslation('media');
-  const [poster, setPoster] = useState<string | null>(null);
-  useEffect(() => {
-    let url: string | null = null;
-    let live = true;
-    void import('./avi')
-      .then(({ aviPoster }) => aviPoster(item.file))
-      .then((blob) => {
-        if (!blob || !live) return;
-        url = URL.createObjectURL(blob);
-        setPoster(url);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-      if (url) URL.revokeObjectURL(url);
-      setPoster(null);
-    };
-  }, [item.file]);
-  return (
-    <div
-      className="relative col-span-2 flex aspect-video w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#1A1916] text-white/70 sm:col-span-1 sm:h-[94px]"
-      title={t('noPlayback')}
-    >
-      {poster ? (
-        <img src={poster} alt="" className="size-full object-cover" />
-      ) : (
-        <Icon name="video" size={26} />
-      )}
-      <span className="absolute right-1.5 bottom-1.5 rounded-[5px] bg-black/60 px-1.5 py-px font-mono text-[11.5px] text-white">
-        {clock(item.info.duration, true)}
-      </span>
     </div>
   );
 }
