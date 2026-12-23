@@ -23,6 +23,7 @@ import {
 registerStrings('phred', en, zh);
 
 const MARKS = [10, 20, 30, 40, 60] as const;
+const SCALE_MAX = 60;
 const TABLE = [0, 3, 10, 13, 20, 30, 37, 40, 50, 60] as const;
 
 export function PhredTool() {
@@ -130,17 +131,31 @@ export function PhredTool() {
             title={t('scale')}
             actions={<span className="text-[13px] text-mu">{t('scaleHint')}</span>}
           />
-          <div className="relative mt-1 mb-8 h-3" role="img" aria-label={t('scaleLabel')}>
+          <div className="relative mt-1 mb-8 h-3">
+            {/* The native slider is invisible but takes the mouse, touch and keyboard. It reaches half a
+                thumb past each end, so its 24px thumb stays centred on the marker drawn below. */}
+            <input
+              type="range"
+              min={0}
+              max={SCALE_MAX}
+              step={1}
+              value={Math.min(SCALE_MAX, rounded)}
+              aria-label={t('scaleLabel')}
+              aria-valuetext={`Q${Number(q.toFixed(2))}`}
+              onChange={(event) => pickQ(Number(event.target.value))}
+              className="peer absolute -top-2.5 -left-3 z-10 m-0 h-8 w-[calc(100%+24px)] cursor-grab touch-pan-y appearance-none opacity-0 active:cursor-grabbing [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:h-8 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:appearance-none"
+            />
             <div className="h-3 rounded-full bg-[linear-gradient(90deg,#b42318,#d97706_33%,#65a30d_55%,#15803d_75%,#166534)]" />
             <div
-              className="absolute top-[-4px] h-5 w-1.5 -translate-x-1/2 rounded-full border border-bd2 bg-sf shadow"
-              style={{ left: `${Math.min(100, (q / 60) * 100)}%` }}
+              className="absolute -top-1.5 h-6 w-3 -translate-x-1/2 rounded-full border border-black/40 bg-white shadow peer-hover:border-black peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ac"
+              style={{ left: `${Math.min(100, (q / SCALE_MAX) * 100)}%` }}
             />
             {[0, 10, 20, 30, 40, 50, 60].map((tick) => (
               <span
                 key={tick}
-                className="absolute top-5 -translate-x-1/2 font-mono text-[11px] text-mu first:translate-x-0 last:-translate-x-full"
-                style={{ left: `${(tick / 60) * 100}%` }}
+                aria-hidden="true"
+                className="absolute top-5 -translate-x-1/2 font-mono text-[11px] text-mu first-of-type:translate-x-0 last:-translate-x-full"
+                style={{ left: `${(tick / SCALE_MAX) * 100}%` }}
               >
                 Q{tick}
               </span>
