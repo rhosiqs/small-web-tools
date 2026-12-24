@@ -14,11 +14,13 @@ const zh: Mirror<typeof en> = {
   consentText:
     '你輸入的網址會送到我們的伺服器，由它向該第三方網站讀取公開的 HTML 與 CSS，對方看到的是我們的伺服器，不是你。之後預覽會由你的瀏覽器直接向字型主機載入字型，對方會看到你的 IP 位址；若主機拒絕，改由我們的伺服器代抓該字型檔，對方看到的是我們的伺服器。不會儲存任何資料。',
   allow: '允許並掃描',
-  summary: '{{host}} 上有 {{families}}、{{files}}',
+  summary: '{{host}} 上有 {{families}}',
   familyCount_one: '{{count}} 個字族',
   familyCount_other: '{{count}} 個字族',
   fileCount_one: '{{count}} 個字型檔',
   fileCount_other: '{{count}} 個字型檔',
+  splitCount_one: '依字元分割成 {{count}} 個檔案',
+  splitCount_other: '依字元分割成 {{count}} 個檔案',
   previewText: '預覽文字',
   copyCss: '複製 CSS',
   roles: { headings: '標題', body: '內文', code: '程式碼' },
@@ -28,6 +30,7 @@ const zh: Mirror<typeof en> = {
   variableRange: '可變字重 {{range}}',
   similar: '相似的免費字型',
   previewBlocked: '無法載入這個字型來預覽',
+  previewMissing: '這個字型不含其中部分字元，改以系統字型顯示',
   none: '找不到網頁字型。這個頁面可能使用系統字型，或在開啟後才用程式載入字型。',
   truncated: '已達大小上限，可能有字型沒被找到。',
   footnote:

@@ -11,11 +11,13 @@ const en = {
   consentText:
     'The address you type goes to our server, which fetches that third-party site’s public HTML and CSS; the site sees our server, not you. Previews then load each font straight from its host, which sees your IP address; if a host refuses, our server fetches that font file instead and the host sees our server. Nothing is stored.',
   allow: 'Allow and scan',
-  summary: '{{families}}, {{files}} on {{host}}',
+  summary: '{{families}} on {{host}}',
   familyCount_one: '{{count}} family',
   familyCount_other: '{{count}} families',
   fileCount_one: '{{count}} font file',
   fileCount_other: '{{count}} font files',
+  splitCount_one: '{{count}} file, split by character',
+  splitCount_other: '{{count}} files, split by character',
   previewText: 'Preview text',
   copyCss: 'Copy CSS',
   roles: { headings: 'Headings', body: 'Body text', code: 'Code' },
@@ -25,6 +27,7 @@ const en = {
   variableRange: 'variable weight {{range}}',
   similar: 'Similar free fonts',
   previewBlocked: 'This font couldn’t be loaded for a preview',
+  previewMissing: 'This font doesn’t include some of these characters, so a system font shows them',
   none: 'No web fonts found. The page may use system fonts, or load fonts with scripts after it opens.',
   truncated: 'Stopped at the size limit, so some fonts may be missing.',
   footnote:

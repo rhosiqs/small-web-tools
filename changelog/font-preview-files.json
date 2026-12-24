@@ -1,0 +1,4 @@
+{
+  "en": "Font Extractor: previews now load the files that hold the preview text, so large fonts split into many files show correctly, and the result says when files are parts of one font.",
+  "zh-TW": "字型擷取：預覽會載入真正含有預覽文字的字型檔，分割成許多檔案的大型字型也能正確顯示；結果也會說明多個檔案其實屬於同一個字型。"
+}

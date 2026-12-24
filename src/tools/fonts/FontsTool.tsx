@@ -10,7 +10,7 @@ import { registerStrings } from '@/i18n';
 import { type ApiFailure, getJson } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useServerConsent } from '@/lib/consent';
-import type { FontFamilyInfo, FontsResponse } from '@/shared/api';
+import type { FontFaceInfo, FontFamilyInfo, FontsResponse } from '@/shared/api';
 import {
   familyCss,
   heaviest,
@@ -22,6 +22,7 @@ import {
 } from './describe';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
+import { facesForText, isSplit } from './pickFaces';
 
 registerStrings('fonts', en, zh);
 
@@ -43,62 +44,98 @@ export function looksLikeSite(text: string) {
   }
 }
 
-const release = (faces: FontFace[]) => {
-  for (const face of faces) document.fonts.delete(face);
+type Preview = {
+  /** The CSS family that holds the loaded files. */
+  name: string;
+  status: 'loading' | 'ready' | 'missing' | 'blocked';
 };
 
 /**
- * Load a family for its preview. Each face loads straight from its host first; when the host
- * refuses cross-origin use (no CORS), the face is fetched once more through our server.
- * Resolves to the CSS family to use, or null when neither works. Faces are dropped from the page
- * once another scan replaces them or the row goes away.
+ * Loads a family's files into the page under a private name, one by one as texts need them. Each
+ * loads straight from its host first; when the host refuses cross-origin use (no CORS), it and the
+ * host's later files are fetched through our server.
  */
-function usePreviewFamily(family: FontFamilyInfo): string | null | undefined {
-  const [state, setState] = useState<string | null | undefined>(undefined);
-  const shown = useRef<FontFace[]>([]);
-  useEffect(() => () => release(shown.current), []);
-  useEffect(() => {
-    let live = true;
-    const loaded: FontFace[] = [];
-    const show = (name: string | null) => {
-      if (!live) return;
-      release(shown.current);
-      shown.current = loaded;
-      setState(name);
-    };
-    const alias = `swt-preview-${family.family.replace(/[^a-z0-9]/gi, '')}-${Math.random().toString(36).slice(2, 7)}`;
-    const faces = family.faces.filter((face) => face.url !== 'data:').slice(0, 6);
-    if (!faces.length) {
-      show(null);
-      return;
+function fontLoader(family: FontFamilyInfo) {
+  const name = `swt-preview-${family.family.replace(/[^a-z0-9]/gi, '')}-${Math.random().toString(36).slice(2, 7)}`;
+  const files = new Map<FontFaceInfo, Promise<boolean>>();
+  const shown: FontFace[] = [];
+  const refused = new Set<string>();
+  let closed = false;
+
+  const add = async (face: FontFaceInfo, url: string) => {
+    const descriptor: FontFaceDescriptors = { weight: face.weight, style: face.style };
+    if (face.unicodeRange) descriptor.unicodeRange = face.unicodeRange;
+    const font = await new FontFace(name, `url(${JSON.stringify(url)})`, descriptor).load();
+    if (closed) return;
+    document.fonts.add(font);
+    shown.push(font);
+  };
+  const fetchFile = async (face: FontFaceInfo) => {
+    const { host } = new URL(face.url);
+    if (!refused.has(host)) {
+      try {
+        await add(face, face.url);
+        return true;
+      } catch {
+        refused.add(host);
+      }
     }
-    const loadFrom = (face: FontFamilyInfo['faces'][number], url: string) => {
-      const descriptor: FontFaceDescriptors = { weight: face.weight, style: face.style };
-      if (face.unicodeRange) descriptor.unicodeRange = face.unicodeRange;
-      const font = new FontFace(alias, `url(${JSON.stringify(url)})`, descriptor);
-      return font.load().then((done) => {
-        if (!live) return;
-        document.fonts.add(done);
-        loaded.push(done);
-      });
-    };
-    const direct = faces.map((face) => loadFrom(face, face.url));
-    void Promise.any(direct)
-      .catch(() =>
-        Promise.any(
-          faces.map((face) => loadFrom(face, `/api/font-file?url=${encodeURIComponent(face.url)}`)),
-        ),
-      )
-      .then(
-        () => show(alias),
-        () => show(null),
+    try {
+      await add(face, `/api/font-file?url=${encodeURIComponent(face.url)}`);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  return {
+    name,
+    /** Resolves to whether every file loaded. A file that failed is tried again next time. */
+    async load(faces: FontFaceInfo[]) {
+      const loaded = await Promise.all(
+        faces.map((face) => {
+          const file = files.get(face) ?? fetchFile(face);
+          files.set(face, file);
+          return file.then((ok) => {
+            if (!ok) files.delete(face);
+            return ok;
+          });
+        }),
       );
+      return loaded.every(Boolean);
+    },
+    close() {
+      closed = true;
+      for (const font of shown) document.fonts.delete(font);
+    },
+  };
+}
+
+/** Load what a family needs to show a text at a weight. */
+function usePreview(family: FontFamilyInfo, text: string, weight: number): Preview {
+  const [preview, setPreview] = useState<Preview>({ name: '', status: 'loading' });
+  const loader = useRef<ReturnType<typeof fontLoader> | null>(null);
+  useEffect(() => {
+    const current = fontLoader(family);
+    loader.current = current;
+    return () => current.close();
+  }, [family]);
+  useEffect(() => {
+    const current = loader.current;
+    if (!current) return;
+    let live = true;
+    const { faces, missing } = facesForText(family.faces, text, weight);
+    const embedded = family.faces.every((face) => face.url === 'data:');
+    void current.load(faces).then((ok) => {
+      if (!live) return;
+      const status = embedded || !ok ? 'blocked' : missing ? 'missing' : 'ready';
+      setPreview({ name: current.name, status });
+    });
     return () => {
       live = false;
-      if (shown.current !== loaded) release(loaded);
     };
-  }, [family]);
-  return state;
+  }, [family, text, weight]);
+  return preview;
 }
 
 const SAMPLE_TEXT = 'Small tools, big help 123';
@@ -135,7 +172,6 @@ export function FontsTool() {
     void scan();
   };
 
-  const files = result?.families.reduce((sum, family) => sum + family.faces.length, 0) ?? 0;
   const host = result ? new URL(result.page).host : '';
   const css = useMemo(() => (result ? familyCss(result.families) : ''), [result]);
 
@@ -243,7 +279,6 @@ export function FontsTool() {
             <h2 className="m-0 font-head text-[16px] font-bold">
               {t('summary', {
                 families: t('familyCount', { count: result.families.length }),
-                files: t('fileCount', { count: files }),
                 host,
               })}
             </h2>
@@ -272,7 +307,7 @@ export function FontsTool() {
                 <FamilyRow
                   key={family.family}
                   family={family}
-                  sample={sample || SAMPLE_TEXT}
+                  sample={sample.trim() || SAMPLE_TEXT}
                   pageHost={host}
                 />
               ))}
@@ -295,7 +330,8 @@ function FamilyRow({
   pageHost: string;
 }) {
   const { t } = useTranslation('fonts');
-  const preview = usePreviewFamily(family);
+  const weight = heaviest(family.faces) >= 700 && family.roles.includes('headings') ? 700 : 400;
+  const preview = usePreview(family, sample, weight);
   const variable = family.faces.some(isVariable);
   const formats = [...new Set(family.faces.map((face) => face.format.toUpperCase()))].join(', ');
   const scripts = scriptsOf(family.faces);
@@ -309,7 +345,8 @@ function FamilyRow({
     .join(' · ');
   const formatLine = [
     formats,
-    variable && range ? t('variableRange', { range }) : t('fileCount', { count: family.faces.length }),
+    variable && range ? t('variableRange', { range }) : '',
+    t(isSplit(family.faces) ? 'splitCount' : 'fileCount', { count: family.faces.length }),
     scripts.join(', '),
   ]
     .filter(Boolean)
@@ -340,15 +377,19 @@ function FamilyRow({
       </div>
       <div className="min-w-0">
         <div
-          className={cn('truncate text-[34px] leading-tight', preview === undefined && 'text-mu')}
+          className={cn('truncate text-[34px] leading-tight', preview.status !== 'ready' && 'text-mu')}
           style={{
-            fontFamily: preview ? `'${preview}', '${family.family}'` : `'${family.family}'`,
-            fontWeight: heaviest(family.faces) >= 700 && family.roles.includes('headings') ? 700 : 400,
+            fontFamily: `${preview.name ? `'${preview.name}', ` : ''}'${family.family}', sans-serif`,
+            fontWeight: weight,
           }}
         >
           {sample}
         </div>
-        {preview === null && <div className="text-[12px] text-mu">{t('previewBlocked')}</div>}
+        {(preview.status === 'blocked' || preview.status === 'missing') && (
+          <div className="text-[12px] text-mu">
+            {t(preview.status === 'blocked' ? 'previewBlocked' : 'previewMissing')}
+          </div>
+        )}
       </div>
       <div className="flex flex-col gap-1 text-[13px]">
         <span className="text-mu">{formatLine}</span>
