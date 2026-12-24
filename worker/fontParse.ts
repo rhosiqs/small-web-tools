@@ -59,22 +59,88 @@ export function formatOf(url: string, declared?: string): string {
 export interface ParsedCss {
   faces: { family: string; face: FontFaceInfo }[];
   imports: string[];
-  /** family name (lower case) to roles where a rule applies it. */
-  usage: Map<string, Set<FontRole>>;
+  /** Custom properties. `root` holds those set for the whole page, `scoped` the rest. */
+  variables: Variables;
+  /** Rules that set a font. A variable they use may be defined in another stylesheet. */
+  uses: FontUse[];
 }
 
+export interface Variables {
+  root: Map<string, string>;
+  scoped: Map<string, string>;
+}
+
+export interface FontUse {
+  selector: string;
+  property: 'font' | 'font-family';
+  value: string;
+}
+
+/** Tested against the element a selector ends in: `.prose h2` is a heading, not body text. */
 const ROLE_SELECTORS: [FontRole, RegExp][] = [
-  ['code', /(^|[\s,>+~(])(code|pre|kbd|samp|tt)\b|\.(mono|code)/i],
-  ['headings', /(^|[\s,>+~(])h[1-6]\b|\.(h[1-6]|heading|title|display)/i],
-  ['body', /(^|[\s,>+~(])(html|body|p|:root)\b|^\s*\*\s*$/i],
+  ['code', /(^|\()(code|pre|samp|tt)\b|\.(mono|code)/i],
+  ['headings', /(^|\()h[1-6]\b|\.(h[1-6]|heading|title|display)|[-_](h[1-6]|heading|title|display)(?!\w)/i],
+  ['body', /(^|\()(html|body|p)\b|:root\b|^\*$|\.(body|prose)(?!\w)|[-_](body|prose)(?!\w)/i],
 ];
 
-/** Pull @font-face rules, @import targets and family usage out of one stylesheet. */
+const ROOT_SELECTOR = /^(:root|:host|html|body|\*)$/i;
+
+/** Longest value kept while filling in variables, so nested ones cannot grow without end. */
+const VALUE_MAX = 1000;
+
+/** Fill in var() references, nested ones and fallbacks included. Unknown variables stay as they are. */
+export function resolveVariables(value: string, variables: Variables): string {
+  let current = value;
+  for (let depth = 0; depth < 10 && current.includes('var('); depth += 1) {
+    const next = current.replace(
+      /var\(\s*(--[^\s,()]+)\s*(?:,([^()]*))?\)/gi,
+      (reference, name: string, fallback?: string) =>
+        variables.root.get(name) ?? variables.scoped.get(name) ?? (fallback?.trim() || reference),
+    );
+    if (next === current || next.length > VALUE_MAX) break;
+    current = next;
+  }
+  return current;
+}
+
+/** Which families (lower case) the rules apply, and where: headings, body text, code. */
+export function usageOf(uses: FontUse[], variables: Variables): Map<string, Set<FontRole>> {
+  const usage = new Map<string, Set<FontRole>>();
+  for (const { selector, property, value } of uses) {
+    const subjects = selector.split(',').map(
+      (part) =>
+        part
+          .trim()
+          .split(/[\s>+~]+/)
+          .pop() ?? '',
+    );
+    const roles = ROLE_SELECTORS.filter(([, pattern]) => subjects.some((subject) => pattern.test(subject)));
+    if (!roles.length) continue;
+    const resolved = resolveVariables(value, variables);
+    // In the `font` shorthand the family list follows the size (and optional /line-height). A size
+    // computed by clamp() or calc() counts as any other size.
+    const list =
+      property === 'font-family'
+        ? resolved
+        : /^(?:.*\s)?[\d.]+(?:px|em|rem|%|pt|vw|vh|ex|ch)?(?:\/\S+)?\s+(.+)$/.exec(
+            resolved.replace(/\b(?:clamp|calc|min|max)\((?:[^()]|\([^()]*\))*\)/gi, '1px'),
+          )?.[1];
+    const family = list ? firstFamily(list).toLowerCase() : '';
+    if (!family || GENERIC.has(family) || family.startsWith('var(')) continue;
+    const found = usage.get(family) ?? new Set<FontRole>();
+    for (const [role] of roles) found.add(role);
+    usage.set(family, found);
+  }
+  return usage;
+}
+
+/** Pull @font-face rules, @import targets, variables and font rules out of one stylesheet. */
 export function parseCss(css: string, baseUrl: string): ParsedCss {
   const text = stripComments(css);
   const faces: ParsedCss['faces'] = [];
   const imports: string[] = [];
-  const usage: ParsedCss['usage'] = new Map();
+  const variables: Variables = { root: new Map(), scoped: new Map() };
+  const uses: FontUse[] = [];
 
   for (const match of text.matchAll(/@import\s+(?:url\(\s*)?(['"]?)([^'")\s;]+)\1\s*\)?[^;]*;/gi)) {
     const url = resolve(baseUrl, match[2]!);
@@ -109,22 +175,19 @@ export function parseCss(css: string, baseUrl: string): ParsedCss {
   for (const match of withoutFaces.matchAll(/([^{}@;]+)\{([^{}]*)\}/g)) {
     const selector = match[1]!.trim();
     const block = match[2]!;
-    const familyValue = declaration(block, 'font-family');
-    // In the `font` shorthand the family list follows the size (and optional /line-height).
+    for (const [, name, value] of block.matchAll(/(?:^|[;\s])(--[^\s:;]+)\s*:\s*([^;]+)/g)) {
+      if (value!.length > VALUE_MAX) continue;
+      // As in the cascade, the last page-wide value wins. Of the others the first is as good as any.
+      if (selector.split(',').some((part) => ROOT_SELECTOR.test(part.trim())))
+        variables.root.set(name!, value!.trim());
+      else if (!variables.scoped.has(name!)) variables.scoped.set(name!, value!.trim());
+    }
+    const family = declaration(block, 'font-family');
     const shorthand = declaration(block, 'font');
-    const value =
-      familyValue ??
-      (shorthand
-        ? /^(?:.*\s)?[\d.]+(?:px|em|rem|%|pt|vw|vh|ex|ch)?(?:\/\S+)?\s+(.+)$/.exec(shorthand)?.[1]
-        : undefined);
-    if (!value) continue;
-    const family = firstFamily(value);
-    if (!family || GENERIC.has(family.toLowerCase()) || family.startsWith('var(')) continue;
-    const roles = usage.get(family.toLowerCase()) ?? new Set<FontRole>();
-    for (const [role, pattern] of ROLE_SELECTORS) if (pattern.test(selector)) roles.add(role);
-    usage.set(family.toLowerCase(), roles);
+    if (family) uses.push({ selector, property: 'font-family', value: family });
+    else if (shorthand) uses.push({ selector, property: 'font', value: shorthand });
   }
-  return { faces, imports, usage };
+  return { faces, imports, variables, uses };
 }
 
 /** Colour-theme, print and RTL variants rarely declare fonts; they are read last. */
