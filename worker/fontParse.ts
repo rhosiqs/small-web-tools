@@ -16,6 +16,8 @@ const unquote = (value: string) =>
   value
     .trim()
     .replace(/^(['"])(.*)\1$/, '$2')
+    // An unquoted name may escape characters: Source Sans\ 3.
+    .replace(/\\([^0-9a-f])/gi, '$1')
     .trim();
 
 /** First family in a font-family list, without quotes. */
@@ -107,13 +109,17 @@ export function resolveVariables(value: string, variables: Variables): string {
 export function usageOf(uses: FontUse[], variables: Variables): Map<string, Set<FontRole>> {
   const usage = new Map<string, Set<FontRole>>();
   for (const { selector, property, value } of uses) {
-    const subjects = selector.split(',').map(
-      (part) =>
-        part
-          .trim()
-          .split(/[\s>+~]+/)
-          .pop() ?? '',
-    );
+    // Fonts of ::before and ::after are mostly icons, so they say nothing about the element's text.
+    const subjects = selector
+      .split(',')
+      .map(
+        (part) =>
+          part
+            .trim()
+            .split(/[\s>+~]+/)
+            .pop() ?? '',
+      )
+      .filter((subject) => !/:(before|after)$/i.test(subject));
     const roles = ROLE_SELECTORS.filter(([, pattern]) => subjects.some((subject) => pattern.test(subject)));
     if (!roles.length) continue;
     const resolved = resolveVariables(value, variables);
@@ -176,7 +182,8 @@ export function parseCss(css: string, baseUrl: string): ParsedCss {
     const selector = match[1]!.trim();
     const block = match[2]!;
     for (const [, name, value] of block.matchAll(/(?:^|[;\s])(--[^\s:;]+)\s*:\s*([^;]+)/g)) {
-      if (value!.length > VALUE_MAX) continue;
+      // Tailwind's `--f: var(--f)` passes on a value set elsewhere; on its own it means nothing.
+      if (value!.length > VALUE_MAX || value!.replace(/\s/g, '').startsWith(`var(${name})`)) continue;
       // As in the cascade, the last page-wide value wins. Of the others the first is as good as any.
       if (selector.split(',').some((part) => ROOT_SELECTOR.test(part.trim())))
         variables.root.set(name!, value!.trim());

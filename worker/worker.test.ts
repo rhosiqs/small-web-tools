@@ -248,6 +248,11 @@ describe('font scanning', () => {
     ).toEqual({ 'chiron goround tc variable': ['body', 'headings'], 'fira code': ['code'] });
     // next/font sets the variable on a class.
     expect(rolesIn('.x_1{--f:Geist} body{font-family:var(--f)}')).toEqual({ geist: ['body'] });
+    // With Tailwind the page-wide value then only refers to itself.
+    expect(rolesIn(':root{--f:var(--f)} .x_1{--f:Geist} body{font-family:var(--f)}')).toEqual({
+      geist: ['body'],
+    });
+    expect(rolesIn('p{font-family:Source Sans\\ 3}')).toEqual({ 'source sans 3': ['body'] });
   });
 
   it('ignores unknown, circular and exploding variables', () => {
@@ -260,7 +265,7 @@ describe('font scanning', () => {
   it('labels by the element a rule ends in', () => {
     expect(
       rolesIn(
-        '.prose h2{font-family:Head} .card-title{font-family:Card} body .icon{font-family:Icons} kbd{font-family:Keys}',
+        '.prose h2{font-family:Head} .card-title{font-family:Card} body .icon{font-family:Icons} kbd{font-family:Keys} h2:before{font-family:Icons}',
       ),
     ).toEqual({ head: ['headings'], card: ['headings'] });
   });
