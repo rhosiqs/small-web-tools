@@ -140,6 +140,27 @@ export function usageOf(uses: FontUse[], variables: Variables): Map<string, Set<
   return usage;
 }
 
+/**
+ * Custom properties a rule sets that could name a font. Plain string search: large sites define
+ * thousands, mostly colours and sizes, and matching each with a pattern tripled the scan's CPU time.
+ */
+function variablesIn(block: string): [string, string][] {
+  const found: [string, string][] = [];
+  for (const declared of block.split(';')) {
+    const start = declared.indexOf('--');
+    const colon = declared.indexOf(':', start);
+    // Before a property name there is only white space; anything else is a var(--x) in a value.
+    if (start < 0 || colon < 0 || (start > 0 && declared.slice(0, start).trim())) continue;
+    const value = declared.slice(colon + 1).trim();
+    if (!value || value.length > VALUE_MAX || value.startsWith('#') || value.startsWith('rgb')) continue;
+    const name = declared.slice(start, colon).trim();
+    // Tailwind's `--f: var(--f)` passes on a value set elsewhere; on its own it means nothing.
+    if (value.startsWith('var(') && value.replace(/\s/g, '').startsWith(`var(${name})`)) continue;
+    found.push([name, value]);
+  }
+  return found;
+}
+
 /** Pull @font-face rules, @import targets, variables and font rules out of one stylesheet. */
 export function parseCss(css: string, baseUrl: string): ParsedCss {
   const text = stripComments(css);
@@ -181,13 +202,13 @@ export function parseCss(css: string, baseUrl: string): ParsedCss {
   for (const match of withoutFaces.matchAll(/([^{}@;]+)\{([^{}]*)\}/g)) {
     const selector = match[1]!.trim();
     const block = match[2]!;
-    for (const [, name, value] of block.matchAll(/(?:^|[;\s])(--[^\s:;]+)\s*:\s*([^;]+)/g)) {
-      // Tailwind's `--f: var(--f)` passes on a value set elsewhere; on its own it means nothing.
-      if (value!.length > VALUE_MAX || value!.replace(/\s/g, '').startsWith(`var(${name})`)) continue;
+    if (block.includes('--')) {
       // As in the cascade, the last page-wide value wins. Of the others the first is as good as any.
-      if (selector.split(',').some((part) => ROOT_SELECTOR.test(part.trim())))
-        variables.root.set(name!, value!.trim());
-      else if (!variables.scoped.has(name!)) variables.scoped.set(name!, value!.trim());
+      const pageWide = selector.split(',').some((part) => ROOT_SELECTOR.test(part.trim()));
+      for (const [name, value] of variablesIn(block)) {
+        if (pageWide) variables.root.set(name, value);
+        else if (!variables.scoped.has(name)) variables.scoped.set(name, value);
+      }
     }
     const family = declaration(block, 'font-family');
     const shorthand = declaration(block, 'font');
