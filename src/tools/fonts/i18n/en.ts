@@ -6,10 +6,10 @@ const en = {
   needAddress: 'Type a website address first, like example.com.',
   invalid: 'Enter a public website address, like example.com.',
   limits:
-    'Our server fetches the public HTML and CSS of the site you enter, a third party (up to 4 MB, 30 stylesheets). Previews load the fonts from their hosts in your browser, or through our server when a host refuses.',
+    'Our server fetches the public HTML and CSS of the site you enter, a third party (up to 4 MB, 30 stylesheets). Previews and downloads load the fonts from their hosts in your browser; when a host refuses a preview, it goes through our server.',
   try: 'Try:',
   consentText:
-    'The address you type goes to our server, which fetches that third-party site’s public HTML and CSS; the site sees our server, not you. Previews then load each font straight from its host, which sees your IP address; if a host refuses, our server fetches that font file instead and the host sees our server. Nothing is stored.',
+    'The address you type goes to our server, which fetches that third-party site’s public HTML and CSS; the site sees our server, not you. Previews then load each font straight from its host, which sees your IP address; if a host refuses, our server fetches that font file instead and the host sees our server. Files you download also come straight from their host. Nothing is stored.',
   allow: 'Allow and scan',
   summary: '{{families}} on {{host}}',
   familyCount_one: '{{count}} family',
@@ -18,6 +18,10 @@ const en = {
   fileCount_other: '{{count}} font files',
   splitCount_one: '{{count}} file, split by character',
   splitCount_other: '{{count}} files, split by character',
+  filesOf: 'Files of {{family}}',
+  inPreview: 'In preview',
+  download: 'Download',
+  downloadFile: 'Download {{name}}',
   previewText: 'Preview text',
   copyCss: 'Copy CSS',
   roles: { headings: 'Headings', body: 'Body text', code: 'Code' },

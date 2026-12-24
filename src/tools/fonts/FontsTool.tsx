@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToolPage } from '@/components/layout/ToolPage';
 import { Banner, Skeleton, Spinner } from '@/components/ui/Banner';
@@ -22,7 +22,7 @@ import {
 } from './describe';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
-import { facesForText, isSplit } from './pickFaces';
+import { facesForText, fileNameOf, isSplit, sampleOf } from './pickFaces';
 
 registerStrings('fonts', en, zh);
 
@@ -332,6 +332,8 @@ function FamilyRow({
   const { t } = useTranslation('fonts');
   const weight = heaviest(family.faces) >= 700 && family.roles.includes('headings') ? 700 : 400;
   const preview = usePreview(family, sample, weight);
+  const [open, setOpen] = useState(false);
+  const listId = useId();
   const variable = family.faces.some(isVariable);
   const formats = [...new Set(family.faces.map((face) => face.format.toUpperCase()))].join(', ');
   const scripts = scriptsOf(family.faces);
@@ -343,12 +345,7 @@ function FamilyRow({
   ]
     .filter(Boolean)
     .join(' · ');
-  const formatLine = [
-    formats,
-    variable && range ? t('variableRange', { range }) : '',
-    t(isSplit(family.faces) ? 'splitCount' : 'fileCount', { count: family.faces.length }),
-    scripts.join(', '),
-  ]
+  const formatLine = [formats, variable && range ? t('variableRange', { range }) : '', scripts.join(', ')]
     .filter(Boolean)
     .join(' · ');
 
@@ -393,6 +390,16 @@ function FamilyRow({
       </div>
       <div className="flex flex-col gap-1 text-[13px]">
         <span className="text-mu">{formatLine}</span>
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          className="flex min-h-6 cursor-pointer items-center gap-1 self-start text-left font-semibold hover:underline"
+        >
+          <Icon name="chevron" size={14} className={cn('transition-transform', !open && '-rotate-90')} />
+          {t(isSplit(family.faces) ? 'splitCount' : 'fileCount', { count: family.faces.length })}
+        </button>
         <span className="text-mu">{t('similar')}</span>
         <span className="flex flex-wrap gap-1.5">
           {similarFonts(family.family).map((name) => (
@@ -409,6 +416,70 @@ function FamilyRow({
           ))}
         </span>
       </div>
+      {open && (
+        <FileList id={listId} family={family} inPreview={facesForText(family.faces, sample, weight).faces} />
+      )}
     </li>
+  );
+}
+
+/** Every file of a family. The ones the preview text needs come first, so typing a character finds its file. */
+function FileList({
+  id,
+  family,
+  inPreview,
+}: {
+  id: string;
+  family: FontFamilyInfo;
+  inPreview: FontFaceInfo[];
+}) {
+  const { t } = useTranslation('fonts');
+  const files = [...inPreview, ...family.faces.filter((face) => !inPreview.includes(face))];
+  return (
+    <ul
+      id={id}
+      aria-label={t('filesOf', { family: family.family })}
+      className="m-0 max-h-80 list-none overflow-y-auto rounded-[12px] border border-bd p-0 lg:col-span-3"
+    >
+      {files.map((face) => {
+        const embedded = face.url === 'data:';
+        const name = embedded ? t('inline') : fileNameOf(face.url);
+        const holds = sampleOf(face.unicodeRange);
+        return (
+          <li
+            key={`${face.url}|${face.weight}|${face.style}`}
+            className="grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-bd border-b px-3 py-1 text-[13px] last:border-b-0 sm:grid-cols-[minmax(0,1fr)_190px_90px_80px_36px]"
+          >
+            <span className="truncate font-mono text-[12.5px]" title={embedded ? undefined : face.url}>
+              {name}
+            </span>
+            <span className="truncate text-mu max-sm:col-start-1 max-sm:row-start-2">
+              {holds && `${holds}…`}
+            </span>
+            <span className="font-mono text-[12px] text-tx2 max-sm:hidden">{weightChips([face])[0]}</span>
+            <span className="max-sm:hidden">
+              {inPreview.includes(face) && (
+                <span className="whitespace-nowrap rounded-full bg-ok-bg px-2 py-0.5 text-[12px] font-semibold text-ok">
+                  {t('inPreview')}
+                </span>
+              )}
+            </span>
+            {!embedded && (
+              <a
+                href={face.url}
+                download={name}
+                target="_blank"
+                rel="noreferrer"
+                title={t('download')}
+                aria-label={t('downloadFile', { name })}
+                className="flex size-9 items-center justify-center rounded-[10px] text-tx2 hover:bg-sf2 hover:text-tx max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1"
+              >
+                <Icon name="download" size={17} />
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

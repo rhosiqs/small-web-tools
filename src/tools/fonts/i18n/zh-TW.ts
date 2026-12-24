@@ -9,10 +9,10 @@ const zh: Mirror<typeof en> = {
   needAddress: '請先輸入網站網址，例如 example.com。',
   invalid: '請輸入公開的網站網址，例如 example.com。',
   limits:
-    '我們的伺服器會向你輸入的第三方網站讀取公開的 HTML 與 CSS（上限 4 MB、30 個樣式表）。預覽時由你的瀏覽器向字型主機載入字型，主機拒絕時改經我們的伺服器。',
+    '我們的伺服器會向你輸入的第三方網站讀取公開的 HTML 與 CSS（上限 4 MB、30 個樣式表）。預覽和下載由瀏覽器直接連到字型主機，主機拒絕預覽時改經我們的伺服器。',
   try: '試試：',
   consentText:
-    '你輸入的網址會送到我們的伺服器，由它向該第三方網站讀取公開的 HTML 與 CSS，對方看到的是我們的伺服器，不是你。之後預覽會由你的瀏覽器直接向字型主機載入字型，對方會看到你的 IP 位址；若主機拒絕，改由我們的伺服器代抓該字型檔，對方看到的是我們的伺服器。不會儲存任何資料。',
+    '你輸入的網址會送到我們的伺服器，由它向該第三方網站讀取公開的 HTML 與 CSS，對方看到的是我們的伺服器，不是你。之後預覽會由你的瀏覽器直接向字型主機載入字型，對方會看到你的 IP 位址；若主機拒絕，改由我們的伺服器代抓該字型檔，對方看到的是我們的伺服器。你下載的檔案也直接來自字型主機。不會儲存任何資料。',
   allow: '允許並掃描',
   summary: '{{host}} 上有 {{families}}',
   familyCount_one: '{{count}} 個字族',
@@ -21,6 +21,10 @@ const zh: Mirror<typeof en> = {
   fileCount_other: '{{count}} 個字型檔',
   splitCount_one: '依字元分割成 {{count}} 個檔案',
   splitCount_other: '依字元分割成 {{count}} 個檔案',
+  filesOf: '{{family}} 的檔案',
+  inPreview: '預覽使用',
+  download: '下載',
+  downloadFile: '下載 {{name}}',
   previewText: '預覽文字',
   copyCss: '複製 CSS',
   roles: { headings: '標題', body: '內文', code: '程式碼' },

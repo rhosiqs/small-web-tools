@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { facesForText, inRange, isSplit } from './pickFaces';
+import { facesForText, fileNameOf, inRange, isSplit, sampleOf } from './pickFaces';
 
 const face = (name: string, unicodeRange?: string, weight = '200 900', style = 'normal') => ({
   weight,
@@ -44,6 +44,15 @@ describe('choosing the font files a text needs', () => {
     expect(names(facesForText(family, 'a', 700))).toEqual(['bold']);
     expect(names(facesForText([family[1]!], 'a', 400))).toEqual(['italic']);
     expect(facesForText([face('data:')], 'a', 400).faces).toEqual([]);
+  });
+  it('names files and shows what they hold', () => {
+    expect(fileNameOf('https://x.test/a/My%20Font.woff2?v=1#x')).toBe('My Font.woff2');
+    expect(fileNameOf('https://x.test/bad%zz.woff2')).toBe('bad%zz.woff2');
+    expect(sampleOf('U+??')).toBe('ABCDEFGH');
+    expect(sampleOf('U+20-22, U+5B57, U+578B')).toBe('字型!"');
+    expect(sampleOf('U+3401, U+20000, U+5B57')).toBe('字㐁𠀀');
+    expect(sampleOf('U+D800-DFFF, U+0-1F')).toBe('');
+    expect(sampleOf(undefined)).toBe('');
   });
   it('tells split files from separate weights', () => {
     expect(isSplit(sliced)).toBe(true);

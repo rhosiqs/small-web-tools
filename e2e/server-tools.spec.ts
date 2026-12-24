@@ -196,12 +196,24 @@ test('Font Extractor previews with the file that holds the text, however late it
   await page.getByRole('textbox', { name: 'Website address' }).fill('brand.test');
   await page.getByRole('button', { name: 'Allow and scan' }).click();
   await expect(page.getByRole('heading', { name: '1 family on brand.test' })).toBeVisible();
-  await expect(page.getByText('22 files, split by character')).toBeVisible();
   await expect.poll(() => loaded).toEqual(['/latin.woff2']);
+
+  // The files open on demand, the one the preview uses first, each with its own download.
+  const files = page.getByRole('list', { name: 'Files of Brand Round TC' });
+  await expect(files).toHaveCount(0);
+  await page.getByRole('button', { name: '22 files, split by character' }).click();
+  await expect(files.getByRole('listitem')).toHaveCount(22);
+  await expect(files.getByRole('listitem').first()).toContainText('latin.woff2');
+  await expect(files.getByRole('listitem').first()).toContainText('In preview');
+  const download = files.getByRole('link', { name: 'Download han.woff2' });
+  await expect(download).toHaveAttribute('href', 'https://cdn.brand.test/han.woff2');
+  await expect(download).toHaveAttribute('rel', 'noreferrer');
+  expect(loaded).toEqual(['/latin.woff2']);
 
   const sample = page.getByRole('textbox', { name: 'Preview text' });
   await sample.fill('A字');
   await expect.poll(() => loaded).toEqual(['/latin.woff2', '/han.woff2']);
+  await expect(files.getByRole('listitem').nth(1)).toContainText('han.woff2');
   await expect(page.getByText('doesn’t include some of these characters')).toHaveCount(0);
   await sample.fill('Aह');
   await expect(page.getByText('doesn’t include some of these characters')).toBeVisible();

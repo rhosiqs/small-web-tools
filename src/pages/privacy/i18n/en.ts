@@ -46,14 +46,14 @@ export default {
       fonts: {
         feature: 'Font Extractor',
         sent: 'The web address you entered.',
-        to: 'Our server, which fetches the public HTML and CSS from that third-party site. The site sees our server, not you. Our server never downloads font files.',
+        to: 'Our server, which fetches the public HTML and CSS from that third-party site. The site sees our server, not you. The scan never downloads font files.',
         without: 'Nothing is read.',
       },
       fontPreview: {
-        feature: 'Font Extractor: previews',
+        feature: 'Font Extractor: previews and downloads',
         sent: 'Requests for the fonts found, with your IP address.',
-        to: 'The hosts that serve those fonts. Your browser loads them directly to draw the previews.',
-        without: 'No previews; the font list and CSS still work.',
+        to: 'The hosts that serve those fonts. Your browser loads them directly, to draw the previews and when you download a file.',
+        without: 'No previews or downloads; the font list and CSS still work.',
       },
       fontFile: {
         feature: 'Font Extractor: refused previews',
