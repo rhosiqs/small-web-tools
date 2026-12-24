@@ -2,7 +2,7 @@
 /* biome-ignore-all lint/suspicious/noExplicitAny: test assertions read loose JSON */
 import { describe, expect, it } from 'vitest';
 import { fontType, handleFontFile } from './fontFile';
-import { collectFamilies, familyFromFile, parseCss, parseHtml } from './fontParse';
+import { collectFamilies, familyFromFile, parseCss, parseHtml, usageOf } from './fontParse';
 import { handleFonts } from './fonts';
 import { type Env, route } from './index';
 import { classify, handleIp } from './ip';
@@ -224,12 +224,66 @@ describe('font scanning', () => {
       format: 'woff2',
       weight: '100 900',
     });
-    const families = collectFamilies(parsed.faces, parsed.usage);
+    const families = collectFamilies(parsed.faces, usageOf(parsed.uses, parsed.variables));
     expect(families.map((f) => [f.family, f.roles])).toEqual([
       ['Inter', ['headings', 'body']],
       ['Fira Code', ['code']],
     ]);
     expect(families[1]!.hosts).toEqual(['cdn.test']);
+  });
+
+  const rolesIn = (css: string) => {
+    const { uses, variables } = parseCss(css, 'https://site.test/app.css');
+    return Object.fromEntries([...usageOf(uses, variables)].map(([family, roles]) => [family, [...roles]]));
+  };
+
+  it('labels fonts that are set through CSS variables', () => {
+    expect(
+      rolesIn(`
+        :root{--sans:"Chiron GoRound TC Variable",system-ui;--text:400 16px/25px var(--sans);--mono:Fira Code}
+        .post{--sans:Other}
+        .page-body{font:var(--text)}
+        .post h1{font:600 clamp(38px, 4.6vw, calc(50px + 1vw))/1.14 var(--sans)}
+        pre code{font-family:var(--missing, var(--mono)),monospace}`),
+    ).toEqual({ 'chiron goround tc variable': ['body', 'headings'], 'fira code': ['code'] });
+    // next/font sets the variable on a class.
+    expect(rolesIn('.x_1{--f:Geist} body{font-family:var(--f)}')).toEqual({ geist: ['body'] });
+    // With Tailwind the page-wide value then only refers to itself.
+    expect(rolesIn(':root{--f:var(--f)} .x_1{--f:Geist} body{font-family:var(--f)}')).toEqual({
+      geist: ['body'],
+    });
+    expect(rolesIn('p{font-family:Source Sans\\ 3}')).toEqual({ 'source sans 3': ['body'] });
+  });
+
+  it('ignores unknown, circular and exploding variables', () => {
+    expect(rolesIn('body{font-family:var(--nope)}')).toEqual({});
+    expect(rolesIn(':root{--a:var(--b);--b:var(--a)} body{font-family:var(--a)}')).toEqual({});
+    const bomb = Array.from({ length: 9 }, (_, i) => `--v${i}:${`var(--v${i + 1}) `.repeat(60)};`).join('');
+    expect(rolesIn(`:root{${bomb}} body{font-family:var(--v0)}`)).toEqual({});
+  });
+
+  it('labels by the element a rule ends in', () => {
+    expect(
+      rolesIn(
+        '.prose h2{font-family:Head} .card-title{font-family:Card} body .icon{font-family:Icons} kbd{font-family:Keys} h2:before{font-family:Icons}',
+      ),
+    ).toEqual({ head: ['headings'], card: ['headings'] });
+  });
+
+  it('finds variables in another stylesheet', async () => {
+    const pages: Record<string, string> = {
+      'https://site.test/':
+        '<link rel="stylesheet" href="/rules.css"><link rel="stylesheet" href="/theme.css">',
+      'https://site.test/rules.css':
+        '@font-face{font-family:Inter;src:url(/i.woff2)} body{font:var(--text)} h1{font-family:var(--sans)}',
+      'https://site.test/theme.css': ':root{--sans:Inter,sans-serif;--text:16px/1.5 var(--sans)}',
+    };
+    const response = await handleFonts(
+      new Request('https://x.test/api/fonts?url=site.test'),
+      async (input) => new Response(pages[String(input)], { headers: { 'content-type': 'text/html' } }),
+    );
+    const body = (await response.json()) as any;
+    expect(body.families[0].roles).toEqual(['headings', 'body']);
   });
 
   it('finds stylesheets in HTML', () => {

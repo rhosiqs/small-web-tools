@@ -1,0 +1,4 @@
+{
+  "en": "Font Extractor: previews now load the files that hold the preview text, so large fonts split into many files show correctly, and the result says when files are parts of one font. Heading, body and code labels now also appear when a site sets its fonts through CSS variables. Open a font’s file count to list its files and download them one by one.",
+  "zh-TW": "字型擷取：預覽會載入真正含有預覽文字的字型檔，分割成許多檔案的大型字型也能正確顯示；結果也會說明多個檔案其實屬於同一個字型。網站以 CSS 變數指定字型時，現在也會標出「標題」、「內文」、「程式碼」。點開字型的檔案數，就能看到所有檔案並逐一下載。"
+}

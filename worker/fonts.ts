@@ -1,5 +1,15 @@
 import type { FontsResponse } from '../src/shared/api';
-import { collectFamilies, familyFromFile, formatOf, type ParsedCss, parseCss, parseHtml } from './fontParse';
+import {
+  collectFamilies,
+  type FontUse,
+  familyFromFile,
+  formatOf,
+  type ParsedCss,
+  parseCss,
+  parseHtml,
+  usageOf,
+  type Variables,
+} from './fontParse';
 import { fail, json, readLimited } from './http';
 import { FetchBlocked, publicUrl, safeFetch } from './safeFetch';
 
@@ -39,14 +49,14 @@ export async function handleFonts(request: Request, fetcher: typeof fetch = fetc
 
   const html = parseHtml(page.text, page.finalUrl);
   const faces: ParsedCss['faces'] = [];
-  const usage: ParsedCss['usage'] = new Map();
+  const uses: FontUse[] = [];
+  const variables: Variables = { root: new Map(), scoped: new Map() };
   const merge = (parsed: ParsedCss) => {
     faces.push(...parsed.faces);
-    for (const [family, roles] of parsed.usage) {
-      const existing = usage.get(family) ?? new Set();
-      for (const role of roles) existing.add(role);
-      usage.set(family, existing);
-    }
+    uses.push(...parsed.uses);
+    for (const [name, value] of parsed.variables.root) variables.root.set(name, value);
+    for (const [name, value] of parsed.variables.scoped)
+      if (!variables.scoped.has(name)) variables.scoped.set(name, value);
   };
 
   const queue: { url: string; depth: number }[] = [];
@@ -94,7 +104,7 @@ export async function handleFonts(request: Request, fetcher: typeof fetch = fetc
 
   const body: FontsResponse = {
     page: page.finalUrl,
-    families: collectFamilies(faces, usage),
+    families: collectFamilies(faces, usageOf(uses, variables)),
     stylesheets: fetched,
     truncated,
   };

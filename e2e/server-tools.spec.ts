@@ -149,3 +149,74 @@ test('Font Extractor previews a font through our server when its host refuses', 
   // The refused direct load is the only console error, as with a real CORS refusal.
   expect(problems.filter((problem) => !problem.includes('ERR_ACCESS_DENIED'))).toEqual([]);
 });
+
+test('Font Extractor previews with the file that holds the text, however late it is declared', async ({
+  page,
+}) => {
+  const { expectClean } = watch(page);
+  await fresh(page);
+  const file = readdirSync('dist/assets').find((name) => name.endsWith('.woff2'));
+  const font = readFileSync(`dist/assets/${file}`);
+  // Like a self-hosted Chinese font: one style in many files, rare characters first, Latin last.
+  const slice = (name: string, unicodeRange: string) => ({
+    weight: '200 900',
+    style: 'normal',
+    format: 'woff2',
+    url: `https://cdn.brand.test/${name}.woff2`,
+    unicodeRange,
+  });
+  const rare = Array.from({ length: 20 }, (_, i) => slice(`rare${i}`, `U+${(0x3400 + i).toString(16)}`));
+  await page.route('**/api/fonts**', (route) =>
+    route.fulfill({
+      json: {
+        page: 'https://brand.test/',
+        families: [
+          {
+            family: 'Brand Round TC',
+            faces: [...rare, slice('han', 'U+5B57'), slice('latin', 'U+??')],
+            roles: [],
+            hosts: ['cdn.brand.test'],
+          },
+        ],
+        stylesheets: 1,
+        truncated: false,
+      },
+    }),
+  );
+  const loaded: string[] = [];
+  await page.route('https://cdn.brand.test/**', (route) => {
+    loaded.push(new URL(route.request().url()).pathname);
+    return route.fulfill({
+      body: font,
+      contentType: 'font/woff2',
+      headers: { 'access-control-allow-origin': '*' },
+    });
+  });
+  await page.goto('/fonts');
+  await page.getByRole('textbox', { name: 'Website address' }).fill('brand.test');
+  await page.getByRole('button', { name: 'Allow and scan' }).click();
+  await expect(page.getByRole('heading', { name: '1 family on brand.test' })).toBeVisible();
+  await expect.poll(() => loaded).toEqual(['/latin.woff2']);
+
+  // The files open on demand, the one the preview uses first, each with its own download.
+  const files = page.getByRole('list', { name: 'Files of Brand Round TC' });
+  await expect(files).toHaveCount(0);
+  await page.getByRole('button', { name: '22 files, split by character' }).click();
+  await expect(files.getByRole('listitem')).toHaveCount(22);
+  await expect(files.getByRole('listitem').first()).toContainText('latin.woff2');
+  await expect(files.getByRole('listitem').first()).toContainText('In preview');
+  const download = files.getByRole('link', { name: 'Download han.woff2' });
+  await expect(download).toHaveAttribute('href', 'https://cdn.brand.test/han.woff2');
+  await expect(download).toHaveAttribute('rel', 'noreferrer');
+  expect(loaded).toEqual(['/latin.woff2']);
+
+  const sample = page.getByRole('textbox', { name: 'Preview text' });
+  await sample.fill('A字');
+  await expect.poll(() => loaded).toEqual(['/latin.woff2', '/han.woff2']);
+  await expect(files.getByRole('listitem').nth(1)).toContainText('han.woff2');
+  await expect(page.getByText('doesn’t include some of these characters')).toHaveCount(0);
+  await sample.fill('Aह');
+  await expect(page.getByText('doesn’t include some of these characters')).toBeVisible();
+  expect(loaded).toHaveLength(2);
+  expectClean();
+});
