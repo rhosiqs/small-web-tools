@@ -5,7 +5,7 @@ Rules for how changes are made (branches, pull requests, versions, when to ask) 
 
 ## Setup
 
-Node 26 (see `.nvmrc`; 22.18 or newer works).
+Node 26.15.1 (see `.nvmrc`; patched LTS lines 22.24+, 24.24+, or 26.15.1+ also satisfy `engines`).
 
 ```sh
 npm ci
