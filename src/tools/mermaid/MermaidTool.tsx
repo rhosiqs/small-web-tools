@@ -4,7 +4,7 @@ import { ToolPage } from '@/components/layout/ToolPage';
 import { Spinner } from '@/components/ui/Banner';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Select } from '@/components/ui/Field';
+import { Check, Select } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/Segmented';
 import { useToast } from '@/components/ui/Toast';
@@ -15,7 +15,7 @@ import { useStored, useStoredText } from '@/lib/useStored';
 import { rasterise } from '@/tools/svg-png/svg';
 import en from './i18n/en';
 import zh from './i18n/zh-TW';
-import { lineCount, loadMermaid, prepareExport, type RenderResult, renderDiagram } from './render';
+import { lineCount, openDrawer, prepareExport, type RenderResult } from './render';
 import {
   type DiagramTheme,
   TEMPLATE_IDS,
@@ -37,6 +37,7 @@ type Background = 'solid' | 'clear';
 const isTheme = (value: unknown): value is DiagramTheme => THEMES.includes(value as DiagramTheme);
 const isTemplate = (value: unknown): value is TemplateId => TEMPLATE_IDS.includes(value as TemplateId);
 const isBackground = (value: unknown): value is Background => value === 'solid' || value === 'clear';
+const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
 const isScale = (value: unknown): value is Scale => SCALES.includes(value as Scale);
 
 type Failure = Extract<RenderResult, { ok: false }>;
@@ -52,10 +53,14 @@ export function MermaidTool() {
   const [theme, setTheme] = useStored<DiagramTheme>('mermaid.theme', 'default', isTheme);
   const [background, setBackground] = useStored<Background>('mermaid.background', 'solid', isBackground);
   const [scale, setScale] = useStored<Scale>('mermaid.scale', '2', isScale);
+  const [loadImages, setLoadImages] = useStored('mermaid.loadImages', false, isBoolean);
   const [fileName, setFileName] = useState('diagram');
   const [svg, setSvg] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [engine, setEngine] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [blocked, setBlocked] = useState(false);
+  const [drawer, setDrawer] = useState<Awaited<ReturnType<typeof openDrawer>> | null>(null);
+  const [engineFailed, setEngineFailed] = useState(false);
+  const engine = engineFailed ? 'failed' : drawer ? 'ready' : 'loading';
   const [busy, setBusy] = useState(false);
   // Until someone zooms, the diagram shrinks to fit the preview (desktop only; a phone's preview grows instead).
   const [chosenZoom, setChosenZoom] = useState<number | null>(null);
@@ -66,11 +71,17 @@ export function MermaidTool() {
   const gutter = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    loadMermaid().then(
-      () => setEngine('ready'),
-      () => setEngine('failed'),
+    const closing = new AbortController();
+    setEngineFailed(false);
+    openDrawer(loadImages, closing.signal).then(
+      (opened) => !closing.signal.aborted && setDrawer(opened),
+      () => !closing.signal.aborted && setEngineFailed(true),
     );
-  }, []);
+    return () => {
+      closing.abort();
+      setDrawer(null);
+    };
+  }, [loadImages]);
 
   useEffect(() => {
     const area = previewArea.current;
@@ -85,18 +96,20 @@ export function MermaidTool() {
 
   // Render after a short pause in typing. A failed render keeps the last good diagram on screen.
   useEffect(() => {
-    if (engine !== 'ready') return;
+    if (!drawer) return;
     if (!source.trim()) {
       setSvg(null);
       setFailure(null);
+      setBlocked(false);
       return;
     }
     let cancelled = false;
     setBusy(true);
     const timer = window.setTimeout(async () => {
-      const result = await renderDiagram(source, theme);
+      const result = await drawer.draw(source, theme);
       if (cancelled) return;
       setBusy(false);
+      setBlocked(result.blocked);
       if (result.ok) {
         setSvg(result.svg);
         setFailure(null);
@@ -108,7 +121,7 @@ export function MermaidTool() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [source, theme, engine]);
+  }, [source, theme, drawer]);
 
   const fill = background === 'solid' ? THEME_BACKGROUND[theme] : null;
   const prepared = useMemo(() => (svg ? prepareExport(svg, fill) : null), [svg, fill]);
@@ -122,6 +135,9 @@ export function MermaidTool() {
         )
       : 1;
   const zoom = chosenZoom ?? fitZoom;
+
+  const diagramSize = prepared ? { width: prepared.width * zoom, height: prepared.height * zoom } : undefined;
+  const diagramClass = cn('m-auto transition-opacity', (failure || isSample) && 'opacity-45');
 
   const openFile = async (file: File | undefined) => {
     if (!file) return;
@@ -190,15 +206,17 @@ export function MermaidTool() {
       : failure && svg
         ? t('status.stale')
         : svg
-          ? t('status.ok')
+          ? t(blocked ? 'status.blocked' : 'status.ok')
           : '';
 
   const errorText = failure
-    ? failure.noType
-      ? t('errors.noType')
-      : failure.line
-        ? t('errors.syntax')
-        : t('errors.unknown')
+    ? failure.blocked
+      ? t('errors.outside')
+      : failure.noType
+        ? t('errors.noType')
+        : failure.line
+          ? t('errors.syntax')
+          : t('errors.unknown')
     : '';
 
   return (
@@ -240,6 +258,12 @@ export function MermaidTool() {
                 value,
                 label: t(`backgrounds.${value}`),
               }))}
+            />
+            <Check
+              label={t('loadImages')}
+              checked={loadImages}
+              onChange={setLoadImages}
+              className="shrink-0 text-[13px] whitespace-nowrap"
             />
           </div>
           <div className="flex items-center gap-1.5">
@@ -373,9 +397,9 @@ export function MermaidTool() {
               >
                 <Icon name="alert" size={18} className="mt-px shrink-0" />
                 <div className="min-w-0">
-                  {failure.line && <b>{t('errors.line', { line: failure.line })} </b>}
+                  {failure.line && !failure.blocked && <b>{t('errors.line', { line: failure.line })} </b>}
                   {errorText} {svg && t('errors.stale')}
-                  {failure.detail && (
+                  {failure.detail && !failure.blocked && (
                     <code className="mt-1 block truncate font-mono text-[12px] opacity-80">
                       {failure.detail}
                     </code>
@@ -392,7 +416,13 @@ export function MermaidTool() {
             <div className="flex items-center justify-between gap-2 border-b border-bd bg-sf py-1.5 pr-2 pl-4">
               <h2 className="m-0 font-head text-[16px] font-bold">{t('preview')}</h2>
               <div className="flex items-center gap-0.5">
-                <span aria-live="polite" className="hidden pr-1.5 text-[13px] text-mu sm:inline">
+                <span
+                  aria-live="polite"
+                  className={cn(
+                    'pr-1.5 text-[13px]',
+                    svg && blocked && !failure ? 'text-warn' : 'text-mu max-sm:hidden',
+                  )}
+                >
                   {status}
                 </span>
                 <IconButton
@@ -433,18 +463,25 @@ export function MermaidTool() {
             >
               {prepared ? (
                 <div className="flex min-h-full min-w-full" style={{ padding: PREVIEW_PADDING }}>
-                  <div
-                    role="img"
-                    aria-label={t('diagram')}
-                    className={cn(
-                      'm-auto transition-opacity [&>svg]:block [&>svg]:h-full [&>svg]:w-full',
-                      (failure || isSample) && 'opacity-45',
-                    )}
-                    style={{ width: prepared.width * zoom, height: prepared.height * zoom }}
-                    // Mermaid runs with securityLevel "strict", which sanitises labels and drops scripts.
-                    // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitised Mermaid output
-                    dangerouslySetInnerHTML={{ __html: prepared.svg }}
-                  />
+                  {loadImages ? (
+                    <div
+                      role="img"
+                      aria-label={t('diagram')}
+                      className={cn('[&>svg]:block [&>svg]:h-full [&>svg]:w-full', diagramClass)}
+                      style={diagramSize}
+                      // Mermaid runs with securityLevel "strict", which sanitises labels and drops scripts.
+                      // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitised Mermaid output
+                      dangerouslySetInnerHTML={{ __html: prepared.svg }}
+                    />
+                  ) : (
+                    // Browsers load nothing from other sites for an SVG shown as an image.
+                    <img
+                      alt={t('diagram')}
+                      src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(prepared.svg)}`}
+                      className={cn('block max-w-none', diagramClass)}
+                      style={diagramSize}
+                    />
+                  )}
                 </div>
               ) : (
                 <div className="flex h-full min-h-60 items-center justify-center p-6 text-center text-[14px] text-mu">

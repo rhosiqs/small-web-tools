@@ -49,7 +49,8 @@ is off on purpose: looked-up addresses and URLs must not be stored.
 
 `public/_headers` sets the CSP and other headers for every static response. Inline scripts are
 not allowed (the theme bootstrap is `public/theme-init.js`). Outside hosts allowed by the CSP
-match the data flows on the Privacy page.
+match the data flows on the Privacy page. Mermaid draws in a hidden frame with a stricter policy, so a
+diagram cannot load outside files until the visitor allows it (`src/tools/mermaid/render.ts`).
 
 ## Tests
 

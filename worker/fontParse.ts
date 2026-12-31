@@ -1,7 +1,78 @@
 import type { FontFaceInfo, FontFamilyInfo, FontRole } from '../src/shared/api';
 
+// The pages and stylesheets read here are up to 1 MB of anyone's text, so every search below goes
+// through it once. A pattern that rescans the rest of the text for each unclosed `/*`, `<link` or
+// selector would keep the Worker busy for minutes.
+
 /** Remove comments so declarations inside them are not picked up. */
-const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+function stripComments(css: string): string {
+  let out = '';
+  let from = 0;
+  for (;;) {
+    const open = css.indexOf('/*', from);
+    const close = open < 0 ? -1 : css.indexOf('*/', open + 2);
+    if (close < 0) return out + css.slice(from);
+    out += css.slice(from, open);
+    from = close + 2;
+  }
+}
+
+/** Innermost `selector { block }` rules. `at` tells @font-face and other at-rules from style rules. */
+function rulesIn(css: string): { selector: string; at: boolean; block: string }[] {
+  const found: { selector: string; at: boolean; block: string }[] = [];
+  let start = 0;
+  let rule: { from: number; open: number } | null = null;
+  for (const { 0: mark, index } of css.matchAll(/[{}@;]/g)) {
+    if (mark === '{') rule = { from: start, open: index };
+    else if (mark === '}') {
+      if (rule && rule.from < rule.open)
+        found.push({
+          selector: css.slice(rule.from, rule.open).trim(),
+          at: css[rule.from - 1] === '@',
+          block: css.slice(rule.open + 1, index),
+        });
+      rule = null;
+    }
+    start = index + 1;
+  }
+  return found;
+}
+
+/** Targets of the @import statements. */
+function importsIn(css: string): string[] {
+  const found: string[] = [];
+  let end = -1;
+  for (const { index } of css.matchAll(/@import\s/gi)) {
+    if (end < index) end = css.indexOf(';', index);
+    if (end < 0) break;
+    const target = /^@import\s+(?:url\(\s*)?(?:"([^'")\s;]+)"|'([^'")\s;]+)'|([^'")\s;]+))/i.exec(
+      css.slice(index, end),
+    );
+    const url = target?.[1] ?? target?.[2] ?? target?.[3];
+    if (url) found.push(url);
+  }
+  return found;
+}
+
+/** Attributes of every `<name …>` tag, names in lower case, and where each tag ends. */
+function tagsIn(html: string, name: string): { attributes: Map<string, string>; end: number }[] {
+  const found: { attributes: Map<string, string>; end: number }[] = [];
+  let end = -1;
+  for (const { 0: opening, index } of html.matchAll(new RegExp(`<${name}(?=[\\s/>])`, 'gi'))) {
+    if (index < end) continue;
+    end = html.indexOf('>', index);
+    if (end < 0) break;
+    const attributes = new Map<string, string>();
+    for (const [, key, double, single, bare] of html
+      .slice(index + opening.length, end)
+      .matchAll(/([^\s=>"'/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) {
+      const attribute = key!.toLowerCase();
+      if (!attributes.has(attribute)) attributes.set(attribute, double ?? single ?? bare ?? '');
+    }
+    found.push({ attributes, end });
+  }
+  return found;
+}
 
 function resolve(base: string, relative: string): string | null {
   try {
@@ -105,6 +176,15 @@ export function resolveVariables(value: string, variables: Variables): string {
   return current;
 }
 
+/** The family list of a `font` shorthand: what follows the last size (and optional /line-height). */
+function familiesInShorthand(value: string): string | undefined {
+  const words = value.replace(/\b(?:clamp|calc|min|max)\((?:[^()]|\([^()]*\))*\)/gi, '1px').split(/\s+/);
+  const size = words
+    .slice(0, -1)
+    .findLastIndex((word) => /^[\d.]+(?:px|em|rem|%|pt|vw|vh|ex|ch)?(?:\/\S+)?$/.test(word));
+  return size < 0 ? undefined : words.slice(size + 1).join(' ');
+}
+
 /** Which families (lower case) the rules apply, and where: headings, body text, code. */
 export function usageOf(uses: FontUse[], variables: Variables): Map<string, Set<FontRole>> {
   const usage = new Map<string, Set<FontRole>>();
@@ -125,12 +205,7 @@ export function usageOf(uses: FontUse[], variables: Variables): Map<string, Set<
     const resolved = resolveVariables(value, variables);
     // In the `font` shorthand the family list follows the size (and optional /line-height). A size
     // computed by clamp() or calc() counts as any other size.
-    const list =
-      property === 'font-family'
-        ? resolved
-        : /^(?:.*\s)?[\d.]+(?:px|em|rem|%|pt|vw|vh|ex|ch)?(?:\/\S+)?\s+(.+)$/.exec(
-            resolved.replace(/\b(?:clamp|calc|min|max)\((?:[^()]|\([^()]*\))*\)/gi, '1px'),
-          )?.[1];
+    const list = property === 'font-family' ? resolved : familiesInShorthand(resolved);
     const family = list ? firstFamily(list).toLowerCase() : '';
     if (!family || GENERIC.has(family) || family.startsWith('var(')) continue;
     const found = usage.get(family) ?? new Set<FontRole>();
@@ -169,21 +244,22 @@ export function parseCss(css: string, baseUrl: string): ParsedCss {
   const variables: Variables = { root: new Map(), scoped: new Map() };
   const uses: FontUse[] = [];
 
-  for (const match of text.matchAll(/@import\s+(?:url\(\s*)?(['"]?)([^'")\s;]+)\1\s*\)?[^;]*;/gi)) {
-    const url = resolve(baseUrl, match[2]!);
+  for (const target of new Set(importsIn(text))) {
+    const url = resolve(baseUrl, target);
     if (url) imports.push(url);
   }
 
-  for (const match of text.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
-    const block = match[1]!;
+  const rules = rulesIn(text);
+  const isFace = (rule: (typeof rules)[number]) => rule.at && rule.selector.toLowerCase() === 'font-face';
+  for (const { block } of rules.filter(isFace)) {
     const familyValue = declaration(block, 'font-family');
     const src = declaration(block, 'src');
     if (!familyValue || !src) continue;
     const family = unquote(familyValue);
     // Prefer the first url() source; skip local() only faces.
-    const source = /url\(\s*(['"]?)([^'")]+)\1\s*\)(?:\s*format\(\s*([^)]+)\))?/i.exec(src);
+    const source = /url\(\s*(?:"([^"]+)"\s*|'([^']+)'\s*|([^'"()]+))\)(?:\s*format\(([^)]+)\))?/i.exec(src);
     if (!source) continue;
-    const raw = source[2]!;
+    const raw = (source[1] ?? source[2] ?? source[3]!).trim();
     const url = raw.startsWith('data:') ? 'data:' : resolve(baseUrl, raw);
     if (!url) continue;
     faces.push({
@@ -191,17 +267,14 @@ export function parseCss(css: string, baseUrl: string): ParsedCss {
       face: {
         weight: (declaration(block, 'font-weight') ?? '400').replace(/\s+/g, ' '),
         style: declaration(block, 'font-style') ?? 'normal',
-        format: url === 'data:' ? 'inline' : formatOf(url, source[3]),
+        format: url === 'data:' ? 'inline' : formatOf(url, source[4]),
         url,
         unicodeRange: declaration(block, 'unicode-range'),
       },
     });
   }
 
-  const withoutFaces = text.replace(/@font-face\s*\{[^}]*\}/gi, '');
-  for (const match of withoutFaces.matchAll(/([^{}@;]+)\{([^{}]*)\}/g)) {
-    const selector = match[1]!.trim();
-    const block = match[2]!;
+  for (const { selector, block } of rules.filter((rule) => !isFace(rule))) {
     if (block.includes('--')) {
       // As in the cascade, the last page-wide value wins. Of the others the first is as good as any.
       const pageWide = selector.split(',').some((part) => ROOT_SELECTOR.test(part.trim()));
@@ -212,6 +285,8 @@ export function parseCss(css: string, baseUrl: string): ParsedCss {
     }
     const family = declaration(block, 'font-family');
     const shorthand = declaration(block, 'font');
+    // No real font list is longer than this; the limit keeps reading each one cheap.
+    if ((family ?? shorthand ?? '').length > VALUE_MAX) continue;
     if (family) uses.push({ selector, property: 'font-family', value: family });
     else if (shorthand) uses.push({ selector, property: 'font', value: shorthand });
   }
@@ -227,34 +302,48 @@ export function parseHtml(
   html: string,
   baseUrl: string,
 ): { stylesheets: string[]; preloads: string[]; inline: string[]; base: string } {
-  const baseHref = /<base\s[^>]*href\s*=\s*(['"])([^'"]+)\1/i.exec(html)?.[2];
-  const base = (baseHref && resolve(baseUrl, baseHref)) || baseUrl;
-  const main: string[] = [];
-  const variants: string[] = [];
-  const preloads: string[] = [];
-  for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
-    const tag = match[0];
-    const href = /\bhref\s*=\s*(['"])([^'"]+)\1/i.exec(tag)?.[2] ?? /\bhref\s*=\s*([^\s>]+)/i.exec(tag)?.[1];
+  const baseHref = tagsIn(html, 'base').find(({ attributes }) => attributes.get('href'));
+  const base = (baseHref && resolve(baseUrl, baseHref.attributes.get('href')!)) || baseUrl;
+  const main = new Set<string>();
+  const variants = new Set<string>();
+  const preloads = new Set<string>();
+  for (const { attributes } of tagsIn(html, 'link')) {
+    const href = attributes.get('href');
     const url = href ? resolve(base, href.replace(/&amp;/g, '&')) : null;
     if (!url) continue;
-    if (/\brel\s*=\s*(['"]?)[^'">]*\bpreload\b/i.test(tag) && /\bas\s*=\s*(['"]?)font\b/i.test(tag)) {
-      if (!preloads.includes(url)) preloads.push(url);
+    const rel = (attributes.get('rel') ?? '').toLowerCase().split(/\s+/);
+    if (rel.includes('preload') && attributes.get('as')?.toLowerCase() === 'font') {
+      preloads.add(url);
       continue;
     }
-    if (!/\brel\s*=\s*(['"]?)[^'">]*\bstylesheet\b/i.test(tag)) continue;
-    if (main.includes(url) || variants.includes(url)) continue;
-    const media = /\bmedia\s*=\s*(['"])([^'"]+)\1/i.exec(tag)?.[2] ?? '';
+    if (!rel.includes('stylesheet') || main.has(url) || variants.has(url)) continue;
     const variant =
-      /print|prefers-color-scheme|prefers-contrast/i.test(media) || VARIANT_SHEET.test(new URL(url).pathname);
-    (variant ? variants : main).push(url);
+      /print|prefers-color-scheme|prefers-contrast/i.test(attributes.get('media') ?? '') ||
+      VARIANT_SHEET.test(new URL(url).pathname);
+    (variant ? variants : main).add(url);
   }
-  const inline = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]!);
-  return { stylesheets: [...main, ...variants], preloads, inline, base };
+  const inline: string[] = [];
+  let read = 0;
+  for (const { end } of tagsIn(html, 'style')) {
+    if (end < read) continue;
+    const closing = /<\/style>/gi;
+    closing.lastIndex = end + 1;
+    const close = closing.exec(html);
+    if (!close) break;
+    inline.push(html.slice(end + 1, close.index));
+    read = closing.lastIndex;
+  }
+  return { stylesheets: [...main, ...variants], preloads: [...preloads], inline, base };
 }
 
 /** A family name from a preloaded font file when no stylesheet names it: Inter-Bold-3f9a2c.woff2 → Inter-Bold. */
 export function familyFromFile(url: string): string {
-  const file = decodeURIComponent(new URL(url).pathname.split('/').pop() ?? '');
+  let file = new URL(url).pathname.split('/').pop() ?? '';
+  try {
+    file = decodeURIComponent(file);
+  } catch {
+    // Not valid percent-encoding (…/%E0.woff2): keep the name as it is written.
+  }
   return file
     .replace(/\.(woff2?|ttf|otf|eot)$/i, '')
     .replace(/[-_.](?=[a-z0-9]*\d)[a-z0-9]{6,}$/i, '')
@@ -267,13 +356,13 @@ export function collectFamilies(
   usage: Map<string, Set<FontRole>>,
 ): FontFamilyInfo[] {
   const byFamily = new Map<string, FontFamilyInfo>();
+  const seen = new Set<string>();
   for (const { family, face } of faces) {
     const key = family.toLowerCase();
     const entry = byFamily.get(key) ?? { family, faces: [], roles: [], hosts: [] };
-    const duplicate = entry.faces.some(
-      (f) => f.url === face.url && f.weight === face.weight && f.style === face.style,
-    );
-    if (!duplicate) entry.faces.push(face);
+    const id = JSON.stringify([key, face.url, face.weight, face.style]);
+    if (!seen.has(id)) entry.faces.push(face);
+    seen.add(id);
     if (face.url !== 'data:') {
       const host = new URL(face.url).host;
       if (!entry.hosts.includes(host)) entry.hosts.push(host);

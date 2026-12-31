@@ -53,4 +53,17 @@ describe('helpers', () => {
     ]);
     expect(csv).toContain('2026-01-01T00:00:00.000Z,QR code,text,"a,""b""",camera');
   });
+
+  it('keeps spreadsheets from running a code as a formula', () => {
+    const cell = (text: string) =>
+      toCsv([{ time: new Date(0), format: 'QR', kind: 'text', text, source: 'x' }]).split('\r\n')[1];
+    const row = (text: string) => `1970-01-01T00:00:00.000Z,QR,text,${text},x`;
+    expect(cell('=HYPERLINK("https://evil.test","Open")')).toBe(
+      row(`"'=HYPERLINK(""https://evil.test"",""Open"")"`),
+    );
+    for (const text of ['+1+cmd|x', '-1+1', '@SUM(A1)', '\t=1+1', ' =1+1', '＝1+1'])
+      expect(cell(text), text).toBe(row(`'${text}`));
+    for (const text of ['+886912345678', '-5', '-1.5', 'a=b', 'https://a.test/?b=c'])
+      expect(cell(text), text).toBe(row(text));
+  });
 });

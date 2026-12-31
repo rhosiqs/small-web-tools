@@ -56,6 +56,12 @@ export default defineConfig({
     target: 'es2022',
     license: { fileName: LICENSES },
     chunkSizeWarningLimit: 1200,
+    rolldownOptions: {
+      output: {
+        // Kept out of the entry chunk: Mermaid's drawing frame needs it but must not start the app.
+        codeSplitting: { groups: [{ name: 'preload-helper', test: /vite\/preload-helper/ }] },
+      },
+    },
   },
   test: {
     environment: 'jsdom',

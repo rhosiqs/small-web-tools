@@ -62,10 +62,10 @@ export default {
         without: 'That font is shown without a preview.',
       },
       images: {
-        feature: 'Markdown & HTML: outside images',
+        feature: 'Markdown & HTML, Mermaid: outside images',
         sent: 'Requests for each image, with your IP address.',
-        to: 'The hosts of those images, only after you tick Load outside images.',
-        without: 'Images stay as placeholders.',
+        to: 'The hosts of those images, only after you tick Load outside images in that tool.',
+        without: 'Markdown shows placeholders. Mermaid leaves the images out or does not draw the diagram.',
       },
       hosting: {
         feature: 'Every visit',
