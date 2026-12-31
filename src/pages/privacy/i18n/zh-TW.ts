@@ -63,10 +63,10 @@ const zh: Mirror<typeof en> = {
         without: '該字型只列出，不顯示預覽。',
       },
       images: {
-        feature: 'Markdown 與 HTML：外部圖片',
+        feature: 'Markdown 與 HTML、Mermaid：外部圖片',
         sent: '每張圖片的請求，帶有你的 IP 位址。',
-        to: '這些圖片的主機，只在你勾選「載入外部圖片」之後。',
-        without: '圖片以預留框顯示。',
+        to: '這些圖片的主機，只在你於該工具勾選「載入外部圖片」之後。',
+        without: 'Markdown 以預留框顯示；Mermaid 會略過圖片，或不畫出該圖表。',
       },
       hosting: {
         feature: '每次造訪',

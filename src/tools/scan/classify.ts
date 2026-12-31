@@ -102,7 +102,15 @@ export function groupProduct(text: string): string {
   return text;
 }
 
-const csvCell = (value: string) => (/[",\n\r]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
+/**
+ * One CSV cell. A code can hold anything, and spreadsheets run a cell that starts like a formula, so
+ * those get a leading apostrophe, which marks text. Plain numbers such as -5 or +886912345678 stay as they are.
+ */
+function csvCell(value: string): string {
+  const formula = /^\s*[=+\-@＝＋－＠]/.test(value) && !/^[+-]?\d+(\.\d+)?$/.test(value);
+  const text = formula ? `'${value}` : value;
+  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
 
 export function toCsv(
   rows: { time: Date; format: string; kind: string; text: string; source: string }[],

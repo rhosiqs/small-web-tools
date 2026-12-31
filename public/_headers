@@ -1,6 +1,6 @@
 # Security headers for every static response (Cloudflare Workers static assets).
 # Keep the CSP in step with PRIVACY.md: each outside host here is a disclosed data flow.
-#   img-src https:   Markdown "Load outside images" (opt-in)
+#   img-src https:   Markdown and Mermaid "Load outside images" (opt-in)
 #   font-src https:  Font Extractor previews load fonts from the site's own host
 #   frame-src        IP Lookup map (opt-in)
 #   wasm-unsafe-eval zxing (scanner), Shiki, MP3 encoder

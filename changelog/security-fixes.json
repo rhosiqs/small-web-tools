@@ -1,0 +1,4 @@
+{
+  "en": "Mermaid: images from other sites load only after you tick “Load outside images”. Scanner: CSV exports no longer let a code’s text run as a spreadsheet formula. Font Extractor: malformed pages no longer stall or break the scan.",
+  "zh-TW": "Mermaid：勾選「載入外部圖片」後，才會載入其他網站的圖片。掃描器：匯出的 CSV 不會再讓條碼內容被試算表當成公式執行。字型擷取：格式異常的網頁不會再拖慢或中斷掃描。"
+}

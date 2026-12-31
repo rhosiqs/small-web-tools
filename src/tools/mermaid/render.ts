@@ -1,63 +1,58 @@
-/** Mermaid rendering, error reading and export preparation. Mermaid itself loads only when this tool opens. */
+/** The frame diagrams are drawn in, and export preparation. Mermaid itself loads only when this tool opens. */
 import type { DiagramTheme } from './templates';
 
-type MermaidApi = typeof import('mermaid')['default'];
-let loading: Promise<MermaidApi> | null = null;
-
-export function loadMermaid(): Promise<MermaidApi> {
-  loading ??= import('mermaid').then((module) => module.default);
-  return loading;
-}
-
-/** System fonts only: exported SVG and PNG are drawn where the page's web fonts are not available. */
-const DIAGRAM_FONT = '"Trebuchet MS", Verdana, Arial, sans-serif';
-
+/** `blocked`: the diagram asked for something from another site and did not get it. */
 export type RenderResult =
-  { ok: true; svg: string } | { ok: false; line: number | null; detail: string; noType: boolean };
+  | { ok: true; svg: string; blocked: boolean }
+  | { ok: false; line: number | null; detail: string; noType: boolean; blocked: boolean };
 
-let counter = 0;
-
-export async function renderDiagram(source: string, theme: DiagramTheme): Promise<RenderResult> {
-  const mermaid = await loadMermaid();
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: 'strict',
-    theme,
-    fontFamily: DIAGRAM_FONT,
-    htmlLabels: false,
-    flowchart: { htmlLabels: false },
-    // Gantt otherwise stretches to the width of the page at render time.
-    gantt: { useWidth: 800 },
-  });
-  counter += 1;
-  const id = `mmd-${counter}`;
-  try {
-    const { svg } = await mermaid.render(id, source);
-    return { ok: true, svg };
-  } catch (error) {
-    // Mermaid leaves its scratch element behind on failure.
-    document.getElementById(`d${id}`)?.remove();
-    return readError(error);
-  }
+export interface Drawer {
+  load: () => Promise<unknown>;
+  draw: (source: string, theme: DiagramTheme) => Promise<RenderResult>;
 }
 
-/** Turn a Mermaid exception into a line number and a short detail. */
-export function readError(error: unknown): Extract<RenderResult, { ok: false }> {
-  const message = error instanceof Error ? error.message : String(error);
-  if (/no diagram type detected|unknown diagram/i.test(message)) {
-    return { ok: false, line: 1, detail: '', noType: true };
-  }
-  const hash = (error as { hash?: { line?: number; loc?: { first_line?: number } } } | null)?.hash;
-  const fromHash = hash?.loc?.first_line ?? (typeof hash?.line === 'number' ? hash.line + 1 : undefined);
-  const fromText = /line\s+(\d+)/i.exec(message)?.[1];
-  const line = fromHash ?? (fromText ? Number(fromText) : null);
-  const detail = message
-    .split('\n')
-    .filter((part) => part.trim() && !/^parse error on line/i.test(part) && !/^[-.\s^]*$/.test(part))
-    .slice(-1)[0]
-    ?.trim()
-    .slice(0, 200);
-  return { ok: false, line, detail: detail ?? '', noType: false };
+/**
+ * What the frame may load while outside images are off: our own scripts and inline styles, nothing else.
+ * Diagrams can name outside files in many ways (image nodes, HTML labels, CSS in their settings) and
+ * escape each one, so the browser enforces this instead of a search through the source.
+ */
+const closedPolicy = () =>
+  [
+    "default-src 'none'",
+    `script-src ${window.location.origin}`,
+    "style-src 'unsafe-inline'",
+    'img-src data:',
+    'font-src data:',
+    "base-uri 'none'",
+  ].join('; ');
+
+/**
+ * Open a hidden frame that draws diagrams. It has the page's own security policy, and with `outside` off a
+ * stricter one on top. Rejects when the diagram engine cannot load.
+ */
+export async function openDrawer(
+  outside: boolean,
+  signal: AbortSignal,
+): Promise<{ draw: Drawer['draw']; outside: boolean }> {
+  const { engineUrl } = await import('./engine');
+  signal.throwIfAborted();
+  const frame = document.createElement('iframe');
+  frame.title = 'Mermaid';
+  frame.tabIndex = -1;
+  frame.setAttribute('aria-hidden', 'true');
+  // Text is measured in here, so the frame needs a size: `display: none` would measure nothing.
+  frame.style.cssText =
+    'position:fixed;top:0;left:0;width:1280px;height:800px;border:0;visibility:hidden;pointer-events:none;z-index:-1';
+  const policy = outside ? '' : `<meta http-equiv="Content-Security-Policy" content="${closedPolicy()}">`;
+  frame.srcdoc = `<!doctype html><html><head>${policy}<script type="module" src="${engineUrl}"></script></head><body></body></html>`;
+  signal.addEventListener('abort', () => frame.remove(), { once: true });
+  const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+  document.body.append(frame);
+  await loaded;
+  const drawer = (frame.contentWindow as (Window & { drawer?: Drawer }) | null)?.drawer;
+  if (!drawer) throw new Error('engine');
+  await drawer.load();
+  return { draw: drawer.draw, outside };
 }
 
 export interface ExportSvg {

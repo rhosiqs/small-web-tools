@@ -314,6 +314,29 @@ describe('font scanning', () => {
     expect(parsed.preloads).toEqual(['https://site.test/assets/MonaSansVF-wdth-7a868ff47c93bd97.woff2']);
     expect(familyFromFile(parsed.preloads[0]!)).toBe('MonaSansVF-wdth');
     expect(familyFromFile('https://x.test/Inter-Bold.woff2')).toBe('Inter-Bold');
+    expect(familyFromFile('https://x.test/%E0%A4%A.woff2')).toBe('%E0%A4%A');
+  });
+
+  // 200 KB each. Patterns that rescan the rest of the text took from 5 seconds to minutes on these.
+  it('reads hostile CSS and HTML in one pass', () => {
+    const fill = (text: string) => text.repeat(200_000 / text.length);
+    const started = performance.now();
+    for (const css of [
+      fill('a'),
+      fill('/*'),
+      `@import ${fill('a')}`,
+      fill('@import x '),
+      fill('@font-face{'),
+      `@font-face{font-family:a;src:${fill('url(')}}`,
+      `@font-face{font-family:a;src:url(${fill(' ')}}`,
+      fill(`p{font:${'1 '.repeat(400)}}`),
+    ]) {
+      const parsed = parseCss(css, 'https://site.test/');
+      usageOf(parsed.uses, parsed.variables);
+    }
+    for (const html of [fill('<link '), fill('<base '), fill('<style>'), `<link ${fill('rel=')}>`])
+      parseHtml(html, 'https://site.test/');
+    expect(performance.now() - started).toBeLessThan(2000);
   });
 
   it('lists a preloaded font that no stylesheet declares', async () => {

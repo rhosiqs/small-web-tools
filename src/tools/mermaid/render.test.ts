@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { prepareExport, readError } from './render';
+import { readError } from './engine';
+import { prepareExport } from './render';
 import { TEMPLATE_IDS, TEMPLATES } from './templates';
 
 describe('readError', () => {
@@ -11,6 +12,7 @@ describe('readError', () => {
       line: 1,
       detail: '',
       noType: true,
+      blocked: false,
     });
   });
 

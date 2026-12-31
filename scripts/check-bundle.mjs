@@ -34,6 +34,18 @@ for (const name of readdirSync(join(DIST, 'assets'))) {
     errors.push(`${name} loads a file from another host`);
 }
 
+// Mermaid's drawing frame loads the engine chunk on its own; an import of the entry would start the app there.
+const engine = readdirSync(join(DIST, 'assets')).find((name) => /^engine-.+\.js$/.test(name));
+if (!engine) errors.push('no engine chunk for the Mermaid drawing frame');
+const reached = new Set(engine ? [engine] : []);
+for (const name of reached) {
+  const code = readFileSync(join(DIST, 'assets', name), 'utf8');
+  for (const [, file] of code.matchAll(/(?:from|import)\s*\(?\s*["'`]\.\/([^"'`]+\.js)["'`]/g))
+    reached.add(file);
+}
+if ([...reached].some((name) => entry.includes(`/assets/${name}`) && name.startsWith('index-')))
+  errors.push('the Mermaid engine imports the entry chunk, which would start the app in its frame');
+
 // The per-page preload hints (scripts/route-preload.ts) must cover every page and name real files.
 const pages = readdirSync('src/routes').filter((name) => name.endsWith('.tsx') && !name.startsWith('__'));
 const hints = [...readFileSync(join(DIST, '_headers'), 'utf8').matchAll(/^ {2}Link: (.+)$/gm)];
